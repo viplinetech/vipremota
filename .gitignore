@@ -1,0 +1,21 @@
+# Safety-net root .gitignore - each app folder (backend/, frontend/,
+# frontend-next/) also has its own more specific .gitignore; this one
+# catches anything that slips through regardless of which folder it's in.
+
+node_modules/
+build/
+dist/
+.next/
+.env
+.env.*
+!.env.example
+
+*.log
+.DS_Store
+Thumbs.db
+
+*.zip
+*.tar.gz
+
+# Local Claude Code settings/permissions - machine-specific, not shared
+.claude/settings.local.json

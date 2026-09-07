@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm install *)",
+      "Bash(CI=true timeout 300 npx react-scripts build)",
+      "Bash(timeout 300 npx react-scripts build)"
+    ]
+  }
+}
