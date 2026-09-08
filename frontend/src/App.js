@@ -97,6 +97,11 @@ function AppContent() {
           <Route path="/dashboard/:section"  element={<ProtectedRoute><UserDashboard /></ProtectedRoute>}        />
           <Route path="/influencer-dashboard" element={<ProtectedRoute><InfluencerDashboard /></ProtectedRoute>} />
           <Route path="/influencer-dashboard/:section" element={<ProtectedRoute><InfluencerDashboard /></ProtectedRoute>} />
+          {/* Bare /admin has no dedicated page - without this it fell through
+              to the catch-all RedirectToNext below, which replace()s the URL
+              with this same same-origin path, landing back on /admin and
+              looping forever (confirmed live). */}
+          <Route path="/admin" element={<Navigate to="/admin/login" replace />} />
           <Route path="/admin/dashboard" element={<AdminProtectedRoute><AdminDashboard /></AdminProtectedRoute>} />
           <Route path="/admin/dashboard/:section" element={<AdminProtectedRoute><AdminDashboard /></AdminProtectedRoute>} />
           <Route path="/admin/login" element={<AdminLoginPage />} />
