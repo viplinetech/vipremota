@@ -17,11 +17,18 @@ module.exports = {
       env: { NODE_ENV: 'production', PORT: 5000 },
     },
     {
+      // Port 3013, not the Next.js default 3000 - this box also hosts an
+      // unrelated site (viplinetech.com) whose own Nginx config proxies to
+      // localhost:3000. That site's own app wasn't running, so Nginx
+      // silently forwarded all of viplinetech.com's traffic to whatever
+      // WAS listening on 3000 - this app - serving VipRemota's landing
+      // page to viplinetech.com visitors. Confirmed live. A dedicated port
+      // avoids this class of collision regardless of what else runs here.
       name: 'vipremota-next',
       cwd: path.join(__dirname, '..', 'frontend-next'),
       script: 'npm',
       args: 'start',
-      env: { NODE_ENV: 'production' },
+      env: { NODE_ENV: 'production', PORT: 3013 },
     },
     // CRA is not a process — it's a static build served directly by Nginx
     // from frontend/build (see deploy/nginx.conf). Rebuild + redeploy it
