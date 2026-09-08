@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import * as serviceWorkerRegistration from '@/lib/serviceWorkerRegistration';
 import { notifyUpdateReady } from './PwaPrompts';
+import { disablePinchZoom } from '@/lib/disablePinchZoom';
 
 // Mounts once at the root layout to opt this app into the same PWA update
 // flow as the CRA dashboard app: precache-free service worker registration
@@ -10,6 +11,7 @@ import { notifyUpdateReady } from './PwaPrompts';
 export default function PwaRegister() {
   useEffect(() => {
     serviceWorkerRegistration.register({ onUpdate: notifyUpdateReady });
+    disablePinchZoom();
   }, []);
 
   return null;

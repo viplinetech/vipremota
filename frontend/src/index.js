@@ -7,8 +7,10 @@ import reportWebVitals from './reportWebVitals';
 import * as serviceWorkerRegistration from './serviceWorkerRegistration';
 import { notifyUpdateReady } from './components/PwaPrompts';
 import { consumeSessionHandoff } from './utils/sessionHandoff';
+import { disablePinchZoom } from './utils/disablePinchZoom';
 
 consumeSessionHandoff();
+disablePinchZoom();
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
