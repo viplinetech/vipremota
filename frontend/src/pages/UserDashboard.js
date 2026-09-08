@@ -325,11 +325,13 @@ const ActivitySection = ({ notifications, unreadCount, t, resolved, card, markAl
       {/* Select all row */}
       {notifList.length>0&&(
         <div style={{display:'flex',alignItems:'center',gap:10,marginBottom:12,padding:'0 4px'}}>
-          <input type="checkbox"
-            checked={selected.size===notifList.length&&notifList.length>0}
-            onChange={toggleSelectAll}
-            style={{width:15,height:15,accentColor:t.accent,cursor:'pointer'}}
-          />
+          <label style={{padding:'12.5px',display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer'}}>
+            <input type="checkbox"
+              checked={selected.size===notifList.length&&notifList.length>0}
+              onChange={toggleSelectAll}
+              style={{width:15,height:15,accentColor:t.accent,cursor:'pointer'}}
+            />
+          </label>
           <span style={{fontSize:12,color:t.textFaint,fontWeight:600}}>
             {selected.size===notifList.length&&notifList.length>0 ? 'Deselect all' : 'Select all'}
           </span>
@@ -371,12 +373,12 @@ const ActivitySection = ({ notifications, unreadCount, t, resolved, card, markAl
                       {n.unread&&<div style={{position:'absolute',left:0,top:0,bottom:0,width:3,background:cfg.color,borderRadius:'12px 0 0 12px'}}/>}
 
                       {/* Checkbox */}
-                      <div style={{paddingLeft:n.unread?4:0,flexShrink:0,display:'flex',alignItems:'center',paddingTop:2}}>
+                      <label style={{paddingLeft:n.unread?12:8,paddingRight:8,paddingTop:8,paddingBottom:8,flexShrink:0,display:'flex',alignItems:'center',cursor:'pointer'}}>
                         <input type="checkbox" checked={isSelected} onChange={()=>toggleSelect(n.id)}
                           style={{width:15,height:15,accentColor:t.accent,cursor:'pointer'}}
                           onClick={e=>e.stopPropagation()}
                         />
-                      </div>
+                      </label>
 
                       {/* Icon */}
                       <div style={{width:38,height:38,borderRadius:10,flexShrink:0,background:`${cfg.color}15`,display:'flex',alignItems:'center',justifyContent:'center',fontSize:17,border:`1px solid ${cfg.color}20`}}>
@@ -1700,7 +1702,7 @@ export default function UserDashboard() {
                 borderRadius:'8px',
                 cursor: isSaving ? 'wait' : 'pointer',
                 fontSize:'15px',
-                padding:'5px 8px',
+                padding:'11px 12px',minHeight:'40px',boxSizing:'border-box',
                 color: isSaved ? t.gold : t.textMuted,
                 transition:'all 0.2s',
                 opacity: isSaving ? 0.5 : 1,
@@ -4469,7 +4471,8 @@ export default function UserDashboard() {
           }}>
             {upgradeStep!==2&&(
               <button onClick={()=>setShowUpgrade(false)} style={{
-                position:'absolute',top:'12px',right:'12px',zIndex:10,
+                position:'absolute',top:'8px',right:'8px',zIndex:10,
+                width:'40px',height:'40px',display:'flex',alignItems:'center',justifyContent:'center',
                 background:'none',border:'none',cursor:'pointer',fontSize:'18px',color:t.textFaint,
               }}>✕</button>
             )}

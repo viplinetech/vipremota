@@ -2362,9 +2362,9 @@ const FaqRow = ({ faq, t, onToggle, onDelete, onSave }) => {
         <p style={{fontSize:12,color:t.textMuted,marginTop:2,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{faq.a}</p>
       </div>
       <div style={{display:'flex',gap:6,flexShrink:0}}>
-        <button onClick={()=>setEditing(true)} style={{padding:'5px 10px',borderRadius:7,border:`1px solid ${t.border}`,background:'none',color:t.textMuted,cursor:'pointer',fontSize:11,fontWeight:600}}>Edit</button>
-        <button onClick={onToggle} style={{padding:'5px 10px',borderRadius:7,border:`1px solid ${t.border}`,background:'none',color:faq.active?t.textMuted:t.success,cursor:'pointer',fontSize:11,fontWeight:600}}>{faq.active?'Hide':'Show'}</button>
-        <button onClick={onDelete} style={{padding:'5px 9px',borderRadius:7,border:`1px solid ${t.danger}`,background:t.dangerBg,color:t.danger,cursor:'pointer',fontSize:12,fontWeight:700}}>✕</button>
+        <button onClick={()=>setEditing(true)} style={{padding:'9px 13px',borderRadius:7,border:`1px solid ${t.border}`,background:'none',color:t.textMuted,cursor:'pointer',fontSize:11,fontWeight:600}}>Edit</button>
+        <button onClick={onToggle} style={{padding:'9px 13px',borderRadius:7,border:`1px solid ${t.border}`,background:'none',color:faq.active?t.textMuted:t.success,cursor:'pointer',fontSize:11,fontWeight:600}}>{faq.active?'Hide':'Show'}</button>
+        <button onClick={onDelete} style={{padding:'9px 12px',borderRadius:7,border:`1px solid ${t.danger}`,background:t.dangerBg,color:t.danger,cursor:'pointer',fontSize:12,fontWeight:700}}>✕</button>
       </div>
     </div>
   );
@@ -2587,7 +2587,7 @@ const BlogSection = ({ t }) => {
                 <div style={{display:'flex',gap:8,flexShrink:0}}>
                   <button onClick={()=>openEdit(p.id)} style={{padding:'6px 12px',borderRadius:8,border:`1px solid ${t.border}`,background:'none',color:t.text,fontSize:11,fontWeight:600,cursor:'pointer'}}>Edit</button>
                   <button onClick={()=>togglePublish(p)} style={{padding:'6px 12px',borderRadius:8,border:`1px solid ${t.border}`,background:'none',color:p.status==='published'?t.textMuted:t.success,fontSize:11,fontWeight:600,cursor:'pointer'}}>{p.status==='published'?'Unpublish':'Publish'}</button>
-                  <button onClick={()=>deletePost(p.id)} style={{padding:'6px 10px',borderRadius:8,border:`1px solid ${t.danger}`,background:t.dangerBg,color:t.danger,fontSize:12,fontWeight:700,cursor:'pointer'}}>✕</button>
+                  <button onClick={()=>deletePost(p.id)} style={{padding:'9px 13px',borderRadius:8,border:`1px solid ${t.danger}`,background:t.dangerBg,color:t.danger,fontSize:12,fontWeight:700,cursor:'pointer'}}>✕</button>
                 </div>
               </div>
             ))}
@@ -3049,13 +3049,13 @@ const JobsSection = ({ t }) => {
                           target="_blank"
                           rel="noopener noreferrer"
                           title={`View on ${j.source_name||'source'}`}
-                          style={{ padding:'5px 10px', borderRadius:7, background:t.accentBg, color:t.accent, fontSize:11, fontWeight:600, textDecoration:'none', whiteSpace:'nowrap' }}
+                          style={{ padding:'9px 13px', borderRadius:7, background:t.accentBg, color:t.accent, fontSize:11, fontWeight:600, textDecoration:'none', whiteSpace:'nowrap' }}
                         >
                           🔗 View
                         </a>
                       )}
                       {/* Verify toggle */}
-                      <button onClick={()=>handleVerify(j.id,j.is_verified||j.verified)} style={{ padding:'5px 10px', borderRadius:7, border:'none', cursor:'pointer', fontSize:11, fontWeight:700, background:(j.is_verified||j.verified)?t.successBg:t.dangerBg, color:(j.is_verified||j.verified)?t.success:t.danger, whiteSpace:'nowrap' }}>
+                      <button onClick={()=>handleVerify(j.id,j.is_verified||j.verified)} style={{ padding:'9px 13px', borderRadius:7, border:'none', cursor:'pointer', fontSize:11, fontWeight:700, background:(j.is_verified||j.verified)?t.successBg:t.dangerBg, color:(j.is_verified||j.verified)?t.success:t.danger, whiteSpace:'nowrap' }}>
                         {(j.is_verified||j.verified)?'✅ Verified':'○ Verify'}
                       </button>
                       {/* Approve button - only for draft/needs_review */}
@@ -3063,7 +3063,7 @@ const JobsSection = ({ t }) => {
                         <button
                           onClick={()=>handleApprove(j.id)}
                           disabled={actionLoading[j.id]==='approving'}
-                          style={{ padding:'5px 10px', borderRadius:7, border:'none', cursor:'pointer', fontSize:11, fontWeight:700, background:'#48bb78', color:'#fff', whiteSpace:'nowrap', opacity:actionLoading[j.id]?0.6:1 }}
+                          style={{ padding:'9px 13px', borderRadius:7, border:'none', cursor:'pointer', fontSize:11, fontWeight:700, background:'#48bb78', color:'#fff', whiteSpace:'nowrap', opacity:actionLoading[j.id]?0.6:1 }}
                         >
                           {actionLoading[j.id]==='approving'?'...':'✅ Approve'}
                         </button>
@@ -3072,7 +3072,7 @@ const JobsSection = ({ t }) => {
                       <button
                         onClick={()=>handleDelete(j.id,j.title)}
                         disabled={actionLoading[j.id]==='deleting'}
-                        style={{ padding:'5px 10px', borderRadius:7, border:'1px solid #feb2b2', cursor:'pointer', fontSize:11, fontWeight:700, background:'#fff5f5', color:'#e53e3e', whiteSpace:'nowrap', opacity:actionLoading[j.id]?0.6:1 }}
+                        style={{ padding:'9px 13px', borderRadius:7, border:'1px solid #feb2b2', cursor:'pointer', fontSize:11, fontWeight:700, background:'#fff5f5', color:'#e53e3e', whiteSpace:'nowrap', opacity:actionLoading[j.id]?0.6:1 }}
                       >
                         {actionLoading[j.id]==='deleting'?'...':'🗑 Delete'}
                       </button>
@@ -3589,7 +3589,7 @@ const ApiKeyRow=({keyId,label,isText=false,testable=false,provider,live=false,t,
       <div style={{display:'flex',gap:8}}>
         <div style={{flex:1,position:'relative'}}>
           <input type={isText||isV?'text':'password'} value={apiKeys[keyId]} onChange={e=>setApiKeys(p=>({...p,[keyId]:e.target.value}))} placeholder={isText?`Enter ${label}`:'sk-••••••••'} style={{...iStyle,paddingRight:44}}/>
-          {!isText&&<button onClick={()=>setVisibleKeys(p=>({...p,[keyId]:!p[keyId]}))} style={{position:'absolute',right:12,top:'50%',transform:'translateY(-50%)',background:'none',border:'none',cursor:'pointer',fontSize:16,color:t.textMuted}}>{isV?'🙈':'👁️'}</button>}
+          {!isText&&<button onClick={()=>setVisibleKeys(p=>({...p,[keyId]:!p[keyId]}))} style={{position:'absolute',right:0,top:'50%',transform:'translateY(-50%)',width:'40px',height:'40px',display:'flex',alignItems:'center',justifyContent:'center',background:'none',border:'none',cursor:'pointer',fontSize:16,color:t.textMuted}}>{isV?'🙈':'👁️'}</button>}
         </div>
         {testable && (
           <button onClick={()=>handleTestApi(keyId,provider)} disabled={isTesting||!apiKeys[keyId]}
@@ -4034,7 +4034,7 @@ const SettingsSection = ({ t, isSuperAdmin, initialTab }) => {
                     style={iStyle({paddingRight:40})}
                   />
                   <button type="button" onClick={()=>setPwShow(s=>({...s,[f.key]:!s[f.key]}))}
-                    style={{position:'absolute',right:10,top:'50%',transform:'translateY(-50%)',background:'none',border:'none',cursor:'pointer',fontSize:15,color:t.textMuted,padding:2}}>
+                    style={{position:'absolute',right:0,top:'50%',transform:'translateY(-50%)',width:'40px',height:'40px',display:'flex',alignItems:'center',justifyContent:'center',background:'none',border:'none',cursor:'pointer',fontSize:15,color:t.textMuted}}>
                     {pwShow[f.key] ? '🙈' : '👁️'}
                   </button>
                 </div>
@@ -4302,7 +4302,7 @@ const SettingsSection = ({ t, isSuperAdmin, initialTab }) => {
                   <input value={cat.icon} onChange={e=>setCategories(p=>p.map((c,j)=>j===i?{...c,icon:e.target.value}:c))} style={{width:46,padding:'5px',borderRadius:7,border:`1px solid ${t.border}`,background:t.bgCard,color:t.text,fontSize:18,textAlign:'center',outline:'none'}}/>
                   <input value={cat.name} onChange={e=>setCategories(p=>p.map((c,j)=>j===i?{...c,name:e.target.value}:c))} style={{flex:1,...iStyle({padding:'7px 11px'})}}/>
                   <Toggle label="" value={cat.active} onChange={()=>setCategories(p=>p.map((c,j)=>j===i?{...c,active:!c.active}:c))} t={t}/>
-                  <button onClick={()=>setCategories(p=>p.filter((_,j)=>j!==i))} style={{padding:'5px 9px',borderRadius:7,border:`1px solid ${t.danger}`,background:t.dangerBg,color:t.danger,cursor:'pointer',fontSize:12,fontWeight:700}}>✕</button>
+                  <button onClick={()=>setCategories(p=>p.filter((_,j)=>j!==i))} style={{padding:'9px 12px',borderRadius:7,border:`1px solid ${t.danger}`,background:t.dangerBg,color:t.danger,cursor:'pointer',fontSize:12,fontWeight:700}}>✕</button>
                 </div>
               ))}
             </div>
@@ -4483,12 +4483,12 @@ const SettingsSection = ({ t, isSuperAdmin, initialTab }) => {
                     <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
                       {/* Category */}
                       <select value={tpl.category} onChange={e=>setTemplates(p=>p.map((x,j)=>j===i?{...x,category:e.target.value}:x))}
-                        style={{...iStyle({width:'auto',padding:'5px 10px',fontSize:12}),cursor:'pointer'}}>
+                        style={{...iStyle({width:'auto',padding:'9px 13px',fontSize:12}),cursor:'pointer'}}>
                         {['retention','jobs','trial','motivation','general'].map(c=><option key={c} value={c}>{c.charAt(0).toUpperCase()+c.slice(1)}</option>)}
                       </select>
                       {/* Platform */}
                       <select value={tpl.platform} onChange={e=>setTemplates(p=>p.map((x,j)=>j===i?{...x,platform:e.target.value}:x))}
-                        style={{...iStyle({width:'auto',padding:'5px 10px',fontSize:12}),cursor:'pointer'}}>
+                        style={{...iStyle({width:'auto',padding:'9px 13px',fontSize:12}),cursor:'pointer'}}>
                         {['whatsapp','instagram','tiktok','twitter','facebook','general'].map(p=><option key={p} value={p}>{p.charAt(0).toUpperCase()+p.slice(1)}</option>)}
                       </select>
                     </div>
@@ -4498,7 +4498,7 @@ const SettingsSection = ({ t, isSuperAdmin, initialTab }) => {
                       style={{padding:'6px 12px',borderRadius:8,border:`1px solid ${t.accent}`,background:t.accentBg,color:t.accent,cursor:'pointer',fontSize:12,fontWeight:600}}>👁 Preview</button>
                     <Toggle label="" value={tpl.active} onChange={()=>setTemplates(p=>p.map((x,j)=>j===i?{...x,active:!x.active}:x))} t={t}/>
                     <button onClick={()=>setTemplates(p=>p.filter((_,j)=>j!==i))}
-                      style={{padding:'6px 10px',borderRadius:8,border:`1px solid ${t.danger}`,background:t.dangerBg,color:t.danger,cursor:'pointer',fontSize:12,fontWeight:700}}>✕</button>
+                      style={{padding:'9px 13px',borderRadius:8,border:`1px solid ${t.danger}`,background:t.dangerBg,color:t.danger,cursor:'pointer',fontSize:12,fontWeight:700}}>✕</button>
                   </div>
                 </div>
                 <textarea value={tpl.message} onChange={e=>setTemplates(p=>p.map((x,j)=>j===i?{...x,message:e.target.value}:x))}
@@ -4593,9 +4593,9 @@ const SettingsSection = ({ t, isSuperAdmin, initialTab }) => {
                       <p style={{fontSize:12,color:t.textMuted,marginTop:2,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{tm.quote}</p>
                     </div>
                     <div style={{display:'flex',gap:6,flexShrink:0}}>
-                      <button onClick={()=>setViewTestimonial(tm)} style={{padding:'5px 10px',borderRadius:7,border:`1px solid ${t.border}`,background:'none',color:t.textMuted,cursor:'pointer',fontSize:11,fontWeight:600}}>Read more</button>
-                      <button onClick={()=>persistTestimonials(testimonials.map((x,j)=>j===i?{...x,active:!x.active}:x))} style={{padding:'5px 10px',borderRadius:7,border:`1px solid ${t.border}`,background:'none',color:tm.active?t.textMuted:t.success,cursor:'pointer',fontSize:11,fontWeight:600}}>{tm.active?'Hide':'Show'}</button>
-                      <button onClick={()=>{if(window.confirm('Delete this testimonial permanently?'))persistTestimonials(testimonials.filter((_,j)=>j!==i));}} style={{padding:'5px 9px',borderRadius:7,border:`1px solid ${t.danger}`,background:t.dangerBg,color:t.danger,cursor:'pointer',fontSize:12,fontWeight:700}}>✕</button>
+                      <button onClick={()=>setViewTestimonial(tm)} style={{padding:'9px 13px',borderRadius:7,border:`1px solid ${t.border}`,background:'none',color:t.textMuted,cursor:'pointer',fontSize:11,fontWeight:600}}>Read more</button>
+                      <button onClick={()=>persistTestimonials(testimonials.map((x,j)=>j===i?{...x,active:!x.active}:x))} style={{padding:'9px 13px',borderRadius:7,border:`1px solid ${t.border}`,background:'none',color:tm.active?t.textMuted:t.success,cursor:'pointer',fontSize:11,fontWeight:600}}>{tm.active?'Hide':'Show'}</button>
+                      <button onClick={()=>{if(window.confirm('Delete this testimonial permanently?'))persistTestimonials(testimonials.filter((_,j)=>j!==i));}} style={{padding:'9px 12px',borderRadius:7,border:`1px solid ${t.danger}`,background:t.dangerBg,color:t.danger,cursor:'pointer',fontSize:12,fontWeight:700}}>✕</button>
                     </div>
                   </div>
                 ))}
