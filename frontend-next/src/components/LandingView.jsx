@@ -434,6 +434,18 @@ export default function LandingView({ initialSettings }) {
           .vr-section{padding:56px 16px!important}
         }
         @media(min-width:901px){.vr-mobile-only{display:none!important}}
+        /* Fixed 32px side padding + no gap floor on the nav meant the logo
+           and the theme-toggle/CTA cluster could shrink to zero space
+           between them on narrow Android phones (~360px and below) and
+           visibly touch. gap gives a hard floor space-between can't
+           collapse past; the tighter padding reclaims width for both
+           items to actually fit with breathing room. */
+        @media(max-width:400px){
+          .vr-header-nav{padding:0 14px!important;gap:10px!important;}
+        }
+        @media(min-width:401px) and (max-width:640px){
+          .vr-header-nav{padding:0 20px!important;gap:10px!important;}
+        }
       `}</style>
 
       <div style={{position:'absolute',width:1,height:1,overflow:'hidden',opacity:0,pointerEvents:'none'}} aria-hidden="true">
@@ -450,7 +462,7 @@ export default function LandingView({ initialSettings }) {
 
       {announcement&&<div style={{height:announcementHeight}} />}
 
-      <nav style={{position:'fixed',top:announcementHeight,left:0,right:0,zIndex:200,height:64,display:'flex',alignItems:'center',padding:'0 32px',justifyContent:'space-between',background:scrolled?t.navBg:'transparent',backdropFilter:scrolled?'blur(20px)':'none',borderBottom:`1px solid ${scrolled?t.border:'transparent'}`,transition:'all 0.3s'}}>
+      <nav className="vr-header-nav" style={{position:'fixed',top:announcementHeight,left:0,right:0,zIndex:200,height:64,display:'flex',alignItems:'center',padding:'0 32px',justifyContent:'space-between',background:scrolled?t.navBg:'transparent',backdropFilter:scrolled?'blur(20px)':'none',borderBottom:`1px solid ${scrolled?t.border:'transparent'}`,transition:'all 0.3s'}}>
         <BrandLogo siteSettings={siteSettings} mode={resolved} accentColor={t.accent} />
 
         <div className="vr-desktop-only" style={{display:'flex',gap:28,alignItems:'center'}}>

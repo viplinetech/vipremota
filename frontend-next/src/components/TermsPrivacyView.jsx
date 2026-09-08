@@ -119,8 +119,8 @@ export default function TermsPrivacyView({ initialTab, initialSettings }) {
     },
     logo: { fontWeight: 800, fontSize: 20, color: t.accent, cursor: 'pointer', letterSpacing: '-0.5px', background: 'none', border: 'none' },
     navRight: { display: 'flex', gap: 8, alignItems: 'center' },
-    themeBtn: { background: 'none', border: `1px solid ${t.border}`, borderRadius: 8, color: t.textMuted, cursor: 'pointer', padding: '6px 10px', fontSize: 14 },
-    backBtn: { background: 'none', border: 'none', color: t.textMuted, fontSize: 14, cursor: 'pointer' },
+    themeBtn: { background: 'none', border: `1px solid ${t.border}`, borderRadius: 8, color: t.textMuted, cursor: 'pointer', minWidth: 40, minHeight: 40, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 14 },
+    backBtn: { background: 'none', border: 'none', color: t.textMuted, fontSize: 14, cursor: 'pointer', minHeight: 40, padding: '0 8px', display: 'inline-flex', alignItems: 'center' },
 
     hero: { textAlign: 'center', padding: '56px 24px 40px' },
     heroTitle: { fontSize: 32, fontWeight: 800, margin: '0 0 8px', letterSpacing: '-0.5px' },
@@ -230,9 +230,18 @@ export default function TermsPrivacyView({ initialTab, initialSettings }) {
         @media (min-width: 769px) {
           .vr-legal-mobile-toc{display:none !important}
         }
+        /* Fixed 32px side padding + no gap floor on the nav let the logo
+           and Back/theme-toggle cluster collapse to zero space between
+           them on narrow Android phones and visibly touch. */
+        @media (max-width: 400px) {
+          .vr-legal-nav{padding:0 14px !important;gap:8px !important;}
+        }
+        @media (min-width: 401px) and (max-width: 640px) {
+          .vr-legal-nav{padding:0 20px !important;gap:8px !important;}
+        }
       `}</style>
 
-      <nav style={S.nav}>
+      <nav className="vr-legal-nav" style={S.nav}>
         <BrandLogo siteSettings={siteSettings} mode={themeMode} accentColor={t.accent} style={S.logo} />
         <div style={S.navRight}>
           <button style={S.backBtn} onClick={() => router.back()}>← Back</button>

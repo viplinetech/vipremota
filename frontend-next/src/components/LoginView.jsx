@@ -254,7 +254,7 @@ export default function LoginView({ initialSettings }) {
         background:t.navBg,backdropFilter:'blur(16px)',
         borderBottom:`1px solid ${t.border}`,
         padding:'0 24px',height:'64px',
-        display:'flex',alignItems:'center',justifyContent:'space-between',
+        display:'flex',alignItems:'center',justifyContent:'space-between',gap:'12px',
       }}>
         <BrandLogo siteSettings={siteSettings} mode={resolved} accentColor={t.accent} />
 
