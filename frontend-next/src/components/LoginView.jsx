@@ -350,9 +350,10 @@ export default function LoginView({ initialSettings }) {
                       onBlur={e=>e.target.style.borderColor=t.border}
                     />
                     <button onClick={()=>setShowPass(s=>!s)} style={{
-                      position:'absolute',right:'14px',top:'50%',
+                      position:'absolute',right:'4px',top:'50%',
                       transform:'translateY(-50%)',background:'none',
                       border:'none',cursor:'pointer',color:t.textMuted,fontSize:'18px',
+                      width:'40px',height:'40px',display:'flex',alignItems:'center',justifyContent:'center',
                     }}>{showPass?'🙈':'👁️'}</button>
                   </div>
                 </div>

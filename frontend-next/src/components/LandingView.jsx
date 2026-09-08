@@ -1078,7 +1078,7 @@ export default function LandingView({ initialSettings }) {
                   <div style={{fontSize:48,marginBottom:16}}>✅</div>
                   <h3 style={{fontSize:22,fontWeight:800,color:t.text,marginBottom:10,letterSpacing:'-0.5px'}}>Your alerts are running!</h3>
                   <p style={{fontSize:14,color:t.textMuted,lineHeight:1.7,marginBottom:8}}>
-                    You&apos;re on the <strong style={{color:t.accent}}>{userType?.charAt(0).toUpperCase()+userType?.slice(1)} plan</strong>.
+                    You&apos;re on the <strong style={{color:t.accent}}>{plan?.charAt(0).toUpperCase()+plan?.slice(1)} plan</strong>.
                   </p>
                   <p style={{fontSize:14,color:t.textMuted,lineHeight:1.7,marginBottom:24}}>
                     New {alertCategory!=='All'?<><strong>{alertCategory}</strong> </>:''}remote jobs are being sent to your email every morning automatically.
@@ -1123,7 +1123,7 @@ export default function LandingView({ initialSettings }) {
 
       <footer style={{background:t.bgSecondary,borderTop:`1px solid ${t.border}`,padding:'44px 48px 28px'}}>
         <div style={{maxWidth:1100,margin:'0 auto'}}>
-          <div style={{display:'grid',gridTemplateColumns:'2fr 1fr 1fr 1fr',gap:36,marginBottom:36}}>
+          <div className="vr-footer-grid" style={{display:'grid',gridTemplateColumns:'2fr 1fr 1fr 1fr',gap:36,marginBottom:36}}>
             <div>
               <div style={{marginBottom:14}}>
                 <BrandLogo siteSettings={siteSettings} mode={resolved} accentColor={t.accent} height={28} />

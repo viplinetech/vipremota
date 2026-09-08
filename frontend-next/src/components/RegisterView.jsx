@@ -359,6 +359,14 @@ export default function RegisterView({ initialSettings }) {
         @media (max-width:479px){
           .auth-card{padding:32px 22px !important;}
         }
+        /* 6 x 48px OTP boxes + 5 x 10px gaps = 338px, wider than the card's
+           usable width below ~420px (16px page padding + 22px card padding
+           each side leaves ~299px at 375px, ~244px at 320px) - the row
+           overflowed the card on real phones. Shrink boxes and gap to fit. */
+        @media (max-width:420px){
+          .vr-otp-row{gap:5px !important;}
+          .vr-otp-box{width:34px !important;height:46px !important;font-size:17px !important;}
+        }
       `}</style>
 
       <nav style={{
@@ -526,9 +534,10 @@ export default function RegisterView({ initialSettings }) {
                       onBlur={e=>e.target.style.borderColor=t.border}
                     />
                     <button onClick={()=>setShowPass(s=>!s)} style={{
-                      position:'absolute',right:'14px',top:'50%',
+                      position:'absolute',right:'4px',top:'50%',
                       transform:'translateY(-50%)',background:'none',
                       border:'none',cursor:'pointer',color:t.textMuted,fontSize:'18px',
+                      width:'40px',height:'40px',display:'flex',alignItems:'center',justifyContent:'center',
                     }}>{showPass?'🙈':'👁️'}</button>
                   </div>
                 </div>
@@ -571,9 +580,10 @@ export default function RegisterView({ initialSettings }) {
                       }}
                     />
                     <button onClick={()=>setShowConfirmPass(s=>!s)} style={{
-                      position:'absolute',right:'14px',top:'50%',
+                      position:'absolute',right:'4px',top:'50%',
                       transform:'translateY(-50%)',background:'none',
                       border:'none',cursor:'pointer',color:t.textMuted,fontSize:'18px',
+                      width:'40px',height:'40px',display:'flex',alignItems:'center',justifyContent:'center',
                     }}>{showConfirmPass?'🙈':'👁️'}</button>
                   </div>
                   {form.confirmPassword && form.password !== form.confirmPassword && (
@@ -660,10 +670,10 @@ export default function RegisterView({ initialSettings }) {
                   ✉️ {form.email}
                 </p>
 
-                <div style={{display:'flex',gap:'10px',justifyContent:'center',marginBottom:'8px'}}>
+                <div className="vr-otp-row" style={{display:'flex',gap:'10px',justifyContent:'center',marginBottom:'8px'}}>
                   {otp.map((digit,idx)=>(
                     <input
-                      key={idx} id={`otp-${idx}`}
+                      key={idx} id={`otp-${idx}`} className="vr-otp-box"
                       type="text" inputMode="numeric" maxLength={1}
                       value={digit}
                       onChange={e=>handleOtpChange(e.target.value,idx)}

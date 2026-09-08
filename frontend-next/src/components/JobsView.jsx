@@ -194,7 +194,8 @@ function JobCard({ job, t, onSave, onView }) {
           style={{
             background: job.saved ? t.accentBg : 'transparent',
             border: `1px solid ${job.saved ? t.accent : t.border}`,
-            borderRadius: '8px', padding: '6px 8px', cursor: 'pointer',
+            borderRadius: '8px', width: '40px', height: '40px', cursor: 'pointer',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
             color: job.saved ? t.accent : t.textMuted, fontSize: '15px',
             flexShrink: 0, transition: 'all 0.15s', lineHeight: 1,
           }}

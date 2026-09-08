@@ -190,9 +190,10 @@ export default function ResetPasswordView({ initialSettings }) {
                       onBlur={e=>e.target.style.borderColor=t.border}
                     />
                     <button onClick={()=>setShowNew(s=>!s)} style={{
-                      position:'absolute',right:'14px',top:'50%',
+                      position:'absolute',right:'4px',top:'50%',
                       transform:'translateY(-50%)',background:'none',
                       border:'none',cursor:'pointer',color:t.textMuted,fontSize:'18px',
+                      width:'40px',height:'40px',display:'flex',alignItems:'center',justifyContent:'center',
                     }}>{showNew?'🙈':'👁️'}</button>
                   </div>
                 </div>
@@ -239,9 +240,10 @@ export default function ResetPasswordView({ initialSettings }) {
                         passwordMismatch?t.error:passwordMatch?t.success:t.border}
                     />
                     <button onClick={()=>setShowConf(s=>!s)} style={{
-                      position:'absolute',right:'14px',top:'50%',
+                      position:'absolute',right:'4px',top:'50%',
                       transform:'translateY(-50%)',background:'none',
                       border:'none',cursor:'pointer',color:t.textMuted,fontSize:'18px',
+                      width:'40px',height:'40px',display:'flex',alignItems:'center',justifyContent:'center',
                     }}>{showConf?'🙈':'👁️'}</button>
                   </div>
                   {passwordMismatch && (

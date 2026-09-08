@@ -595,7 +595,12 @@ export default function InfluencerDashboard() {
   const iStyle = {
     width:'100%',padding:'11px 14px',background:t.bgSecondary,
     border:`1px solid ${t.border}`,borderRadius:'10px',color:t.text,
-    fontSize:'14px',outline:'none',fontFamily:'inherit',boxSizing:'border-box',
+    // 16px, not 14px - anything smaller makes iOS Safari auto-zoom in on
+    // focus regardless of the viewport meta, and with pinch/double-tap
+    // zoom now disabled site-wide there's no way for the user to zoom
+    // back out. Global CSS forces this for other inputs, but this object
+    // is spread into inline styles which win over that rule.
+    fontSize:'16px',outline:'none',fontFamily:'inherit',boxSizing:'border-box',
   };
 
   const QuickWithdrawBtn = ({small}) => (
@@ -682,7 +687,7 @@ export default function InfluencerDashboard() {
 
       {/* NAVBAR */}
       <header className="inf-no-print" style={{position:'fixed',top:0,left:0,right:0,zIndex:100,height:'64px',background:t.navBg,backdropFilter:'blur(16px)',borderBottom:`1px solid ${t.border}`,display:'flex',alignItems:'center',padding:'0 24px',gap:'16px'}}>
-        <button className="inf-mobile-btn" onClick={()=>setSidebarOpen(o=>!o)} style={{display:'none',background:'none',border:`1px solid ${t.border}`,borderRadius:'8px',padding:'8px',cursor:'pointer',flexDirection:'column',gap:'4px',alignItems:'center',justifyContent:'center'}}>
+        <button className="inf-mobile-btn" onClick={()=>setSidebarOpen(o=>!o)} style={{display:'none',width:'40px',height:'40px',background:'none',border:`1px solid ${t.border}`,borderRadius:'8px',padding:0,cursor:'pointer',flexDirection:'column',gap:'4px',alignItems:'center',justifyContent:'center'}}>
           {[0,1,2].map(i=><div key={i} style={{width:'14px',height:'1.5px',background:t.textMuted,borderRadius:'2px'}}/>)}
         </button>
         <div style={{flexShrink:0}}>
@@ -1030,7 +1035,7 @@ export default function InfluencerDashboard() {
                                 {isInactive&&waNum ? (
                                   <a href={`https://wa.me/${waNum}?text=${encodeURIComponent(waMsg)}`}
                                     target="_blank" rel="noopener noreferrer"
-                                    style={{display:'inline-flex',alignItems:'center',gap:5,padding:'6px 12px',background:'#25D366',color:'#fff',borderRadius:8,fontSize:11,fontWeight:700,textDecoration:'none',whiteSpace:'nowrap'}}>
+                                    style={{display:'inline-flex',alignItems:'center',gap:5,padding:'11px 12px',minHeight:'40px',boxSizing:'border-box',background:'#25D366',color:'#fff',borderRadius:8,fontSize:11,fontWeight:700,textDecoration:'none',whiteSpace:'nowrap'}}>
                                     📲 Remind on WhatsApp
                                   </a>
                                 ) : isInactive ? (
@@ -1526,7 +1531,7 @@ export default function InfluencerDashboard() {
       {showAddMethod&&(
         <div style={{position:'fixed',inset:0,zIndex:300,background:'rgba(0,0,0,0.65)',backdropFilter:'blur(8px)',display:'flex',alignItems:'center',justifyContent:'center',padding:'16px'}}>
           <div style={{background:t.bgCard,border:`1px solid ${t.border}`,borderRadius:'20px',padding:'32px',width:'100%',maxWidth:'480px',maxHeight:'90vh',overflowY:'auto',position:'relative'}}>
-            <button onClick={()=>{setShowAddMethod(false);setAddMethodForm({type:'bank',bank:'',accountNumber:'',accountName:'',agreed:false,verifying:false,verified:false,unverifiable:false,nameMismatch:false,registeredName:'',verificationToken:'',saving:false});}} style={{position:'absolute',top:'16px',right:'16px',background:'none',border:'none',cursor:'pointer',fontSize:'20px',color:t.textFaint}}>✕</button>
+            <button onClick={()=>{setShowAddMethod(false);setAddMethodForm({type:'bank',bank:'',accountNumber:'',accountName:'',agreed:false,verifying:false,verified:false,unverifiable:false,nameMismatch:false,registeredName:'',verificationToken:'',saving:false});}} style={{position:'absolute',top:'12px',right:'12px',width:'40px',height:'40px',display:'flex',alignItems:'center',justifyContent:'center',background:'none',border:'none',cursor:'pointer',fontSize:'20px',color:t.textFaint}}>✕</button>
             <div style={{textAlign:'center',marginBottom:'24px'}}>
               <div style={{fontSize:'36px',marginBottom:'10px'}}>🏦</div>
               <h2 style={{fontSize:'20px',fontWeight:800,color:t.text,marginBottom:'6px'}}>Add Payment Method</h2>
@@ -1636,7 +1641,7 @@ export default function InfluencerDashboard() {
         <div style={{position:'fixed',inset:0,zIndex:300,background:'rgba(0,0,0,0.65)',backdropFilter:'blur(8px)',display:'flex',alignItems:'center',justifyContent:'center',padding:'16px'}}>
           <div style={{background:t.bgCard,border:`1px solid ${t.border}`,borderRadius:'20px',padding:'32px',width:'100%',maxWidth:'460px',maxHeight:'90vh',overflowY:'auto',position:'relative'}}>
             {withdrawStep===1&&(
-              <button onClick={()=>setShowWithdrawModal(false)} style={{position:'absolute',top:'16px',right:'16px',background:'none',border:'none',cursor:'pointer',fontSize:'20px',color:t.textFaint}}>✕</button>
+              <button onClick={()=>setShowWithdrawModal(false)} style={{position:'absolute',top:'12px',right:'12px',width:'40px',height:'40px',display:'flex',alignItems:'center',justifyContent:'center',background:'none',border:'none',cursor:'pointer',fontSize:'20px',color:t.textFaint}}>✕</button>
             )}
 
             {withdrawStep===1&&(
