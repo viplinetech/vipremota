@@ -44,9 +44,13 @@ running the CRA and Next.js dev servers side by side locally)
 
 `frontend-next/.env.production`:
 ```
-NEXT_PUBLIC_API_URL=https://vipremota.com/api
+NEXT_PUBLIC_API_URL=https://vipremota.com
 NEXT_PUBLIC_SITE_URL=https://vipremota.com
 ```
+(bare origin, no `/api` suffix - every call site does
+`API_URL + '/api/...'` itself, see `src/lib/api.js`. The same mistake in
+`frontend/.env.production`'s `REACT_APP_API_URL` broke login the same way
+and was confirmed live - see git history.)
 (leave `NEXT_PUBLIC_DASHBOARD_URL` **unset** in production — it's a
 dev-only override. See `frontend-next/.env.local` for why it's needed
 locally and `src/lib/dashboardHandoff.js` for the mechanism.)
