@@ -24,4 +24,13 @@ reportWebVitals();
 
 // Opt in to PWA behavior: precached app shell, offline support, and an
 // in-app "update available" prompt instead of CRA's default silent unregister().
-serviceWorkerRegistration.register({ onUpdate: notifyUpdateReady });
+// Skipped on /admin - the admin panel has no use for offline mode, install
+// prompts, or push notifications (those exist for the User/Influencer
+// dashboards' job alerts), and precaching an internal tool's JS/CSS only
+// adds a real, confirmed-live failure mode: a stale cached bundle silently
+// served after every redeploy until someone manually clears it.
+if (!window.location.pathname.startsWith('/admin')) {
+  serviceWorkerRegistration.register({ onUpdate: notifyUpdateReady });
+} else {
+  serviceWorkerRegistration.unregister();
+}
