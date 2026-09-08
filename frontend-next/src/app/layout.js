@@ -25,7 +25,14 @@ export const metadata = {
   other: { 'mobile-web-app-capable': 'yes' },
 };
 
-export const viewport = { themeColor: '#3B82F6' };
+export const viewport = {
+  themeColor: '#3B82F6',
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 1,
+  minimumScale: 1,
+  userScalable: false,
+};
 
 // Reading the theme from a cookie (rather than only localStorage) lets the
 // server render the correct colors in the very first response - a plain

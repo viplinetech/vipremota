@@ -20,6 +20,17 @@ body {
   overflow-x: hidden;
 }
 
+/* Disable pinch/double-tap zoom on touch devices - pairs with the
+   userScalable: false viewport export in layout.js. iOS Safari
+   deliberately ignores that setting and auto-zooms into any form field
+   under 16px font-size regardless, which is the actual dominant cause of
+   "unwanted zoom" on mobile forms - so every input/select/textarea is
+   forced to at least 16px here too, the real fix for that behavior. */
+@media (max-width: 900px) {
+  html { touch-action: manipulation; }
+  input, select, textarea { font-size: 16px !important; }
+}
+
 /* Site footer (SiteFooter.jsx) - collapses its 4-column grid so link
    columns/blurb get real width instead of being clipped by overflow-x:hidden. */
 @media (max-width: 700px) {

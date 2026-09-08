@@ -1,3 +1,14 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Disable pinch/double-tap zoom on touch devices - pairs with the
+   user-scalable=no viewport meta in public/index.html. iOS Safari
+   deliberately ignores that meta tag and auto-zooms into any form field
+   under 16px font-size regardless, which is the actual dominant cause of
+   "unwanted zoom" on mobile forms - so every input/select/textarea is
+   forced to at least 16px here too, the real fix for that behavior. */
+@media (max-width: 900px) {
+  html { touch-action: manipulation; }
+  input, select, textarea { font-size: 16px !important; }
+}
