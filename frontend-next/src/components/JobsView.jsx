@@ -262,7 +262,7 @@ function JobShareBar({ job, t }) {
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           {[['whatsapp','#25D366'],['twitter','#000000'],['linkedin','#0A66C2']].map(([key,color]) => (
             <a key={key} href={shareLinks[key]} target="_blank" rel="noopener noreferrer" aria-label={`Share on ${key}`}
-              style={{ width: 32, height: 32, borderRadius: '50%', border: `1px solid ${t.border}`, display: 'flex', alignItems: 'center', justifyContent: 'center', color: t.textMuted, transition: 'all 0.18s', flexShrink: 0 }}
+              style={{ width: 40, height: 40, borderRadius: '50%', border: `1px solid ${t.border}`, display: 'flex', alignItems: 'center', justifyContent: 'center', color: t.textMuted, transition: 'all 0.18s', flexShrink: 0 }}
               onMouseEnter={e => { e.currentTarget.style.background = color; e.currentTarget.style.color = '#fff'; e.currentTarget.style.borderColor = color; }}
               onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = t.textMuted; e.currentTarget.style.borderColor = t.border; }}
             >{SHARE_ICONS[key]}</a>
@@ -302,7 +302,7 @@ function JobDetailModal({ job, t, onClose, onSave, isLoggedIn, dashLink, onUnloc
               )}
             </div>
           </div>
-          <button onClick={onClose} style={{ background: 'transparent', border: `1px solid ${t.border}`, borderRadius: '8px', padding: '6px 10px', cursor: 'pointer', color: t.textMuted, fontSize: '16px' }}>✕</button>
+          <button onClick={onClose} style={{ background: 'transparent', border: `1px solid ${t.border}`, borderRadius: '8px', width: '40px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: t.textMuted, fontSize: '16px' }}>✕</button>
         </div>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '20px' }}>
@@ -626,17 +626,17 @@ export default function JobsView({ initialSettings }) {
                 🔖 {savedCount} Saved
               </Link>
             )}
-            <button onClick={toggleTheme} style={{ background: t.bgCard, border: `1px solid ${t.border}`, borderRadius: '8px', padding: '7px 10px', cursor: 'pointer', fontSize: '14px' }}>
+            <button onClick={toggleTheme} style={{ background: t.bgCard, border: `1px solid ${t.border}`, borderRadius: '8px', minWidth: '40px', minHeight: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', fontSize: '14px' }}>
               {themeMode === 'dark' ? '☀️' : '🌙'}
             </button>
             {isLoggedIn ? (
-              <Link {...craLinkProps(dashLink)} style={{ background: t.accent, color: '#fff', textDecoration: 'none', borderRadius: '10px', padding: '8px 16px', fontSize: '13px', fontWeight: 700 }}>
+              <Link {...craLinkProps(dashLink)} style={{ background: t.accent, color: '#fff', textDecoration: 'none', borderRadius: '10px', padding: '11px 16px', minHeight: '40px', boxSizing: 'border-box', display: 'inline-flex', alignItems: 'center', fontSize: '13px', fontWeight: 700 }}>
                 👤 {username}
               </Link>
             ) : (
               <>
-                <Link href="/login" style={{ color: t.textMuted, textDecoration: 'none', fontSize: '13px', fontWeight: 600, padding: '8px 12px' }}>Login</Link>
-                <Link href="/register" style={{ background: t.accent, color: '#fff', textDecoration: 'none', borderRadius: '10px', padding: '8px 16px', fontSize: '13px', fontWeight: 700 }}>Get Started</Link>
+                <Link href="/login" style={{ color: t.textMuted, textDecoration: 'none', fontSize: '13px', fontWeight: 600, padding: '11px 12px', minHeight: '40px', boxSizing: 'border-box', display: 'inline-flex', alignItems: 'center' }}>Login</Link>
+                <Link href="/register" style={{ background: t.accent, color: '#fff', textDecoration: 'none', borderRadius: '10px', padding: '11px 16px', minHeight: '40px', boxSizing: 'border-box', display: 'inline-flex', alignItems: 'center', fontSize: '13px', fontWeight: 700 }}>Get Started</Link>
               </>
             )}
           </div>

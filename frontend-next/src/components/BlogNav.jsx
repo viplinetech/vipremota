@@ -74,15 +74,15 @@ const BlogNav = ({ t, themeMode, toggleTheme, siteSettings }) => {
           </div>
 
           <div className="vr-blognav-mobile" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <button onClick={toggleTheme} style={{ background: t.bgCard, border: `1px solid ${t.border}`, borderRadius: '9px', padding: '7px 9px', cursor: 'pointer', fontSize: '14px' }}>
+            <button onClick={toggleTheme} style={{ background: t.bgCard, border: `1px solid ${t.border}`, borderRadius: '9px', minWidth: '40px', minHeight: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', fontSize: '14px' }}>
               {themeMode === 'dark' ? '☀️' : '🌙'}
             </button>
             {isLoggedIn ? (
-              <Link {...craLinkProps(dashLink)} style={{ background: t.accent, color: '#fff', textDecoration: 'none', borderRadius: '10px', padding: '8px 14px', fontSize: '12px', fontWeight: 700, whiteSpace: 'nowrap' }}>Dashboard →</Link>
+              <Link {...craLinkProps(dashLink)} style={{ background: t.accent, color: '#fff', textDecoration: 'none', borderRadius: '10px', padding: '11px 14px', minHeight: '40px', boxSizing: 'border-box', display: 'inline-flex', alignItems: 'center', fontSize: '12px', fontWeight: 700, whiteSpace: 'nowrap' }}>Dashboard →</Link>
             ) : (
-              <Link href="/register" style={{ background: t.accent, color: '#fff', textDecoration: 'none', borderRadius: '10px', padding: '8px 14px', fontSize: '12px', fontWeight: 700, whiteSpace: 'nowrap' }}>Get Started</Link>
+              <Link href="/register" style={{ background: t.accent, color: '#fff', textDecoration: 'none', borderRadius: '10px', padding: '11px 14px', minHeight: '40px', boxSizing: 'border-box', display: 'inline-flex', alignItems: 'center', fontSize: '12px', fontWeight: 700, whiteSpace: 'nowrap' }}>Get Started</Link>
             )}
-            <button onClick={() => setMenuOpen(o => !o)} aria-label="Menu" style={{ background: 'transparent', border: `1.5px solid ${t.border}`, cursor: 'pointer', width: 38, height: 38, borderRadius: 9, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 5, flexShrink: 0 }}>
+            <button onClick={() => setMenuOpen(o => !o)} aria-label="Menu" style={{ background: 'transparent', border: `1.5px solid ${t.border}`, cursor: 'pointer', width: 40, height: 40, borderRadius: 9, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 5, flexShrink: 0 }}>
               {[0, 1, 2].map(i => <div key={i} style={{ width: 16, height: 1.5, background: t.textMuted, borderRadius: 2 }} />)}
             </button>
           </div>

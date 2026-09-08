@@ -134,10 +134,11 @@ export default function ForgotPasswordView({ initialSettings }) {
         <div style={{display:'flex',alignItems:'center',gap:'10px'}}>
           <Link href="/login" style={{
             fontSize:'14px',fontWeight:600,color:t.accent,
-            textDecoration:'none',padding:'8px 16px',
+            textDecoration:'none',padding:'11px 16px',minHeight:'40px',boxSizing:'border-box',
+            display:'inline-flex',alignItems:'center',
             border:`1px solid ${t.accent}`,borderRadius:'8px',
           }}>Sign In</Link>
-          <button onClick={toggle} style={{padding:'8px 14px',borderRadius:10,border:`1px solid ${t.border}`,background:'none',color:t.text,cursor:'pointer',fontSize:16}}>
+          <button onClick={toggle} style={{minWidth:'40px',minHeight:'40px',display:'flex',alignItems:'center',justifyContent:'center',borderRadius:10,border:`1px solid ${t.border}`,background:'none',color:t.text,cursor:'pointer',fontSize:16}}>
             {resolved==='dark'?'☀️':'🌙'}
           </button>
         </div>

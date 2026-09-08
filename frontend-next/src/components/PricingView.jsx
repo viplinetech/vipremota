@@ -269,9 +269,9 @@ export default function PricingView({ initialSettings }) {
     nav: { background: t.nav, borderBottom: `1px solid ${t.navBorder}`, padding: '0 32px', height: 64, display: 'flex', alignItems: 'center', justifyContent: 'space-between', position: 'sticky', top: 0, zIndex: 100 },
     logo: { fontWeight: 800, fontSize: 20, color: t.accent, cursor: 'pointer', letterSpacing: '-0.5px' },
     navLinks: { display: 'flex', alignItems: 'center', gap: 8 },
-    navLink: { background: 'none', border: 'none', color: t.textMuted, fontSize: 14, cursor: 'pointer', padding: '8px 12px', borderRadius: 8 },
-    navCta: { background: t.accent, color: '#fff', border: 'none', borderRadius: 10, padding: '8px 18px', fontSize: 14, fontWeight: 600, cursor: 'pointer' },
-    themeBtn: { background: 'none', border: `1px solid ${t.border}`, borderRadius: 8, color: t.textMuted, cursor: 'pointer', padding: '6px 10px', fontSize: 14 },
+    navLink: { background: 'none', border: 'none', color: t.textMuted, fontSize: 14, cursor: 'pointer', padding: '11px 12px', minHeight: 40, boxSizing: 'border-box', display: 'inline-flex', alignItems: 'center', borderRadius: 8 },
+    navCta: { background: t.accent, color: '#fff', border: 'none', borderRadius: 10, padding: '11px 18px', minHeight: 40, boxSizing: 'border-box', display: 'inline-flex', alignItems: 'center', fontSize: 14, fontWeight: 600, cursor: 'pointer' },
+    themeBtn: { background: 'none', border: `1px solid ${t.border}`, borderRadius: 8, color: t.textMuted, cursor: 'pointer', minWidth: 40, minHeight: 40, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 14 },
     hero: { textAlign: 'center', padding: '72px 24px 48px' },
     eyebrow: { display: 'inline-block', background: t.accentBg, color: t.accent, borderRadius: 20, padding: '4px 14px', fontSize: 12, fontWeight: 600, letterSpacing: '0.05em', marginBottom: 20, textTransform: 'uppercase' },
     heroTitle: { fontSize: 'clamp(32px, 5vw, 52px)', fontWeight: 800, lineHeight: 1.15, margin: '0 0 16px', letterSpacing: '-1px' },
@@ -345,15 +345,24 @@ export default function PricingView({ initialSettings }) {
         .vr-cta-btn { transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease; }
         .vr-cta-btn:hover { transform: translateY(-2px); filter: brightness(1.08); }
         .vr-cta-btn:active { transform: translateY(0); }
+
+        /* This nav had no mobile rules at all - logo + Home + theme toggle +
+           CTA text were a tight fit at 375px, risking overlap. */
+        @media (max-width: 480px) {
+          .vr-pricing-nav { padding: 0 16px !important; }
+          .vr-pricing-nav-links { gap: 4px !important; }
+          .vr-pricing-nav-home { display: none; }
+          .vr-pricing-nav-cta { padding: 11px 12px !important; font-size: 13px !important; }
+        }
       `}</style>
-      <nav style={S.nav}>
+      <nav className="vr-pricing-nav" style={S.nav}>
         <BrandLogo siteSettings={siteSettings} mode={themeMode} accentColor={t.accent} style={S.logo} />
-        <div style={S.navLinks}>
-          <button style={S.navLink} onClick={() => router.push('/')}>Home</button>
+        <div className="vr-pricing-nav-links" style={S.navLinks}>
+          <button className="vr-pricing-nav-home" style={S.navLink} onClick={() => router.push('/')}>Home</button>
           <button style={S.themeBtn} onClick={toggleTheme}>{themeMode === 'dark' ? '☀️' : '🌙'}</button>
           {isLoggedIn
-            ? <button style={S.navCta} onClick={() => goCra('/dashboard')}>Dashboard →</button>
-            : <button style={S.navCta} onClick={() => router.push('/register')}>Get Started Free</button>}
+            ? <button className="vr-pricing-nav-cta" style={S.navCta} onClick={() => goCra('/dashboard')}>Dashboard →</button>
+            : <button className="vr-pricing-nav-cta" style={S.navCta} onClick={() => router.push('/register')}>Get Started Free</button>}
         </div>
       </nav>
 

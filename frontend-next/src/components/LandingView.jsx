@@ -478,12 +478,12 @@ export default function LandingView({ initialSettings }) {
         </div>
 
         <div className="vr-mobile-only" style={{display:'flex',alignItems:'center',gap:8}}>
-          <button onClick={toggle} style={{padding:'8px 10px',borderRadius:9,border:`1px solid ${t.border}`,background:'none',color:t.text,cursor:'pointer',fontSize:16}}>
+          <button onClick={toggle} style={{minWidth:'40px',minHeight:'40px',display:'flex',alignItems:'center',justifyContent:'center',borderRadius:9,border:`1px solid ${t.border}`,background:'none',color:t.text,cursor:'pointer',fontSize:16}}>
             {resolved==='dark'?'☀️':'🌙'}
           </button>
           {isLoggedIn
-            ? <Link {...craLinkProps('/dashboard')} className="vr-btn vr-btn-primary" style={{fontSize:12,padding:'8px 14px',whiteSpace:'nowrap'}}>Dashboard →</Link>
-            : <Link href="/register" className="vr-btn vr-btn-primary" style={{fontSize:12,padding:'8px 14px',whiteSpace:'nowrap'}}>Get Started</Link>
+            ? <Link {...craLinkProps('/dashboard')} className="vr-btn vr-btn-primary" style={{fontSize:12,padding:'11px 14px',minHeight:'40px',boxSizing:'border-box',display:'inline-flex',alignItems:'center',whiteSpace:'nowrap'}}>Dashboard →</Link>
+            : <Link href="/register" className="vr-btn vr-btn-primary" style={{fontSize:12,padding:'11px 14px',minHeight:'40px',boxSizing:'border-box',display:'inline-flex',alignItems:'center',whiteSpace:'nowrap'}}>Get Started</Link>
           }
           <button onClick={()=>setMenuOpen(o=>!o)} style={{background:'transparent',border:`1.5px solid ${t.border}`,cursor:'pointer',width:38,height:38,borderRadius:9,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:5,flexShrink:0}}>
             {[0,1,2].map(i=><div key={i} style={{width:16,height:1.5,background:t.textMuted,borderRadius:2}}/>)}
