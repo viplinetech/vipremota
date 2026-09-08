@@ -24,10 +24,17 @@ module.exports = {
       // WAS listening on 3000 - this app - serving VipRemota's landing
       // page to viplinetech.com visitors. Confirmed live. A dedicated port
       // avoids this class of collision regardless of what else runs here.
+      // frontend-next's own package.json hardcodes `next start -p 3000`
+      // (kept that way for local dev, where it needs to match the CRA
+      // dev-server split) - a plain PORT env var here gets silently
+      // ignored by Next.js whenever an explicit -p flag is already
+      // present, confirmed live (this app kept starting on 3000 despite
+      // PORT:3013 below, until args passed `-- -p 3013` through npm to
+      // override the hardcoded flag).
       name: 'vipremota-next',
       cwd: path.join(__dirname, '..', 'frontend-next'),
       script: 'npm',
-      args: 'start',
+      args: 'start -- -p 3013',
       env: { NODE_ENV: 'production', PORT: 3013 },
     },
     // CRA is not a process — it's a static build served directly by Nginx
