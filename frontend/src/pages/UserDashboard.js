@@ -3425,6 +3425,19 @@ export default function UserDashboard() {
             const updateWorkExpRow = (i,key,val) => setWorkExperienceDraft(rows=>rows.map((r,idx)=>idx===i?{...r,[key]:val}:r));
             const addWorkExpRow = () => setWorkExperienceDraft(rows=>[...rows,{ job_title:'', company:'', start_date:'', end_date:'', is_current:false, is_remote:false, responsibilities:'', achievements:'', tools_used:'' }]);
             const removeWorkExpRow = (i) => setWorkExperienceDraft(rows=>rows.filter((_,idx)=>idx!==i));
+            // For users with no traditional employer: fills the row with an
+            // honest "Self-Directed / Independent" entry instead of a
+            // fabricated company - same pattern as onboarding. Title is
+            // seeded from their chosen niche so it reads as real, specific
+            // practice, not a placeholder.
+            const fillIndependentWorkExp = (i) => {
+              const niche = editProfile.job_categories?.[0] || 'Professional';
+              setWorkExperienceDraft(rows=>rows.map((r,idx)=>idx===i?{
+                ...r,
+                job_title: r.job_title.trim() || `Independent ${niche} Practice`,
+                company: 'Self-Directed / Independent',
+              }:r));
+            };
             // AI draft for a single row - see achievementsController.js.
             // Keyed per-row so generating for one entry doesn't disable the
             // button on every other entry.
@@ -3792,7 +3805,7 @@ export default function UserDashboard() {
                 <div style={{display:'flex',flexDirection:'column',gap:20}}>
                   <div style={card}>
                     <span style={sectionLabel}>Work Experience</span>
-                    <p style={{fontSize:12,color:t.textMuted,marginBottom:16,marginTop:-8}}>Any real role counts, freelance, volunteer or full-time. Our AI picks the most relevant entry for each job you apply to.</p>
+                    <p style={{fontSize:12,color:t.textMuted,marginBottom:16,marginTop:-8}}>Any real role counts, freelance, volunteer or full-time. Our AI picks the most relevant entry for each job you apply to. Never invent a company you didn't actually work for, it can get flagged as fraud and end your application.</p>
                     <div style={{display:'flex',flexDirection:'column',gap:10}}>
                       {workExperienceDraft.map((row,i)=>(
                         <div key={i} style={{padding:'14px 16px',borderRadius:10,border:`1px solid ${t.border}`,background:t.bgSecondary}}>
@@ -3800,6 +3813,10 @@ export default function UserDashboard() {
                             <input value={row.job_title} onChange={e=>updateWorkExpRow(i,'job_title',e.target.value)} placeholder="Job title" style={inputStyle}/>
                             <input value={row.company} onChange={e=>updateWorkExpRow(i,'company',e.target.value)} placeholder="Company" style={inputStyle}/>
                           </div>
+                          <button onClick={()=>fillIndependentWorkExp(i)} type="button"
+                            style={{background:'none',border:'none',padding:0,marginBottom:8,cursor:'pointer',fontSize:11,fontWeight:700,color:t.accent,fontFamily:'inherit'}}>
+                            No traditional employer? Use "Self-Directed / Independent" instead →
+                          </button>
                           <div className="dash-two-col" style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8,marginBottom:8}}>
                             <input type="month" value={row.start_date} onChange={e=>updateWorkExpRow(i,'start_date',e.target.value)} style={inputStyle}/>
                             <input type="month" value={row.end_date} disabled={row.is_current} onChange={e=>updateWorkExpRow(i,'end_date',e.target.value)} style={{...inputStyle,opacity:row.is_current?0.5:1}}/>

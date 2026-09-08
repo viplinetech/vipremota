@@ -510,6 +510,21 @@ export default function OnboardingPage() {
   const delExp = (i) => setExperiences(p => p.filter((_, x) => x !== i));
   const [aiExpLoading, setAiExpLoading] = useState({}); // { [rowIndex]: boolean }
 
+  // For users with no traditional employer: fills the given row with an
+  // honest "Self-Directed / Independent" entry rather than a fabricated
+  // company. Title is seeded from their chosen niche (Step 3) so it reads
+  // like real, specific practice rather than a generic placeholder -
+  // still fully editable, and the AI achievement-writer below works the
+  // same way on it as any other entry.
+  const fillIndependentExp = (i) => {
+    const niche = form.categories[0] || 'Professional';
+    setExperiences(p => p.map((e, x) => x === i ? {
+      ...e,
+      title: e.title.trim() || `Independent ${niche} Practice`,
+      company: 'Self-Directed / Independent',
+    } : e));
+  };
+
   // Reaching the Work Experience step with no entries yet is a blank slate
   // that makes the user retype a title they already gave us earlier in this
   // same flow. Prefill it once, only into the single still-empty starter
@@ -925,7 +940,7 @@ export default function OnboardingPage() {
             <InsightCard meta={meta} accent={c.accent} textColor={c.text} mutedColor={c.muted} cardBg={c.cardSub}/>
           </div>
           <div style={{background:`${c.gold}10`,border:`1px solid ${c.gold}25`,borderRadius:14,padding:'13px 16px',marginBottom:20,fontSize:13,color:c.muted,lineHeight:1.65}}>
-            💡 <strong style={{color:c.gold}}>No formal experience?</strong> Add any company where you applied your skills: freelance, volunteer, internship, or a personal project at a Nigerian company.
+            💡 <strong style={{color:c.gold}}>No formal employer?</strong> Freelance, volunteer, internship, and personal-project work all count as real experience, add it as its own entry. If you learned through structured self-training or hands-on practice rather than a job, use the "Self-Directed / Independent" button on your entry below to log that honestly, the duration should reflect the real time you actually spent practicing. Never invent a company you didn't work for, it can get flagged as fraud and end your application.
           </div>
           <div style={{display:'flex',flexDirection:'column',gap:14}}>
             {experiences.map((exp,i)=>(
@@ -946,6 +961,10 @@ export default function OnboardingPage() {
                     <input value={exp.company} onChange={e=>updExp(i,'company',e.target.value)} placeholder="e.g. Jumia, Flutterwave" style={inp}/>
                   </div>
                 </div>
+                <button onClick={()=>fillIndependentExp(i)} type="button"
+                  style={{background:'none',border:'none',padding:0,marginBottom:12,cursor:'pointer',fontSize:11,fontWeight:700,color:c.accent,fontFamily:'inherit'}}>
+                  No traditional employer? Use "Self-Directed / Independent" instead →
+                </button>
                 <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12,marginBottom:10}} className="ob-grid-2">
                   <div>
                     <label style={lbl}>Start Date</label>
