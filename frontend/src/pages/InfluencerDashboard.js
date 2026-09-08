@@ -661,7 +661,7 @@ export default function InfluencerDashboard() {
         .inf-btn-outline:hover{border-color:${t.gold};color:${t.gold};}
         .inf-btn-accent{background:${t.accent};color:#fff;border:none;border-radius:10px;padding:11px 20px;font-size:14px;font-weight:600;cursor:pointer;transition:all 0.2s;font-family:inherit;}
         .inf-btn-accent:hover{background:${t.accentHover};}
-        .inf-btn-danger{background:none;color:${t.danger};border:1px solid ${t.danger};border-radius:10px;padding:9px 16px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;}
+        .inf-btn-danger{background:none;color:${t.danger};border:1px solid ${t.danger};border-radius:10px;padding:11px 16px;min-height:40px;box-sizing:border-box;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;}
         ::-webkit-scrollbar{width:4px;}
         ::-webkit-scrollbar-track{background:${t.bg};}
         ::-webkit-scrollbar-thumb{background:${t.border};border-radius:4px;}
@@ -695,14 +695,14 @@ export default function InfluencerDashboard() {
         </div>
         {isDualRole&&(
           <button onClick={()=>navigate('/dashboard')} title="Switch to Job Seeker Mode"
-            style={{display:'flex',alignItems:'center',justifyContent:'center',width:'36px',height:'36px',background:'rgba(59,130,246,0.08)',border:'1px solid rgba(59,130,246,0.3)',borderRadius:'8px',cursor:'pointer',fontSize:'18px',flexShrink:0,transition:'all 0.2s'}}
+            style={{display:'flex',alignItems:'center',justifyContent:'center',width:'40px',height:'40px',background:'rgba(59,130,246,0.08)',border:'1px solid rgba(59,130,246,0.3)',borderRadius:'8px',cursor:'pointer',fontSize:'18px',flexShrink:0,transition:'all 0.2s'}}
             onMouseEnter={e=>{e.currentTarget.style.background='rgba(59,130,246,0.18)';e.currentTarget.style.borderColor='rgba(59,130,246,0.6)';}}
             onMouseLeave={e=>{e.currentTarget.style.background='rgba(59,130,246,0.08)';e.currentTarget.style.borderColor='rgba(59,130,246,0.3)';}}>
             💼
           </button>
         )}
         <div style={{marginLeft:'auto',display:'flex',alignItems:'center',gap:'12px'}}>
-          <button onClick={toggle} style={{padding:'8px 14px',borderRadius:10,border:`1px solid ${t.border}`,background:'none',color:t.text,cursor:'pointer',fontSize:16}}>
+          <button onClick={toggle} style={{minWidth:'40px',minHeight:'40px',display:'flex',alignItems:'center',justifyContent:'center',borderRadius:10,border:`1px solid ${t.border}`,background:'none',color:t.text,cursor:'pointer',fontSize:16}}>
             {resolved==='dark'?'☀️':'🌙'}
           </button>
           <NotificationCenter
@@ -823,7 +823,7 @@ export default function InfluencerDashboard() {
           <div style={{margin:'16px 0',background:t.bgCard,border:`1px solid ${t.gold}30`,borderRadius:'12px',padding:'14px'}}>
             <p style={{fontSize:'11px',fontWeight:700,color:t.textFaint,letterSpacing:'1px',textTransform:'uppercase',marginBottom:'8px'}}>Available Balance</p>
             <p style={{fontSize:'22px',fontWeight:900,color:t.gold,lineHeight:1}}>₦{availableBalance.toLocaleString()}</p>
-            <button onClick={()=>{setActiveNav('withdrawals');setSidebarOpen(false);}} style={{marginTop:'10px',width:'100%',padding:'8px',background:`${t.gold}18`,border:`1px solid ${t.gold}30`,borderRadius:'8px',color:t.gold,fontSize:'12px',fontWeight:700,cursor:'pointer',fontFamily:'inherit'}}>
+            <button onClick={()=>{setActiveNav('withdrawals');setSidebarOpen(false);}} style={{marginTop:'10px',width:'100%',padding:'11px 8px',minHeight:'40px',boxSizing:'border-box',background:`${t.gold}18`,border:`1px solid ${t.gold}30`,borderRadius:'8px',color:t.gold,fontSize:'12px',fontWeight:700,cursor:'pointer',fontFamily:'inherit'}}>
               💳 Withdraw Funds
             </button>
           </div>
@@ -963,7 +963,7 @@ export default function InfluencerDashboard() {
                           <button onClick={()=>{
                             navigator.clipboard.writeText(allNumbers);
                             alert(`✓ Copied ${inactiveSubscribers.filter(u=>u.whatsapp).length} WhatsApp numbers!\n\nPaste into your WhatsApp contacts or broadcast list.`);
-                          }} style={{padding:'8px 14px',background:t.bgCard,border:`1px solid ${t.border}`,borderRadius:9,cursor:'pointer',fontSize:12,fontWeight:600,color:t.text,fontFamily:'inherit'}}>
+                          }} style={{padding:'11px 14px',minHeight:'40px',boxSizing:'border-box',background:t.bgCard,border:`1px solid ${t.border}`,borderRadius:9,cursor:'pointer',fontSize:12,fontWeight:600,color:t.text,fontFamily:'inherit'}}>
                             📋 Copy All Numbers
                           </button>
                         )}
@@ -971,7 +971,7 @@ export default function InfluencerDashboard() {
                           navigator.clipboard.writeText(broadcastMsg);
                           setBroadcastCopied(true);
                           setTimeout(()=>setBroadcastCopied(false), 2500);
-                        }} style={{padding:'8px 14px',background:broadcastCopied?'#25D366':t.gold,color:'#fff',border:'none',borderRadius:9,cursor:'pointer',fontSize:12,fontWeight:700,fontFamily:'inherit',transition:'background 0.2s'}}>
+                        }} style={{padding:'11px 14px',minHeight:'40px',boxSizing:'border-box',background:broadcastCopied?'#25D366':t.gold,color:'#fff',border:'none',borderRadius:9,cursor:'pointer',fontSize:12,fontWeight:700,fontFamily:'inherit',transition:'background 0.2s'}}>
                           {broadcastCopied ? '✓ Copied!' : '📝 Copy Broadcast Message'}
                         </button>
                       </div>
@@ -985,7 +985,7 @@ export default function InfluencerDashboard() {
 
               <div style={{display:'flex',gap:'8px',marginBottom:'20px',flexWrap:'wrap'}}>
                 {['All','Active','Trial','Expired'].map(f=>(
-                  <button key={f} onClick={()=>setFilter(f)} style={{padding:'8px 18px',borderRadius:'20px',cursor:'pointer',fontSize:'13px',fontWeight:600,fontFamily:'inherit',background:filter===f?t.gold:t.bgCard,color:filter===f?'#fff':t.textMuted,border:`1px solid ${filter===f?t.gold:t.border}`,transition:'all 0.2s'}}>
+                  <button key={f} onClick={()=>setFilter(f)} style={{padding:'11px 18px',minHeight:'40px',boxSizing:'border-box',borderRadius:'20px',cursor:'pointer',fontSize:'13px',fontWeight:600,fontFamily:'inherit',background:filter===f?t.gold:t.bgCard,color:filter===f?'#fff':t.textMuted,border:`1px solid ${filter===f?t.gold:t.border}`,transition:'all 0.2s'}}>
                     {f} ({f==='All'?subscribers.length:subscribers.filter(r=>r.status===f).length})
                   </button>
                 ))}
@@ -1167,9 +1167,9 @@ export default function InfluencerDashboard() {
                         {method.is_default&&<span style={{fontSize:'11px',fontWeight:700,padding:'3px 10px',borderRadius:'20px',background:`${t.gold}20`,color:t.gold}}>Default</span>}
                         <div style={{display:'flex',gap:'8px'}}>
                           {!method.is_default&&(
-                            <button onClick={()=>handleSetDefaultMethod(method.id)} style={{padding:'7px 12px',background:'none',border:`1px solid ${t.border}`,borderRadius:'8px',cursor:'pointer',fontSize:'12px',fontWeight:600,color:t.textMuted,fontFamily:'inherit'}}>Set Default</button>
+                            <button onClick={()=>handleSetDefaultMethod(method.id)} style={{padding:'11px 14px',minHeight:'40px',boxSizing:'border-box',display:'inline-flex',alignItems:'center',background:'none',border:`1px solid ${t.border}`,borderRadius:'8px',cursor:'pointer',fontSize:'12px',fontWeight:600,color:t.textMuted,fontFamily:'inherit'}}>Set Default</button>
                           )}
-                          <button onClick={()=>handleDeleteMethod(method.id)} className="inf-btn-danger" style={{padding:'7px 12px',fontSize:'12px'}}>Remove</button>
+                          <button onClick={()=>handleDeleteMethod(method.id)} className="inf-btn-danger" style={{padding:'11px 14px',minHeight:'40px',boxSizing:'border-box',display:'inline-flex',alignItems:'center',fontSize:'12px'}}>Remove</button>
                         </div>
                       </div>
                     ))}

@@ -4644,7 +4644,7 @@ const SettingsSection = ({ t, isSuperAdmin, initialTab }) => {
             <div style={{display:'flex',gap:8,marginBottom:20,flexWrap:'wrap'}}>
               {LEGAL_PAGE_DEFS.map(p=>(
                 <button key={p.slug} onClick={()=>setActiveLegalSlug(p.slug)}
-                  style={{padding:'9px 16px',borderRadius:10,border:`1px solid ${activeLegalSlug===p.slug?t.accent:t.border}`,background:activeLegalSlug===p.slug?t.accentBg:'none',color:activeLegalSlug===p.slug?t.accent:t.textMuted,cursor:'pointer',fontSize:13,fontWeight:activeLegalSlug===p.slug?700:500}}>
+                  style={{padding:'11px 16px',minHeight:'40px',boxSizing:'border-box',borderRadius:10,border:`1px solid ${activeLegalSlug===p.slug?t.accent:t.border}`,background:activeLegalSlug===p.slug?t.accentBg:'none',color:activeLegalSlug===p.slug?t.accent:t.textMuted,cursor:'pointer',fontSize:13,fontWeight:activeLegalSlug===p.slug?700:500}}>
                   {p.label}
                 </button>
               ))}
@@ -4687,7 +4687,7 @@ const SettingsSection = ({ t, isSuperAdmin, initialTab }) => {
       <div style={{display:'flex',gap:4,marginBottom:24,flexWrap:'wrap'}}>
         {TABS.map(tab=>(
           <button key={tab.id} onClick={()=>setActiveTab(tab.id)}
-            style={{padding:'9px 14px',borderRadius:10,border:`1px solid ${activeTab===tab.id?t.accent:t.border}`,background:activeTab===tab.id?t.accentBg:'none',color:activeTab===tab.id?t.accent:t.textMuted,cursor:'pointer',fontSize:12,fontWeight:activeTab===tab.id?700:500,transition:'all 0.15s',display:'flex',alignItems:'center',gap:5}}>
+            style={{padding:'11px 14px',minHeight:'40px',boxSizing:'border-box',borderRadius:10,border:`1px solid ${activeTab===tab.id?t.accent:t.border}`,background:activeTab===tab.id?t.accentBg:'none',color:activeTab===tab.id?t.accent:t.textMuted,cursor:'pointer',fontSize:12,fontWeight:activeTab===tab.id?700:500,transition:'all 0.15s',display:'flex',alignItems:'center',gap:5}}>
             <span>{tab.icon}</span>{tab.label}
             {tab.id==='apikeys'&&<span style={{fontSize:9,background:t.gold,color:'#000',padding:'1px 5px',borderRadius:4,fontWeight:700}}>SUPER</span>}
           </button>

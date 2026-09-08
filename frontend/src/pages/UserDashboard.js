@@ -4816,7 +4816,7 @@ export default function UserDashboard() {
         <div onClick={()=>setShowPwModal(false)} style={{position:'fixed',inset:0,zIndex:300,background:'rgba(0,0,0,0.65)',backdropFilter:'blur(8px)',display:'flex',alignItems:'center',justifyContent:'center',padding:16}}>
           <div onClick={e=>e.stopPropagation()} style={{background:t.bgCard,border:`1px solid ${t.border}`,borderRadius:20,padding:32,width:'100%',maxWidth:420,position:'relative',boxShadow:'0 24px 64px rgba(0,0,0,0.35)'}}>
 
-            <button onClick={()=>setShowPwModal(false)} style={{position:'absolute',top:14,right:14,width:32,height:32,borderRadius:'50%',background:t.bgSecondary,border:`1px solid ${t.border}`,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',fontSize:14,color:t.textMuted}}
+            <button onClick={()=>setShowPwModal(false)} style={{position:'absolute',top:8,right:8,width:40,height:40,borderRadius:'50%',background:t.bgSecondary,border:`1px solid ${t.border}`,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',fontSize:14,color:t.textMuted}}
               onMouseEnter={e=>{e.currentTarget.style.background=t.danger+'18';e.currentTarget.style.color=t.danger;e.currentTarget.style.borderColor=t.danger+'40';}}
               onMouseLeave={e=>{e.currentTarget.style.background=t.bgSecondary;e.currentTarget.style.color=t.textMuted;e.currentTarget.style.borderColor=t.border;}}>✕</button>
 
@@ -4928,7 +4928,7 @@ export default function UserDashboard() {
       {showVerifyModal&&(
         <div onClick={closeVerifyModal} style={{position:'fixed',inset:0,zIndex:300,background:'rgba(0,0,0,0.65)',backdropFilter:'blur(8px)',display:'flex',alignItems:'center',justifyContent:'center',padding:16}}>
           <div onClick={e=>e.stopPropagation()} style={{background:t.bgCard,border:`1px solid ${t.border}`,borderRadius:20,padding:32,width:'100%',maxWidth:420,position:'relative',boxShadow:'0 24px 64px rgba(0,0,0,0.35)'}}>
-            <button onClick={closeVerifyModal} style={{position:'absolute',top:14,right:14,width:32,height:32,borderRadius:'50%',background:t.bgSecondary,border:`1px solid ${t.border}`,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',fontSize:14,color:t.textMuted}}>✕</button>
+            <button onClick={closeVerifyModal} style={{position:'absolute',top:8,right:8,width:40,height:40,borderRadius:'50%',background:t.bgSecondary,border:`1px solid ${t.border}`,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',fontSize:14,color:t.textMuted}}>✕</button>
 
             {verifyStage==='success'?(
               <div style={{textAlign:'center',padding:'16px 0 24px'}}>
@@ -4976,7 +4976,7 @@ export default function UserDashboard() {
       {showDeleteModal&&(
         <div onClick={()=>{setShowDeleteModal(false);setDeletePassword('');setDeleteConfirmText('');setDeleteError('');}} style={{position:'fixed',inset:0,zIndex:300,background:'rgba(0,0,0,0.65)',backdropFilter:'blur(8px)',display:'flex',alignItems:'center',justifyContent:'center',padding:16}}>
           <div onClick={e=>e.stopPropagation()} style={{background:t.bgCard,border:`1px solid ${t.danger}40`,borderRadius:20,padding:32,width:'100%',maxWidth:440,position:'relative',boxShadow:'0 24px 64px rgba(0,0,0,0.35)'}}>
-            <button onClick={()=>{setShowDeleteModal(false);setDeletePassword('');setDeleteConfirmText('');setDeleteError('');}} style={{position:'absolute',top:14,right:14,width:32,height:32,borderRadius:'50%',background:t.bgSecondary,border:`1px solid ${t.border}`,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',fontSize:14,color:t.textMuted}}>✕</button>
+            <button onClick={()=>{setShowDeleteModal(false);setDeletePassword('');setDeleteConfirmText('');setDeleteError('');}} style={{position:'absolute',top:8,right:8,width:40,height:40,borderRadius:'50%',background:t.bgSecondary,border:`1px solid ${t.border}`,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',fontSize:14,color:t.textMuted}}>✕</button>
 
             <div style={{textAlign:'center',marginBottom:22}}>
               <div style={{fontSize:36,marginBottom:10}}>⚠️</div>
@@ -5062,7 +5062,7 @@ export default function UserDashboard() {
                     {isModalApplied&&<span style={{background:`${t.success}15`,color:t.success,fontSize:11,fontWeight:800,padding:'2px 10px',borderRadius:100,border:`1px solid ${t.success}30`}}>✓ Applied</span>}
                   </div>
                 </div>
-                <button onClick={()=>{ setJobModal(null); setCvChoice(null); }} style={{background:'none',border:'none',cursor:'pointer',color:t.textFaint,fontSize:24,lineHeight:1,flexShrink:0,padding:4}}>×</button>
+                <button onClick={()=>{ setJobModal(null); setCvChoice(null); }} style={{background:'none',border:'none',cursor:'pointer',color:t.textFaint,fontSize:24,lineHeight:1,flexShrink:0,width:'40px',height:'40px',display:'flex',alignItems:'center',justifyContent:'center'}}>×</button>
               </div>
 
               {/* Description - scrollable */}
