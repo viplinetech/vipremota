@@ -1423,6 +1423,21 @@ Generate the ${manualDocType === 'cv' ? 'CV' : 'cover letter'} now.`;
     .replace(/[•‣◦⁃∙]/g, '•') // normalize bullet variants to the one jsPDF handles
     .replace(/[^\x00-\x7F•]/g, ''); // drop anything else standard fonts can't render at all
 
+  // On mobile, generation already auto-jumps to the Preview tab so the
+  // user sees their result - but the cover-letter/apply prompt only
+  // renders on the Build tab, so most people on a phone never scrolled
+  // back to see it after downloading/copying. Called after every
+  // download/copy action; only does anything when there's actually a
+  // next step waiting (postGenStep set), so a plain manual/history
+  // download with no such prompt is left alone.
+  const returnToPromptAfterAction = () => {
+    if (!postGenStep) return;
+    setMobilePane('edit');
+    if (postGenStep === 'offer_cl') {
+      setTimeout(() => offerClRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 250);
+    }
+  };
+
   // ── Download CV as crisp text-based PDF using jsPDF ──
   const [pdfDownloading, setPdfDownloading] = useState(false);
   const handleDownloadCVPDF = async () => {
@@ -1617,6 +1632,7 @@ Generate the ${manualDocType === 'cv' ? 'CV' : 'cover letter'} now.`;
       handlePrintCV();
     } finally {
       setPdfDownloading(false);
+      returnToPromptAfterAction();
     }
   };
 
@@ -1627,6 +1643,7 @@ Generate the ${manualDocType === 'cv' ? 'CV' : 'cover letter'} now.`;
     navigator.clipboard.writeText(text);
     setClCopied(true);
     setTimeout(() => setClCopied(false), 2000);
+    returnToPromptAfterAction();
   };
 
   // ── Download cover letter as TXT ──
@@ -1640,6 +1657,7 @@ Generate the ${manualDocType === 'cv' ? 'CV' : 'cover letter'} now.`;
     a.download = 'cover-letter.txt';
     a.click();
     URL.revokeObjectURL(url);
+    returnToPromptAfterAction();
   };
 
   // ── Copy CV text ──
@@ -1656,6 +1674,7 @@ Generate the ${manualDocType === 'cv' ? 'CV' : 'cover letter'} now.`;
     navigator.clipboard.writeText(stripMarkdownBold(text));
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
+    returnToPromptAfterAction();
   };
 
   const isShowingCV = (generatedCV || manualResult) && (activeTab !== 'manual' || manualResult);
