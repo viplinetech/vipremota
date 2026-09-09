@@ -162,12 +162,32 @@ const NotificationCenter = ({ notifications, unreadCount, token, notificationsBa
       {open && (
         <>
           <div onClick={() => setOpen(false)} style={{ position: 'fixed', inset: 0, zIndex: 198 }} />
-          <div style={{
+          <div className="vr-notif-panel" style={{
             position: 'absolute', top: 'calc(100% + 10px)', right: 0, width: '380px', maxWidth: '92vw',
             background: t.bgCard, border: `1px solid ${t.border}`, borderRadius: '16px',
             boxShadow: '0 16px 48px rgba(0,0,0,0.22)', zIndex: 199, overflow: 'hidden', animation: 'vr-notif-in 0.15s ease',
           }}>
-            <style>{`@keyframes vr-notif-in{from{opacity:0;transform:translateY(-6px);}to{opacity:1;transform:translateY(0);}}`}</style>
+            <style>{`
+              @keyframes vr-notif-in{from{opacity:0;transform:translateY(-6px);}to{opacity:1;transform:translateY(0);}}
+              /* A button-anchored dropdown ('right: 0' relative to the bell
+                 icon) only stays fully on-screen if the bell sits at the
+                 very edge of the header. On both dashboards other controls
+                 (profile menu, theme toggle) sit after it, so this could run
+                 off the right edge on narrow phones. Below 640px it becomes
+                 a fixed, centered panel instead - positioned relative to the
+                 viewport, not the button, so it's guaranteed fully visible
+                 on any screen size regardless of where the bell actually is. */
+              @media (max-width:640px){
+                .vr-notif-panel{
+                  position:fixed!important;top:72px!important;
+                  left:12px!important;right:12px!important;
+                  width:auto!important;max-width:none!important;
+                  max-height:calc(100vh - 96px)!important;
+                  display:flex!important;flex-direction:column!important;
+                }
+                .vr-notif-list{max-height:none!important;flex:1!important;min-height:0!important;}
+              }
+            `}</style>
             <div style={{ padding: '16px 18px 12px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: `1px solid ${t.border}` }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <span style={{ fontSize: 15, fontWeight: 800, color: t.text }}>Notifications</span>
@@ -179,7 +199,7 @@ const NotificationCenter = ({ notifications, unreadCount, token, notificationsBa
                 <button onClick={() => { setShowAll(true); setOpen(false); }} style={{ background: `${accent}15`, border: 'none', cursor: 'pointer', fontSize: 11, color: accent, fontWeight: 700, fontFamily: 'inherit', padding: '5px 11px', borderRadius: 8, whiteSpace: 'nowrap' }}>See all →</button>
               </div>
             </div>
-            <div style={{ maxHeight: 380, overflowY: 'auto' }}>
+            <div className="vr-notif-list" style={{ maxHeight: 380, overflowY: 'auto' }}>
               {recent.length === 0 ? (
                 <div style={{ padding: '32px 20px', textAlign: 'center' }}>
                   <p style={{ fontSize: 28, marginBottom: 8 }}>🔔</p>
