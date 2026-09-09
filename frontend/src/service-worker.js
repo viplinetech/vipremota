@@ -7,6 +7,19 @@ import { StaleWhileRevalidate, NetworkFirst, CacheFirst } from 'workbox-strategi
 
 clientsClaim();
 
+// Activate a new service worker the moment it finishes installing, instead
+// of waiting in the background for the user to notice the "new version
+// ready" toast and tap Refresh. That manual step proved unreliable in
+// practice - devices that installed this file before the CRA-vs-Next.js
+// navigation fix above kept running the old, broken version for days
+// because nobody tapped the prompt, confirmed live. Paired with the
+// 'controllerchange' listener in index.js, which reloads the page once
+// this new worker actually takes control, so every open tab gets the fix
+// automatically rather than needing anyone to act on it.
+self.addEventListener('install', () => {
+  self.skipWaiting();
+});
+
 // Precache everything Webpack's build emitted (app shell: JS/CSS bundles, etc).
 precacheAndRoute(self.__WB_MANIFEST);
 
