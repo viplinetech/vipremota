@@ -276,6 +276,7 @@ export default function OnboardingPage() {
 
   const [step,      setStep]      = useState(jumpStep !== null ? jumpStep : 0);
   const [saving,    setSaving]    = useState(false);
+  const [showSkipConfirm, setShowSkipConfirm] = useState(false);
   const [error,     setError]     = useState('');
   const [selCatIds, setSelCatIds] = useState([]);
   const [slideDir,  setSlideDir]  = useState(1);
@@ -1191,7 +1192,7 @@ export default function OnboardingPage() {
         display:'flex',alignItems:'center',padding:'0 24px',gap:'16px',
       }}>
         <div style={{display:'flex',alignItems:'center',gap:'8px',flexShrink:0}}>
-          <BrandLogo siteSettings={siteSettings} mode={resolved} accentColor={c.accent} height={28} mobileHeight={22} onClick={()=>{}} />
+          <BrandLogo siteSettings={siteSettings} mode={resolved} accentColor={c.accent} height={28} mobileHeight={22} onClick={()=>navigate('/')} />
         </div>
 
         {/* Progress bar */}
@@ -1211,7 +1212,7 @@ export default function OnboardingPage() {
           {resolved==='dark'?'☀️':'🌙'}
         </button>
 
-        <button onClick={handleSkip} style={{
+        <button onClick={()=>setShowSkipConfirm(true)} style={{
           background:'none',border:`1px solid ${c.border}`,cursor:'pointer',
           fontSize:'13px',color:c.muted,fontFamily:'inherit',
           padding:'7px 14px',borderRadius:'8px',fontWeight:600,transition:'all 0.2s',
@@ -1221,6 +1222,27 @@ export default function OnboardingPage() {
           Skip
         </button>
       </header>
+
+      {/* ── SKIP CONFIRMATION ── */}
+      {showSkipConfirm && (
+        <div onClick={()=>setShowSkipConfirm(false)} style={{position:'fixed',inset:0,zIndex:400,background:'rgba(0,0,0,0.6)',backdropFilter:'blur(4px)',display:'flex',alignItems:'center',justifyContent:'center',padding:16}}>
+          <div onClick={e=>e.stopPropagation()} style={{background:c.card,border:`1px solid ${c.border}`,borderRadius:20,padding:'32px 28px',width:'100%',maxWidth:440,boxShadow:'0 24px 64px rgba(0,0,0,0.3)'}}>
+            <div style={{fontSize:38,marginBottom:14,textAlign:'center'}}>🎯</div>
+            <h3 style={{fontSize:20,fontWeight:900,color:c.text,textAlign:'center',marginBottom:10,letterSpacing:'-0.4px'}}>Before you skip</h3>
+            <p style={{fontSize:14,color:c.muted,lineHeight:1.7,textAlign:'center',marginBottom:24}}>
+              The details you share here are what let VipRemota match you with roles suited to your skills, experience level, and career goals, and they power every AI generated CV, cover letter, and job alert built specifically for you. Skipping now means you will see general listings instead of matches picked for you, and every recommendation will stay generic until your profile is complete. You can always finish it later from Settings, but completing it now gives you the full, personalized VipRemota experience right from the start.
+            </p>
+            <div style={{display:'flex',flexDirection:'column',gap:10}}>
+              <button onClick={()=>setShowSkipConfirm(false)} className="ob-btn" style={{padding:'13px',borderRadius:12,border:'none',background:`linear-gradient(135deg,${c.accent},#1D4ED8)`,color:'#fff',fontWeight:700,fontSize:14,cursor:'pointer',fontFamily:'inherit'}}>
+                Continue Setup
+              </button>
+              <button onClick={handleSkip} style={{padding:'13px',borderRadius:12,border:`1px solid ${c.border}`,background:'none',color:c.muted,fontWeight:600,fontSize:13,cursor:'pointer',fontFamily:'inherit'}}>
+                Skip for now
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ── LAYOUT ── */}
       <div className={step === 0 ? 'ob-layout-welcome' : 'ob-layout'} style={{display:'block',minHeight:'100vh'}}>
