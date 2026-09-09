@@ -176,7 +176,7 @@ function JobCard({ job, t, onSave, onView }) {
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '3px' }}>
             <h3 style={{ fontSize: '15px', fontWeight: 700, color: t.text, margin: 0, lineHeight: 1.3 }}>{job.title}</h3>
             {job.hot && (
-              <span style={{ fontSize: '10px', fontWeight: 700, background: t.goldBg, color: t.gold, border: `1px solid ${t.gold}44`, borderRadius: '6px', padding: '2px 7px' }}>🔥 HOT</span>
+              <span style={{ fontSize: '11px', fontWeight: 700, background: t.goldBg, color: t.gold, border: `1px solid ${t.gold}44`, borderRadius: '6px', padding: '2px 7px' }}>🔥 HOT</span>
             )}
           </div>
           {job.is_gated ? (

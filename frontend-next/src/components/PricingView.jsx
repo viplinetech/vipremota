@@ -299,7 +299,7 @@ export default function PricingView({ initialSettings }) {
       width: 16, height: 16, minWidth: 16, borderRadius: '50%',
       background: popular ? (missing ? 'transparent' : 'rgba(255,255,255,0.18)') : (missing ? 'transparent' : isGold ? t.goldBg : t.accentBg),
       color: popular ? (missing ? 'rgba(255,255,255,0.35)' : '#fff') : (missing ? t.textFaint : isGold ? t.gold : t.accent),
-      display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 10, fontWeight: 800, marginTop: 1,
+      display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, fontWeight: 800, marginTop: 1,
       border: missing ? `1px solid ${popular ? 'rgba(255,255,255,0.25)' : t.border}` : 'none',
     }),
     ctaBtn: (style, isGold, popular) => {
@@ -395,7 +395,7 @@ export default function PricingView({ initialSettings }) {
               transition: 'all 0.2s', position: 'relative',
             }}>
               {opt.label}
-              {opt.sub && <span style={{ display: 'block', fontSize: 10, fontWeight: 700, color: billingPeriod === opt.id ? 'rgba(255,255,255,0.8)' : t.success, marginTop: 1 }}>{opt.sub}</span>}
+              {opt.sub && <span style={{ display: 'block', fontSize: 11, fontWeight: 700, color: billingPeriod === opt.id ? 'rgba(255,255,255,0.8)' : t.success, marginTop: 1 }}>{opt.sub}</span>}
             </button>
           ))}
         </div>
