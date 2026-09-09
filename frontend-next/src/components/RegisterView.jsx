@@ -726,12 +726,14 @@ export default function RegisterView({ initialSettings }) {
                   <button onClick={()=>setStage('form')} style={{
                     background:'none',border:'none',cursor:'pointer',
                     fontSize:'13px',color:t.textMuted,fontFamily:'inherit',
+                    padding:'11px 4px',minHeight:'40px',boxSizing:'border-box',
                   }}>← Change email</button>
                   <button onClick={handleResend} disabled={resendTimer>0} style={{
                     background:'none',border:'none',
                     cursor:resendTimer>0?'not-allowed':'pointer',
                     fontSize:'13px',color:resendTimer>0?t.textFaint:t.accent,
                     fontWeight:600,fontFamily:'inherit',
+                    padding:'11px 4px',minHeight:'40px',boxSizing:'border-box',
                   }}>
                     {resendTimer>0?`Resend in ${resendTimer}s`:'Resend Code'}
                   </button>
