@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useTheme } from '../context/ThemeContext';
 import { getCachedSettings, setCachedSettings } from '../utils/siteSettingsCache';
+import BrandLogo from '../components/BrandLogo';
 
 // ─── Step data ────────────────────────────────────────────────────────────────
 const STEP_META = [
@@ -299,16 +300,27 @@ export default function OnboardingPage() {
     }));
   }, [siteSettings]);
 
+  // Retries twice on failure - a single dropped request on a flaky mobile
+  // connection used to leave the fallback text logo showing for a
+  // first-time visitor's whole onboarding session, since there was no
+  // cached copy yet to fall back on and no second attempt.
   useEffect(() => {
+    let cancelled = false;
     (async () => {
-      try {
-        const res = await fetch(`${API}/api/settings`);
-        if (!res.ok) return;
-        const { settings: s } = await res.json();
-        setSiteSettings(s);
-        setCachedSettings(s);
-      } catch (e) { /* keep cached/default settings, non-fatal */ }
+      for (let attempt = 0; attempt < 3; attempt++) {
+        if (cancelled) return;
+        try {
+          const res = await fetch(`${API}/api/settings`);
+          if (!res.ok) throw new Error('Settings fetch failed');
+          const { settings: s } = await res.json();
+          if (!cancelled) { setSiteSettings(s); setCachedSettings(s); }
+          return;
+        } catch (e) {
+          if (attempt < 2) await new Promise(r => setTimeout(r, 800 * (attempt + 1)));
+        }
+      }
     })();
+    return () => { cancelled = true; };
   }, []);
 
   const [form, setForm] = useState({
@@ -1179,15 +1191,7 @@ export default function OnboardingPage() {
         display:'flex',alignItems:'center',padding:'0 24px',gap:'16px',
       }}>
         <div style={{display:'flex',alignItems:'center',gap:'8px',flexShrink:0}}>
-          <div style={{
-            width:'28px',height:'28px',borderRadius:'7px',
-            background:`linear-gradient(135deg,${c.accent},#1D4ED8)`,
-            display:'flex',alignItems:'center',justifyContent:'center',
-            fontWeight:900,fontSize:'13px',color:'#fff',
-          }}>V</div>
-          <span style={{fontWeight:800,fontSize:'16px',color:c.text}}>
-            Vip<span style={{color:c.accent}}>Remota</span>
-          </span>
+          <BrandLogo siteSettings={siteSettings} mode={resolved} accentColor={c.accent} height={26} mobileHeight={20} onClick={()=>{}} />
         </div>
 
         {/* Progress bar */}
