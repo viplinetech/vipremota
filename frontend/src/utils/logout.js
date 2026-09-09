@@ -34,6 +34,21 @@ export const performLogout = async ({ scope = 'user', redirectTo = '/login' } = 
 
   keys.forEach(k => localStorage.removeItem(k));
 
+  // Self-healing for browsers that already installed the old, wider-scoped
+  // service worker (before it was fixed to stop intercepting Next.js pages)
+  // - unregistering here means every user gets cleaned up automatically on
+  // their next logout, without needing to manually clear site data. Kept to
+  // a short timeout since this must never delay the actual redirect below.
+  if ('serviceWorker' in navigator) {
+    try {
+      const regs = await Promise.race([
+        navigator.serviceWorker.getRegistrations(),
+        new Promise((resolve) => setTimeout(() => resolve([]), 300)),
+      ]);
+      await Promise.all(regs.map((r) => r.unregister().catch(() => {})));
+    } catch { /* best-effort - never block logout on this */ }
+  }
+
   // CRA and the Next.js marketing/blog app are separate origins in local
   // dev (different ports = different localStorage), so clearing CRA's copy
   // above doesn't touch Next's copy - without this marker, the Home/Blog/

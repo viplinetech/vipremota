@@ -12,14 +12,31 @@ precacheAndRoute(self.__WB_MANIFEST);
 
 const fileExtensionRegexp = new RegExp('/[^/?]+\\.[^/]+$');
 
-// Serve index.html for navigation requests (client-side routing), except for
-// requests that look like they're for a static file or an API/admin path.
+// This service worker registers at scope '/' - the whole origin, not just
+// CRA's own pages - because in production Nginx serves both this CRA app
+// and the separate Next.js app from one shared domain (see deploy/nginx.conf).
+// The old matcher here treated ANY navigation as "ours" as long as it wasn't
+// a file or a Next.js internal path, which meant navigating to a genuinely
+// Next.js-owned page (/login, /jobs, /pricing, the landing page, etc. - most
+// visibly right after logout, which hard-navigates to /login) got hijacked:
+// this service worker served CRA's own cached index.html instead of letting
+// the request reach Next.js, React Router found no matching route, bounced
+// to RedirectToNext, which got hijacked again on its own retry - an infinite
+// white-page reload loop, confirmed live. Only intercept navigations that
+// are actually CRA's own routes; everything else must fall through to the
+// network so Nginx can route it to the right app.
+const CRA_PREFIXES = ['/dashboard', '/influencer-dashboard', '/onboarding', '/cv-builder', '/r'];
+const isCraPath = (pathname) => CRA_PREFIXES.some((p) => pathname === p || pathname.startsWith(p + '/'));
+
+// Serve index.html for navigation requests within CRA's own routes only
+// (client-side routing) - not for requests that look like a static file, an
+// API/admin path, or (see above) any path this app doesn't actually own.
 registerRoute(
   ({ request, url }) => {
     if (request.mode !== 'navigate') return false;
     if (url.pathname.startsWith('/_')) return false;
     if (url.pathname.match(fileExtensionRegexp)) return false;
-    return true;
+    return isCraPath(url.pathname);
   },
   createHandlerBoundToURL(process.env.PUBLIC_URL + '/index.html')
 );
