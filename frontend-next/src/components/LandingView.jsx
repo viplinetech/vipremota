@@ -133,13 +133,13 @@ function FloatingCard({job, style, delay=0}) {
         </div>
         <div style={{flex:1,minWidth:0}}>
           <div style={{fontSize:12,fontWeight:700,color:'#0A1628',lineHeight:1.3,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{job?.title||'Senior Engineer'}</div>
-          <div style={{fontSize:10,color:'#64748B',marginTop:1}}>{job?.company||'Global Company'}</div>
+          <div style={{fontSize:11,color:'#64748B',marginTop:1}}>{job?.company||'Global Company'}</div>
         </div>
-        <span style={{background:'#DCFCE7',color:'#16A34A',fontSize:9,fontWeight:800,padding:'2px 7px',borderRadius:100,flexShrink:0,letterSpacing:'0.3px'}}>NEW</span>
+        <span style={{background:'#DCFCE7',color:'#16A34A',fontSize:11,fontWeight:800,padding:'2px 7px',borderRadius:100,flexShrink:0,letterSpacing:'0.3px'}}>NEW</span>
       </div>
       <div style={{display:'flex',gap:5,flexWrap:'wrap'}}>
-        <span style={{background:'#F0FDF4',color:'#16A34A',fontSize:9,fontWeight:700,padding:'3px 9px',borderRadius:100,border:'1px solid #BBF7D0'}}>🌍 Worldwide</span>
-        <span style={{background:`${color}10`,color,fontSize:9,fontWeight:700,padding:'3px 9px',borderRadius:100,border:`1px solid ${color}25`}}>{(job?.category||'Remote').split(' & ')[0]}</span>
+        <span style={{background:'#F0FDF4',color:'#16A34A',fontSize:11,fontWeight:700,padding:'3px 9px',borderRadius:100,border:'1px solid #BBF7D0'}}>🌍 Worldwide</span>
+        <span style={{background:`${color}10`,color,fontSize:11,fontWeight:700,padding:'3px 9px',borderRadius:100,border:`1px solid ${color}25`}}>{(job?.category||'Remote').split(' & ')[0]}</span>
       </div>
     </div>
   );
@@ -600,7 +600,7 @@ export default function LandingView({ initialSettings }) {
                 <div style={{fontSize:11,color:t.textMuted,marginTop:4,fontWeight:600}}>Jobs Available</div>
                 <div style={{display:'flex',alignItems:'center',justifyContent:'center',gap:5,marginTop:6}}>
                   <span style={{width:6,height:6,borderRadius:'50%',background:'#22C55E',animation:'pulse-dot 2s infinite'}}/>
-                  <span style={{fontSize:10,color:t.success,fontWeight:700}}>Updated daily</span>
+                  <span style={{fontSize:11,color:t.success,fontWeight:700}}>Updated daily</span>
                 </div>
               </div>
             </div>
@@ -681,7 +681,7 @@ export default function LandingView({ initialSettings }) {
                 {h:'LOCATION',       mobile:true},
                 {h:'ACTION',         mobile:false},
               ].map(({h,mobile},i)=>(
-                <div key={h} className={mobile?'hide-mobile':''} style={{fontSize:10,fontWeight:700,color:t.textFaint,letterSpacing:'1px',textTransform:'uppercase',textAlign:i===4?'right':'left'}}>{h}</div>
+                <div key={h} className={mobile?'hide-mobile':''} style={{fontSize:11,fontWeight:700,color:t.textFaint,letterSpacing:'1px',textTransform:'uppercase',textAlign:i===4?'right':'left'}}>{h}</div>
               ))}
             </div>
 
@@ -711,7 +711,7 @@ export default function LandingView({ initialSettings }) {
                       <div style={{minWidth:0}}>
                         <div style={{display:'flex',alignItems:'center',gap:6,marginBottom:4}}>
                           <span style={{fontSize:14,fontWeight:700,color:t.text,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{highlight(job.title,localSearch)}</span>
-                          {i<3&&<span style={{background:'#DCFCE7',color:'#16A34A',fontSize:9,fontWeight:800,padding:'2px 7px',borderRadius:100,flexShrink:0,letterSpacing:'0.3px'}}>NEW</span>}
+                          {i<3&&<span style={{background:'#DCFCE7',color:'#16A34A',fontSize:11,fontWeight:800,padding:'2px 7px',borderRadius:100,flexShrink:0,letterSpacing:'0.3px'}}>NEW</span>}
                         </div>
                         <div style={{display:'flex',alignItems:'center',gap:5,fontSize:12}}>
                           <span style={{color:'#16A34A',fontWeight:600}}>Remote</span>
@@ -732,7 +732,7 @@ export default function LandingView({ initialSettings }) {
                     <div className="hide-mobile" style={{fontSize:12,color:t.textMuted}}>{fmtDate(job.posted_date||job.created_at)}</div>
 
                     <div className="hide-mobile">
-                      <span style={{display:'inline-flex',alignItems:'center',gap:4,background:resolved==='dark'?'rgba(34,197,94,0.1)':'#F0FDF4',color:'#16A34A',fontSize:10,fontWeight:700,padding:'4px 10px',borderRadius:100,border:'1px solid rgba(34,197,94,0.25)'}}>
+                      <span style={{display:'inline-flex',alignItems:'center',gap:4,background:resolved==='dark'?'rgba(34,197,94,0.1)':'#F0FDF4',color:'#16A34A',fontSize:11,fontWeight:700,padding:'4px 10px',borderRadius:100,border:'1px solid rgba(34,197,94,0.25)'}}>
                         🌍 Worldwide
                       </span>
                     </div>
@@ -795,7 +795,7 @@ export default function LandingView({ initialSettings }) {
               <div key={i} className="vr-card" style={{padding:26}}>
                 <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:16}}>
                   <span style={{fontSize:26}}>{f.icon}</span>
-                  <span style={{background:`${t.accent}15`,color:t.accent,fontSize:10,fontWeight:700,padding:'3px 10px',borderRadius:100,letterSpacing:'0.5px',textTransform:'uppercase'}}>{f.tag}</span>
+                  <span style={{background:`${t.accent}15`,color:t.accent,fontSize:11,fontWeight:700,padding:'3px 10px',borderRadius:100,letterSpacing:'0.5px',textTransform:'uppercase'}}>{f.tag}</span>
                 </div>
                 <h3 style={{fontWeight:700,fontSize:15,color:t.text,marginBottom:8}}>{f.title}</h3>
                 <p style={{color:t.textMuted,fontSize:13,lineHeight:1.75}}>{f.desc}</p>
@@ -880,7 +880,7 @@ export default function LandingView({ initialSettings }) {
               <div style={{display:'flex',flexWrap:'wrap',gap:10}}>
                 {trialFeatures.map(f=>(
                   <span key={f} style={{display:'inline-flex',alignItems:'center',gap:6,fontSize:12,fontWeight:600,color:t.textMuted}}>
-                    <span style={{width:16,height:16,borderRadius:'50%',background:`${t.success}15`,display:'flex',alignItems:'center',justifyContent:'center',fontSize:9,color:t.success}}>✓</span>{f}
+                    <span style={{width:16,height:16,borderRadius:'50%',background:`${t.success}15`,display:'flex',alignItems:'center',justifyContent:'center',fontSize:11,color:t.success}}>✓</span>{f}
                   </span>
                 ))}
               </div>
@@ -899,7 +899,7 @@ export default function LandingView({ initialSettings }) {
               {[{id:'monthly',label:'Monthly'},{id:'quarterly',label:'Quarterly',sub:'Save 17%'},{id:'annual',label:'Annual',sub:'Save 25%'}].map(o=>(
                 <button key={o.id} onClick={()=>setBilling(o.id)} style={{padding:'9px 20px',borderRadius:10,border:'none',cursor:'pointer',fontSize:13,fontWeight:billing===o.id?700:500,fontFamily:'inherit',background:billing===o.id?t.accent:'none',color:billing===o.id?'#fff':t.textMuted,transition:'all 0.2s'}}>
                   {o.label}
-                  {o.sub&&<span style={{display:'block',fontSize:10,fontWeight:700,color:billing===o.id?'rgba(255,255,255,0.8)':t.success,marginTop:1}}>{o.sub}</span>}
+                  {o.sub&&<span style={{display:'block',fontSize:11,fontWeight:700,color:billing===o.id?'rgba(255,255,255,0.8)':t.success,marginTop:1}}>{o.sub}</span>}
                 </button>
               ))}
             </div>

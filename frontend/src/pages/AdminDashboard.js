@@ -226,11 +226,11 @@ const GeminiTierStat = ({ label, stats, t, color }) => {
       </div>
       <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:8 }}>
         <div>
-          <div style={{ fontSize:10, color:t.textFaint, marginBottom:2 }}>Input Tokens</div>
+          <div style={{ fontSize:11, color:t.textFaint, marginBottom:2 }}>Input Tokens</div>
           <div style={{ fontSize:13, fontWeight:700, color:t.text }}>{fmtTokens(stats?.promptTokens)}</div>
         </div>
         <div>
-          <div style={{ fontSize:10, color:t.textFaint, marginBottom:2 }}>Output Tokens</div>
+          <div style={{ fontSize:11, color:t.textFaint, marginBottom:2 }}>Output Tokens</div>
           <div style={{ fontSize:13, fontWeight:700, color:t.text }}>{fmtTokens((stats?.outputTokens||0) + (stats?.thoughtsTokens||0))}</div>
         </div>
       </div>
@@ -802,7 +802,7 @@ const InfluencerViewModal = ({ influencer, onClose, onSaveCommission, onAddBonus
         ].map(([label,value,color])=>(
           <div key={label} style={{ background:t.bg, border:`1px solid ${t.border}`, borderRadius:10, padding:'10px 12px', textAlign:'center' }}>
             <div style={{ fontSize:18, fontWeight:800, color }}>{value}</div>
-            <div style={{ fontSize:10, color:t.textMuted, marginTop:2 }}>{label}</div>
+            <div style={{ fontSize:11, color:t.textMuted, marginTop:2 }}>{label}</div>
           </div>
         ))}
       </div>
@@ -1099,7 +1099,7 @@ const Sidebar = ({ active, setActive, collapsed, setCollapsed, t, isSuperAdmin, 
       {!collapsed && (
         <div>
           <BrandLogo siteSettings={siteSettings} mode={themeMode} accentColor={t.accent} height={22} onClick={()=>{}} />
-          <div style={{ fontSize:10, color:t.gold, fontWeight:600, letterSpacing:1.5, textTransform:'uppercase', marginTop:2 }}>Admin Panel</div>
+          <div style={{ fontSize:11, color:t.gold, fontWeight:600, letterSpacing:1.5, textTransform:'uppercase', marginTop:2 }}>Admin Panel</div>
         </div>
       )}
       {collapsed && <span style={{ fontSize:18, fontWeight:900, color:t.accent }}>V</span>}
@@ -1119,7 +1119,7 @@ const Sidebar = ({ active, setActive, collapsed, setCollapsed, t, isSuperAdmin, 
             {!collapsed && (
               <>
                 <span style={{ flex:1 }}>{item.label}</span>
-                {badge>0 && <span style={{ background:t.danger, color:'#fff', borderRadius:10, fontSize:10, fontWeight:700, padding:'1px 6px', minWidth:18, textAlign:'center' }}>{badge}</span>}
+                {badge>0 && <span style={{ background:t.danger, color:'#fff', borderRadius:10, fontSize:11, fontWeight:700, padding:'1px 6px', minWidth:18, textAlign:'center' }}>{badge}</span>}
               </>
             )}
           </button>
@@ -1783,7 +1783,7 @@ const WithdrawalsSection = ({ t }) => {
         {['pending','paid','all'].map(tb=>(
           <button key={tb} onClick={()=>setTab(tb)} style={{ padding:'8px 18px', borderRadius:9, border:'none', cursor:'pointer', fontSize:13, fontWeight:600, background:tab===tb?t.accent:'none', color:tab===tb?'#fff':t.textMuted, transition:'all 0.15s' }}>
             {tb.charAt(0).toUpperCase()+tb.slice(1)}
-            {tb==='pending'&&<span style={{ marginLeft:6, background:t.danger, color:'#fff', borderRadius:8, fontSize:10, padding:'1px 5px', fontWeight:700 }}>{withdrawals.filter(w=>w.status==='pending').length}</span>}
+            {tb==='pending'&&<span style={{ marginLeft:6, background:t.danger, color:'#fff', borderRadius:8, fontSize:11, padding:'1px 5px', fontWeight:700 }}>{withdrawals.filter(w=>w.status==='pending').length}</span>}
           </button>
         ))}
       </div>
@@ -2357,7 +2357,7 @@ const FaqRow = ({ faq, t, onToggle, onDelete, onSave }) => {
       <div style={{flex:1,minWidth:0}}>
         <div style={{display:'flex',alignItems:'center',gap:6}}>
           <span style={{fontSize:13,fontWeight:700,color:t.text}}>{faq.q}</span>
-          {!faq.active && <span style={{fontSize:10,fontWeight:700,color:t.danger,background:t.dangerBg,padding:'1px 6px',borderRadius:20}}>HIDDEN</span>}
+          {!faq.active && <span style={{fontSize:11,fontWeight:700,color:t.danger,background:t.dangerBg,padding:'1px 6px',borderRadius:20}}>HIDDEN</span>}
         </div>
         <p style={{fontSize:12,color:t.textMuted,marginTop:2,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{faq.a}</p>
       </div>
@@ -2579,8 +2579,8 @@ const BlogSection = ({ t }) => {
                 <div style={{flex:1,minWidth:200}}>
                   <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:4,flexWrap:'wrap'}}>
                     <span style={{fontSize:13,fontWeight:700,color:t.text}}>{p.title}</span>
-                    <span style={{fontSize:10,fontWeight:700,padding:'2px 8px',borderRadius:20,background:p.status==='published'?`${t.success}18`:`${t.gold}18`,color:p.status==='published'?t.success:t.gold,textTransform:'uppercase'}}>{p.status}</span>
-                    {p.generated && <span style={{fontSize:10,fontWeight:700,color:t.textFaint}}>✨ AI</span>}
+                    <span style={{fontSize:11,fontWeight:700,padding:'2px 8px',borderRadius:20,background:p.status==='published'?`${t.success}18`:`${t.gold}18`,color:p.status==='published'?t.success:t.gold,textTransform:'uppercase'}}>{p.status}</span>
+                    {p.generated && <span style={{fontSize:11,fontWeight:700,color:t.textFaint}}>✨ AI</span>}
                   </div>
                   <p style={{fontSize:12,color:t.textMuted}}>{BLOG_CATEGORY_LABELS[p.category]||p.category} · {p.reading_minutes} min · {new Date(p.created_at).toLocaleDateString('en-NG',{day:'numeric',month:'short',year:'numeric'})}</p>
                 </div>
@@ -3037,7 +3037,7 @@ const JobsSection = ({ t }) => {
                   <td style={{ padding:'12px 16px' }}><StatusDot status={j.status||'active'} t={t} /></td>
                   <td style={{ padding:'12px 16px', fontSize:11, color:t.textMuted }}>
                     <div style={{ fontWeight:600 }}>{j.source_name||j.source||'-'}</div>
-                    {j.attribution&&<div style={{ fontSize:10, opacity:0.7 }}>{j.attribution}</div>}
+                    {j.attribution&&<div style={{ fontSize:11, opacity:0.7 }}>{j.attribution}</div>}
                   </td>
                   <td style={{ padding:'12px 16px', fontSize:12, color:t.textMuted, whiteSpace:'nowrap' }}>{fmtDate(j.posted_date||j.created_at)}</td>
                   <td style={{ padding:'12px 16px' }} onClick={e=>e.stopPropagation()}>
@@ -4222,12 +4222,12 @@ const SettingsSection = ({ t, isSuperAdmin, initialTab }) => {
                     <div>
                       <FL label="AI CV Builder / month" t={t}/>
                       <input type="number" value={plan.cv_per_month} onChange={e=>setPlans(p=>({...p,[key]:{...p[key],cv_per_month:+e.target.value}}))} style={iStyle({fontSize:13})}/>
-                      <div style={{fontSize:10,color:t.textMuted,marginTop:3}}>-1 = unlimited</div>
+                      <div style={{fontSize:11,color:t.textMuted,marginTop:3}}>-1 = unlimited</div>
                     </div>
                     <div>
                       <FL label="Cover Letter Builder / month" t={t}/>
                       <input type="number" value={plan.coverletter_per_month} onChange={e=>setPlans(p=>({...p,[key]:{...p[key],coverletter_per_month:+e.target.value}}))} style={iStyle({fontSize:13})}/>
-                      <div style={{fontSize:10,color:t.textMuted,marginTop:3}}>-1 = unlimited</div>
+                      <div style={{fontSize:11,color:t.textMuted,marginTop:3}}>-1 = unlimited</div>
                     </div>
                   </div>
                 </div>
@@ -4276,8 +4276,8 @@ const SettingsSection = ({ t, isSuperAdmin, initialTab }) => {
               <div style={{display:'flex',alignItems:'center',gap:10,marginBottom:20,paddingBottom:12,borderBottom:`1px solid ${t.border}`}}>
                 <span style={{fontSize:14,fontWeight:800,color:t.text}}>{group}</span>
                 {live
-                  ? <span style={{fontSize:10,fontWeight:700,color:t.success,background:t.successBg,padding:'2px 8px',borderRadius:20}}>● LIVE</span>
-                  : <span style={{fontSize:10,fontWeight:700,color:t.textFaint,background:t.bg,border:`1px solid ${t.border}`,padding:'2px 8px',borderRadius:20}}>NOT YET INTEGRATED</span>}
+                  ? <span style={{fontSize:11,fontWeight:700,color:t.success,background:t.successBg,padding:'2px 8px',borderRadius:20}}>● LIVE</span>
+                  : <span style={{fontSize:11,fontWeight:700,color:t.textFaint,background:t.bg,border:`1px solid ${t.border}`,padding:'2px 8px',borderRadius:20}}>NOT YET INTEGRATED</span>}
               </div>
               {keys.map(k=><ApiKeyRow key={k.id} keyId={k.id} label={k.label} isText={k.isText} testable={k.testable} provider={provider} live={live} t={t} apiKeys={apiKeys} setApiKeys={setApiKeys} visibleKeys={visibleKeys} setVisibleKeys={setVisibleKeys} testingApi={testingApi} testResults={testResults} testMessages={testMessages} handleTestApi={handleTestApi}/>)}
             </div>
@@ -4588,7 +4588,7 @@ const SettingsSection = ({ t, isSuperAdmin, initialTab }) => {
                         <span style={{fontSize:13,fontWeight:700,color:t.text}}>{tm.name}</span>
                         {tm.role && <span style={{fontSize:11,color:t.textMuted}}>· {tm.role}</span>}
                         <span style={{color:t.gold,fontSize:11}}>{'★'.repeat(Math.max(1,Math.min(5,Number(tm.stars)||5)))}</span>
-                        {!tm.active && <span style={{fontSize:10,fontWeight:700,color:t.danger,background:t.dangerBg,padding:'1px 6px',borderRadius:20}}>HIDDEN</span>}
+                        {!tm.active && <span style={{fontSize:11,fontWeight:700,color:t.danger,background:t.dangerBg,padding:'1px 6px',borderRadius:20}}>HIDDEN</span>}
                       </div>
                       <p style={{fontSize:12,color:t.textMuted,marginTop:2,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{tm.quote}</p>
                     </div>
@@ -4689,7 +4689,7 @@ const SettingsSection = ({ t, isSuperAdmin, initialTab }) => {
           <button key={tab.id} onClick={()=>setActiveTab(tab.id)}
             style={{padding:'11px 14px',minHeight:'40px',boxSizing:'border-box',borderRadius:10,border:`1px solid ${activeTab===tab.id?t.accent:t.border}`,background:activeTab===tab.id?t.accentBg:'none',color:activeTab===tab.id?t.accent:t.textMuted,cursor:'pointer',fontSize:12,fontWeight:activeTab===tab.id?700:500,transition:'all 0.15s',display:'flex',alignItems:'center',gap:5}}>
             <span>{tab.icon}</span>{tab.label}
-            {tab.id==='apikeys'&&<span style={{fontSize:9,background:t.gold,color:'#000',padding:'1px 5px',borderRadius:4,fontWeight:700}}>SUPER</span>}
+            {tab.id==='apikeys'&&<span style={{fontSize:11,background:t.gold,color:'#000',padding:'1px 5px',borderRadius:4,fontWeight:700}}>SUPER</span>}
           </button>
         ))}
       </div>

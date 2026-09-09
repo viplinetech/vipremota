@@ -292,7 +292,7 @@ const ActivitySection = ({ notifications, unreadCount, t, resolved, card, markAl
             {tab.count>0&&<span style={{
               background:filterTab===tab.id?'rgba(255,255,255,0.25)':`${t.accent}20`,
               color:filterTab===tab.id?'#fff':t.accent,
-              fontSize:10,fontWeight:700,padding:'1px 6px',borderRadius:10,
+              fontSize:11,fontWeight:700,padding:'1px 6px',borderRadius:10,
             }}>{tab.count}</span>}
           </button>
         ))}
@@ -350,7 +350,7 @@ const ActivitySection = ({ notifications, unreadCount, t, resolved, card, markAl
           {groups.map(group=>(
             <div key={group.label}>
               <div style={{display:'flex',alignItems:'center',gap:10,marginBottom:10}}>
-                <span style={{fontSize:10,fontWeight:700,color:t.textFaint,textTransform:'uppercase',letterSpacing:1.5}}>{group.label}</span>
+                <span style={{fontSize:11,fontWeight:700,color:t.textFaint,textTransform:'uppercase',letterSpacing:1.5}}>{group.label}</span>
                 <div style={{flex:1,height:1,background:t.border}}/>
               </div>
               <div style={{display:'flex',flexDirection:'column',gap:6}}>
@@ -389,8 +389,8 @@ const ActivitySection = ({ notifications, unreadCount, t, resolved, card, markAl
                       <div style={{flex:1,minWidth:0}}>
                         <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',gap:8,marginBottom:2}}>
                           <div style={{display:'flex',alignItems:'center',gap:6,flexWrap:'wrap'}}>
-                            <span style={{fontSize:10,fontWeight:700,color:cfg.color,textTransform:'uppercase',letterSpacing:0.8}}>{cfg.label}</span>
-                            {n.unread&&<span style={{fontSize:9,fontWeight:700,background:cfg.color,color:'#fff',padding:'1px 6px',borderRadius:8,textTransform:'uppercase'}}>New</span>}
+                            <span style={{fontSize:11,fontWeight:700,color:cfg.color,textTransform:'uppercase',letterSpacing:0.8}}>{cfg.label}</span>
+                            {n.unread&&<span style={{fontSize:11,fontWeight:700,background:cfg.color,color:'#fff',padding:'1px 6px',borderRadius:8,textTransform:'uppercase'}}>New</span>}
                           </div>
                           <span style={{fontSize:11,color:t.textFaint,whiteSpace:'nowrap',flexShrink:0}}>{n.time}</span>
                         </div>
@@ -1672,7 +1672,7 @@ export default function UserDashboard() {
           <div style={{
             position:'absolute',top:0,right:0,
             background:`linear-gradient(135deg,${t.success},#16A34A)`,
-            color:'#fff',fontSize:'10px',fontWeight:800,
+            color:'#fff',fontSize:'11px',fontWeight:800,
             padding:'4px 12px',borderRadius:'0 14px 0 10px',
             letterSpacing:'0.5px',textTransform:'uppercase',
           }}>✓ Applied</div>
@@ -1711,9 +1711,9 @@ export default function UserDashboard() {
               {isSaving ? (
                 <span style={{fontSize:13}}>⏳</span>
               ) : isSaved ? (
-                <>🔖 <span style={{fontSize:10,fontWeight:700,color:t.gold}}>Saved</span></>
+                <>🔖 <span style={{fontSize:11,fontWeight:700,color:t.gold}}>Saved</span></>
               ) : (
-                <>🔖 <span style={{fontSize:10,fontWeight:600,color:t.textMuted}}>Save</span></>
+                <>🔖 <span style={{fontSize:11,fontWeight:600,color:t.textMuted}}>Save</span></>
               )}
             </button>
           </div>
@@ -1920,7 +1920,7 @@ export default function UserDashboard() {
                   {localStorage.getItem('vr-fullname')||profile?.name||'User'}
                 </span>
                 <span style={{
-                  fontSize:'10px',fontWeight:700,marginTop:'2px',
+                  fontSize:'11px',fontWeight:700,marginTop:'2px',
                   padding:'2px 8px',borderRadius:'20px',display:'inline-block',
                   ...(()=>{
                     const p = getEffectivePlan(profile?.subscription_plan, profile?.subscription_expires);
@@ -1934,7 +1934,7 @@ export default function UserDashboard() {
               </div>
               {/* Chevron */}
               <span style={{
-                fontSize:'10px',color:t.textFaint,marginLeft:'2px',
+                fontSize:'11px',color:t.textFaint,marginLeft:'2px',
                 transform:profileDropdown?'rotate(180deg)':'rotate(0deg)',
                 transition:'transform 0.2s',display:'inline-block',
               }}>▼</span>
@@ -1981,7 +1981,7 @@ export default function UserDashboard() {
                           {localStorage.getItem('vr-fullname')||'User'}
                         </p>
                         <span style={{
-                          fontSize:'10px',fontWeight:700,
+                          fontSize:'11px',fontWeight:700,
                           padding:'2px 8px',borderRadius:'20px',
                           ...(()=>{
                             const p = getEffectivePlan(profile?.subscription_plan, profile?.subscription_expires);
@@ -2091,7 +2091,7 @@ export default function UserDashboard() {
                   {dynamicBadge>0&&(
                     <span style={{
                       background:activeNav===item.id?t.accent:t.danger,
-                      color:'#fff',fontSize:'10px',fontWeight:700,
+                      color:'#fff',fontSize:'11px',fontWeight:700,
                       padding:'2px 7px',borderRadius:'20px',minWidth:'20px',textAlign:'center',
                     }}>{dynamicBadge}</span>
                   )}
@@ -2106,7 +2106,7 @@ export default function UserDashboard() {
                 style={{marginTop:'8px',borderTop:`1px solid ${t.border}`,paddingTop:'12px'}}>
                 <span style={{fontSize:'16px',flexShrink:0}}>📣</span>
                 <span style={{flex:1}}>Influencer Mode</span>
-                <span style={{fontSize:10,background:'linear-gradient(135deg,#F59E0B,#EF4444)',color:'#fff',padding:'2px 7px',borderRadius:20,fontWeight:700}}>LIVE</span>
+                <span style={{fontSize:11,background:'linear-gradient(135deg,#F59E0B,#EF4444)',color:'#fff',padding:'2px 7px',borderRadius:20,fontWeight:700}}>LIVE</span>
               </button>
             )}
           </nav>
@@ -2257,7 +2257,7 @@ export default function UserDashboard() {
                   <div key={i} className="dash-stat-card">
                     <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:'12px'}}>
                       <span style={{fontSize:'22px'}}>{stat.icon}</span>
-                      <span style={{fontSize:'10px',fontWeight:700,letterSpacing:'1px',textTransform:'uppercase',color:stat.color,background:`${stat.color}15`,padding:'3px 8px',borderRadius:'20px'}}>Live</span>
+                      <span style={{fontSize:'11px',fontWeight:700,letterSpacing:'1px',textTransform:'uppercase',color:stat.color,background:`${stat.color}15`,padding:'3px 8px',borderRadius:'20px'}}>Live</span>
                     </div>
                     <p style={{fontSize:'28px',fontWeight:900,color:stat.color,lineHeight:1,marginBottom:'4px'}}>{stat.value}</p>
                     <p style={{fontSize:'13px',color:t.textMuted}}>{stat.label}</p>
@@ -2400,7 +2400,7 @@ export default function UserDashboard() {
                       {count>0&&<span style={{
                         background:isActive?'rgba(255,255,255,0.25)':`${t.accent}18`,
                         color:isActive?'#fff':t.accent,
-                        fontSize:10,fontWeight:700,padding:'1px 6px',borderRadius:10,
+                        fontSize:11,fontWeight:700,padding:'1px 6px',borderRadius:10,
                       }}>{count}</span>}
                     </button>
                   );
@@ -2852,7 +2852,7 @@ export default function UserDashboard() {
                             </div>
                             <p style={{fontSize:12,color:t.textMuted,lineHeight:1.5}}>{n.text}</p>
                           </div>
-                          {n.unread&&<span style={{fontSize:9,fontWeight:700,background:cfg.color,color:'#fff',padding:'2px 7px',borderRadius:8,flexShrink:0,alignSelf:'flex-start',marginTop:2,textTransform:'uppercase',letterSpacing:0.5}}>New</span>}
+                          {n.unread&&<span style={{fontSize:11,fontWeight:700,background:cfg.color,color:'#fff',padding:'2px 7px',borderRadius:8,flexShrink:0,alignSelf:'flex-start',marginTop:2,textTransform:'uppercase',letterSpacing:0.5}}>New</span>}
                         </div>
                       );
                     })}
@@ -3243,7 +3243,7 @@ export default function UserDashboard() {
                       }}>
                         {isElite&&<div style={{position:'absolute',top:0,left:0,right:0,height:'3px',background:`linear-gradient(90deg,${t.gold},#FBBF24,${t.gold})`}}/>}
                         {isPro&&<div style={{position:'absolute',inset:0,pointerEvents:'none',background:'linear-gradient(135deg,rgba(255,255,255,0.07),transparent 60%)'}}/>}
-                        {plan.popular&&<div style={{position:'absolute',top:12,right:12,background:t.gold,color:'#fff',fontSize:9,fontWeight:800,padding:'3px 8px',borderRadius:20,textTransform:'uppercase',letterSpacing:'0.5px'}}>Most Popular</div>}
+                        {plan.popular&&<div style={{position:'absolute',top:12,right:12,background:t.gold,color:'#fff',fontSize:11,fontWeight:800,padding:'3px 8px',borderRadius:20,textTransform:'uppercase',letterSpacing:'0.5px'}}>Most Popular</div>}
 
                         <p style={{fontSize:11,fontWeight:700,letterSpacing:'2px',textTransform:'uppercase',color:isPro?'rgba(255,255,255,0.6)':isElite?t.gold:t.textMuted,marginBottom:8,paddingTop:isElite?6:0}}>
                           {isElite?'👑 ':''}{plan.name}
@@ -3707,7 +3707,7 @@ export default function UserDashboard() {
                                 border:`1.5px solid ${active?t.accent:t.border}`,
                                 background:active?`${t.accent}12`:t.bgSecondary,
                                 color:active?t.accent:t.textMuted,
-                              }}>{active&&<span style={{fontSize:10}}>✓</span>}{ct}</button>
+                              }}>{active&&<span style={{fontSize:11}}>✓</span>}{ct}</button>
                             );
                           })}
                         </div>
@@ -3726,7 +3726,7 @@ export default function UserDashboard() {
                                 border:`1.5px solid ${active?t.accent:t.border}`,
                                 background:active?`${t.accent}12`:t.bgSecondary,
                                 color:active?t.accent:t.textMuted,
-                              }}>{active&&<span style={{fontSize:10}}>✓</span>}{rs}</button>
+                              }}>{active&&<span style={{fontSize:11}}>✓</span>}{rs}</button>
                             );
                           })}
                         </div>
@@ -4201,7 +4201,7 @@ export default function UserDashboard() {
                       <div className="dash-cal-preview" style={{filter:'blur(3px)',opacity:0.55,pointerEvents:'none',padding:'16px',background:t.bgCard}}>
                         <div style={{display:'grid',gridTemplateColumns:'repeat(7,1fr)',gap:'4px',marginBottom:'8px'}}>
                           {['S','M','T','W','T','F','S'].map((d,i)=>(
-                            <div key={i} style={{fontSize:'10px',fontWeight:700,color:t.textFaint,textAlign:'center',padding:'4px 0'}}>{d}</div>
+                            <div key={i} style={{fontSize:'11px',fontWeight:700,color:t.textFaint,textAlign:'center',padding:'4px 0'}}>{d}</div>
                           ))}
                         </div>
                         <div style={{display:'grid',gridTemplateColumns:'repeat(7,1fr)',gap:'4px'}}>
@@ -4562,7 +4562,7 @@ export default function UserDashboard() {
                         color:upgradeBillingPeriod===opt.id?'#fff':t.textMuted,
                       }}>
                         <div style={{fontSize:11,fontWeight:upgradeBillingPeriod===opt.id?700:500}}>{opt.label}</div>
-                        {opt.sub && <div style={{fontSize:9,fontWeight:700,color:upgradeBillingPeriod===opt.id?'rgba(255,255,255,0.85)':t.success,marginTop:1}}>{opt.sub}</div>}
+                        {opt.sub && <div style={{fontSize:11,fontWeight:700,color:upgradeBillingPeriod===opt.id?'rgba(255,255,255,0.85)':t.success,marginTop:1}}>{opt.sub}</div>}
                       </button>
                     ))}
                   </div>
@@ -4589,7 +4589,7 @@ export default function UserDashboard() {
                   {!profile?.has_purchased && (
                     !couponApplied ? (
                       <div style={{marginBottom:10}}>
-                        <label style={{fontSize:10,fontWeight:700,color:t.textMuted,textTransform:'uppercase',letterSpacing:'0.5px',display:'block',marginBottom:4}}>
+                        <label style={{fontSize:11,fontWeight:700,color:t.textMuted,textTransform:'uppercase',letterSpacing:'0.5px',display:'block',marginBottom:4}}>
                           🎟️ Have a coupon code?
                         </label>
                         <div style={{display:'flex',gap:8}}>
@@ -4757,7 +4757,7 @@ export default function UserDashboard() {
                         </div>
                       )}
                     </div>
-                    <p style={{fontSize:'10px',color:t.textFaint,marginBottom:'10px',lineHeight:1.5}}>
+                    <p style={{fontSize:'11px',color:t.textFaint,marginBottom:'10px',lineHeight:1.5}}>
                       ⚠️ Your bank app may show a slightly different beneficiary name, trust the <strong style={{color:t.textMuted}}>account number and bank</strong> above.
                     </p>
                     <div style={{display:'flex',alignItems:'center',justifyContent:'center',gap:'8px',padding:'10px',background:`${t.accent}0c`,border:`1px solid ${t.accent}30`,borderRadius:'10px',marginBottom:'10px'}}>
@@ -4765,7 +4765,7 @@ export default function UserDashboard() {
                       <span style={{fontSize:'11px',color:t.accent,fontWeight:600}}>Waiting for your transfer…</span>
                     </div>
                     <button onClick={()=>{if(bankTransferPollRef.current)clearInterval(bankTransferPollRef.current);setShowUpgrade(false);setUpgradeStep(1);}} className="dash-btn-outline" style={{width:'100%',padding:'9px',marginBottom:'10px'}}>Cancel</button>
-                    <div style={{textAlign:'center',fontSize:'10px',color:t.textFaint,lineHeight:1.5}}>
+                    <div style={{textAlign:'center',fontSize:'11px',color:t.textFaint,lineHeight:1.5}}>
                       Powered by Vipline Technologies Limited<br/>🔒 Secured via Flutterwave
                     </div>
                   </>

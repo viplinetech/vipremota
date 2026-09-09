@@ -10,7 +10,7 @@ export default function AdBanner({ config }) {
 
   const isImage = config.type === 'image' && config.image_url;
   const wrapperStyle = { position: 'relative', width: '100%', borderRadius: 14, overflow: 'hidden', margin: '20px 0', boxSizing: 'border-box' };
-  const labelStyle = { position: 'absolute', top: 8, left: 10, fontSize: 10, fontWeight: 700, letterSpacing: 0.5, textTransform: 'uppercase', color: 'rgba(255,255,255,0.85)', background: 'rgba(0,0,0,0.35)', padding: '2px 8px', borderRadius: 6, zIndex: 2 };
+  const labelStyle = { position: 'absolute', top: 8, left: 10, fontSize: 11, fontWeight: 700, letterSpacing: 0.5, textTransform: 'uppercase', color: 'rgba(255,255,255,0.85)', background: 'rgba(0,0,0,0.35)', padding: '2px 8px', borderRadius: 6, zIndex: 2 };
   const dismissStyle = { position: 'absolute', top: 6, right: 8, zIndex: 2, background: 'rgba(0,0,0,0.35)', border: 'none', color: '#fff', width: 32, height: 32, borderRadius: '50%', cursor: 'pointer', fontSize: 13, lineHeight: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' };
 
   const content = isImage ? (

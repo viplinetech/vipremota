@@ -726,9 +726,9 @@ export default function InfluencerDashboard() {
               <div style={{width:'36px',height:'36px',borderRadius:'50%',background:`linear-gradient(135deg,${t.gold},#D97706)`,display:'flex',alignItems:'center',justifyContent:'center',fontWeight:700,fontSize:'14px',color:'#fff',flexShrink:0}}>{influencerName[0]}</div>
               <div style={{display:'flex',flexDirection:'column',textAlign:'left'}}>
                 <span style={{fontSize:'13px',fontWeight:700,color:t.text,lineHeight:1}}>{influencerName}</span>
-                <span style={{fontSize:'10px',fontWeight:700,color:t.gold,marginTop:'2px',background:`${t.gold}18`,padding:'2px 7px',borderRadius:'20px',display:'inline-block'}}>INFLUENCER</span>
+                <span style={{fontSize:'11px',fontWeight:700,color:t.gold,marginTop:'2px',background:`${t.gold}18`,padding:'2px 7px',borderRadius:'20px',display:'inline-block'}}>INFLUENCER</span>
               </div>
-              <span style={{fontSize:'10px',color:t.textFaint,marginLeft:'2px',transform:profileDropdown?'rotate(180deg)':'rotate(0deg)',transition:'transform 0.2s',display:'inline-block'}}>▼</span>
+              <span style={{fontSize:'11px',color:t.textFaint,marginLeft:'2px',transform:profileDropdown?'rotate(180deg)':'rotate(0deg)',transition:'transform 0.2s',display:'inline-block'}}>▼</span>
             </button>
 
             {profileDropdown&&(
@@ -744,8 +744,8 @@ export default function InfluencerDashboard() {
                       <div>
                         <p style={{fontSize:'13px',fontWeight:700,color:t.text,marginBottom:'4px'}}>{influencerName}</p>
                         <div style={{display:'flex',alignItems:'center',gap:'6px'}}>
-                          <span style={{fontSize:'10px',fontWeight:700,color:t.gold,background:`${t.gold}18`,padding:'2px 8px',borderRadius:'20px'}}>INFLUENCER</span>
-                          <span style={{fontSize:'10px',fontWeight:700,color:t.success,background:`${t.success}15`,padding:'2px 8px',borderRadius:'20px'}}>{commissionRate}%</span>
+                          <span style={{fontSize:'11px',fontWeight:700,color:t.gold,background:`${t.gold}18`,padding:'2px 8px',borderRadius:'20px'}}>INFLUENCER</span>
+                          <span style={{fontSize:'11px',fontWeight:700,color:t.success,background:`${t.success}15`,padding:'2px 8px',borderRadius:'20px'}}>{commissionRate}%</span>
                         </div>
                       </div>
                     </div>
@@ -805,7 +805,7 @@ export default function InfluencerDashboard() {
         {/* SIDEBAR */}
         <aside className={`inf-sidebar${sidebarOpen?' open':''} inf-no-print`} style={{width:'240px',flexShrink:0,background:t.sidebar,borderRight:`1px solid ${t.border}`,display:'flex',flexDirection:'column',padding:'20px 12px',position:'sticky',top:'64px',height:'calc(100vh - 64px)',overflowY:'auto',zIndex:160}}>
           <div style={{background:`linear-gradient(135deg,${t.gold},#FBBF24)`,borderRadius:'12px',padding:'14px',marginBottom:'20px',textAlign:'center'}}>
-            <p style={{fontSize:'10px',fontWeight:700,color:'rgba(255,255,255,0.8)',letterSpacing:'2px',textTransform:'uppercase',marginBottom:'2px'}}>INFLUENCER PANEL</p>
+            <p style={{fontSize:'11px',fontWeight:700,color:'rgba(255,255,255,0.8)',letterSpacing:'2px',textTransform:'uppercase',marginBottom:'2px'}}>INFLUENCER PANEL</p>
             <p style={{fontSize:'14px',fontWeight:800,color:'#fff'}}>Commission: {commissionRate}%</p>
           </div>
           <span style={{...sLbl,paddingLeft:'8px'}}>MAIN MENU</span>
@@ -852,7 +852,7 @@ export default function InfluencerDashboard() {
                   <div key={i} className="inf-stat-card">
                     <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:'12px'}}>
                       <span style={{fontSize:'22px'}}>{stat.icon}</span>
-                      <span style={{fontSize:'10px',fontWeight:700,textTransform:'uppercase',color:stat.color,background:`${stat.color}15`,padding:'3px 8px',borderRadius:'20px'}}>Live</span>
+                      <span style={{fontSize:'11px',fontWeight:700,textTransform:'uppercase',color:stat.color,background:`${stat.color}15`,padding:'3px 8px',borderRadius:'20px'}}>Live</span>
                     </div>
                     <p style={{fontSize:'24px',fontWeight:900,color:stat.color,lineHeight:1,marginBottom:'4px'}}>{stat.value}</p>
                     <p style={{fontSize:'13px',color:t.textMuted}}>{stat.label}</p>
