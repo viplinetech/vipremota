@@ -4932,17 +4932,28 @@ export default function AdminDashboard() {
   const [badges,   setBadges]   = useState({});
   const [siteSettings, setSiteSettings] = useState(() => getCachedSettings());
 
+  // Retries twice on failure - a single dropped request on a flaky mobile
+  // connection used to leave the fallback text logo showing for a
+  // first-time visitor's whole session, since there was no cached copy
+  // yet to fall back on and no second attempt.
   useEffect(()=>{
+    let cancelled=false;
     (async()=>{
-      try{
-        const res=await fetch(`${API}/settings`);
-        if(!res.ok)return;
-        const data=await res.json();
-        const s=data.settings||data;
-        setSiteSettings(s);
-        setCachedSettings(s);
-      }catch(e){}
+      for(let attempt=0;attempt<3;attempt++){
+        if(cancelled)return;
+        try{
+          const res=await fetch(`${API}/settings`);
+          if(!res.ok)throw new Error('Settings fetch failed');
+          const data=await res.json();
+          const s=data.settings||data;
+          if(!cancelled){setSiteSettings(s);setCachedSettings(s);}
+          return;
+        }catch(e){
+          if(attempt<2)await new Promise(r=>setTimeout(r,800*(attempt+1)));
+        }
+      }
     })();
+    return ()=>{cancelled=true;};
   },[]);
 
   useEffect(()=>{

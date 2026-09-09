@@ -680,21 +680,33 @@ export default function UserDashboard() {
     }
   }, [location.search]); // eslint-disable-line
 
-  // Fetch site settings (plans, prices, features) from admin-controlled config
+  // Fetch site settings (plans, prices, features, uploaded logo) from
+  // admin-controlled config. Retries twice on failure - a single dropped
+  // request on a flaky mobile connection used to leave the fallback text
+  // logo showing for a first-time visitor's whole session, since there was
+  // no cached copy yet to fall back on and no second attempt.
   useEffect(() => {
+    let cancelled = false;
     (async () => {
-      try {
-        const res  = await fetch(`${API}/api/settings`);
-        if (!res.ok) return;
-        const data = await res.json();
-        const s    = data.settings || data;
-        if (s.plans_json && typeof s.plans_json === 'string') {
-          try { s.plans_json = JSON.parse(s.plans_json); } catch {}
+      for (let attempt = 0; attempt < 3; attempt++) {
+        if (cancelled) return;
+        try {
+          const res  = await fetch(`${API}/api/settings`);
+          if (!res.ok) throw new Error('Settings fetch failed');
+          const data = await res.json();
+          const s    = data.settings || data;
+          if (s.plans_json && typeof s.plans_json === 'string') {
+            try { s.plans_json = JSON.parse(s.plans_json); } catch {}
+          }
+          if (!cancelled) { setSiteSettings(s); setCachedSettings(s); }
+          return;
+        } catch (e) {
+          console.error('[siteSettings]', e.message);
+          if (attempt < 2) await new Promise(r => setTimeout(r, 800 * (attempt + 1)));
         }
-        setSiteSettings(s);
-        setCachedSettings(s);
-      } catch (e) { console.error('[siteSettings]', e.message); }
+      }
     })();
+    return () => { cancelled = true; };
   }, []);
   useEffect(() => {
     (async () => {
@@ -1846,6 +1858,8 @@ export default function UserDashboard() {
           .dash-cal-preview{padding:10px!important;}
           .dash-cal-preview .dash-cal-day-num{font-size:9px!important;}
           .dash-testimonial-avatar{width:36px!important;height:36px!important;font-size:14px!important;}
+          .dash-profile-name{display:none!important;}
+          .dash-profile-dropdown{right:-8px!important;width:calc(100vw - 32px)!important;max-width:260px!important;}
         }
         @media(min-width:769px){.dash-mobile-btn{display:none!important;}}
       `}</style>
@@ -1915,7 +1929,7 @@ export default function UserDashboard() {
                 display:'flex',alignItems:'center',justifyContent:'center',
                 fontWeight:700,fontSize:'14px',color:'#fff',flexShrink:0,
               }}>{(localStorage.getItem('vr-fullname')||'U')[0].toUpperCase()}</div>
-              <div style={{display:'flex',flexDirection:'column',textAlign:'left'}}>
+              <div className="dash-profile-name" style={{display:'flex',flexDirection:'column',textAlign:'left'}}>
                 <span style={{fontSize:'13px',fontWeight:700,color:t.text,lineHeight:1}}>
                   {localStorage.getItem('vr-fullname')||profile?.name||'User'}
                 </span>
@@ -1948,7 +1962,7 @@ export default function UserDashboard() {
                   onClick={()=>setProfileDropdown(false)}
                   style={{position:'fixed',inset:0,zIndex:198}}
                 />
-                <div style={{
+                <div className="dash-profile-dropdown" style={{
                   position:'absolute',top:'calc(100% + 8px)',right:0,
                   width:'220px',
                   background:t.bgCard,border:`1px solid ${t.border}`,

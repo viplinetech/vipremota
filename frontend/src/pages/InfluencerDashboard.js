@@ -19,6 +19,21 @@ const API = (process.env.REACT_APP_API_URL || 'http://localhost:5000') + '/api';
 // blocking on a fresh round trip every single time.
 let influencerCache = null;
 
+// Settings (including the uploaded logo) get 2 retries on a flaky mobile
+// connection - a single dropped request used to leave the fallback text
+// logo showing for a first-time visitor's whole session, since there was
+// no cached copy yet to fall back on and no second attempt.
+const fetchSettingsWithRetry = async (url) => {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const res = await fetch(url);
+      if (res.ok) return res;
+    } catch { /* fall through to retry below */ }
+    if (attempt < 2) await new Promise(r => setTimeout(r, 800 * (attempt + 1)));
+  }
+  return fetch(url); // final attempt - let its real result/rejection propagate
+};
+
 const fetchInfluencerDashboardData = async (token) => {
   const headers = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
   // Every call fires in parallel - this used to be 8 network calls, 5 of
@@ -29,7 +44,7 @@ const fetchInfluencerDashboardData = async (token) => {
     fetch(`${API}/referrals`, { headers }),
     fetch(`${API}/notifications`, { headers }),
     fetch(`${API}/influencer/profile`, { headers }),
-    fetch(`${(process.env.REACT_APP_API_URL || 'http://localhost:5000')}/api/settings`),
+    fetchSettingsWithRetry(`${(process.env.REACT_APP_API_URL || 'http://localhost:5000')}/api/settings`),
     fetch(`${API}/influencer/inactive-subscribers`, { headers }),
     fetch(`${API}/profile/payment-methods`, { headers }),
     fetch(`${API}/referrals/withdrawals`, { headers }),
@@ -681,6 +696,8 @@ export default function InfluencerDashboard() {
           .inf-two-col{grid-template-columns:1fr!important;}
           .inf-three-col{grid-template-columns:1fr!important;}
           .inf-table-wrap{overflow-x:auto;}
+          .inf-profile-name{display:none!important;}
+          .inf-profile-dropdown{right:-8px!important;width:calc(100vw - 32px)!important;max-width:260px!important;}
         }
         @media(min-width:769px){.inf-mobile-btn{display:none!important;}}
       `}</style>
@@ -724,7 +741,7 @@ export default function InfluencerDashboard() {
               onMouseLeave={e=>e.currentTarget.style.background='none'}
             >
               <div style={{width:'36px',height:'36px',borderRadius:'50%',background:`linear-gradient(135deg,${t.gold},#D97706)`,display:'flex',alignItems:'center',justifyContent:'center',fontWeight:700,fontSize:'14px',color:'#fff',flexShrink:0}}>{influencerName[0]}</div>
-              <div style={{display:'flex',flexDirection:'column',textAlign:'left'}}>
+              <div className="inf-profile-name" style={{display:'flex',flexDirection:'column',textAlign:'left'}}>
                 <span style={{fontSize:'13px',fontWeight:700,color:t.text,lineHeight:1}}>{influencerName}</span>
                 <span style={{fontSize:'11px',fontWeight:700,color:t.gold,marginTop:'2px',background:`${t.gold}18`,padding:'2px 7px',borderRadius:'20px',display:'inline-block'}}>INFLUENCER</span>
               </div>
@@ -734,7 +751,7 @@ export default function InfluencerDashboard() {
             {profileDropdown&&(
               <>
                 <div onClick={()=>setProfileDropdown(false)} style={{position:'fixed',inset:0,zIndex:198}}/>
-                <div style={{position:'absolute',top:'calc(100% + 8px)',right:0,width:'220px',background:t.bgCard,border:`1px solid ${t.border}`,borderRadius:'16px',boxShadow:'0 16px 48px rgba(0,0,0,0.2)',zIndex:199,overflow:'hidden',animation:'fadeInDown 0.15s ease'}}>
+                <div className="inf-profile-dropdown" style={{position:'absolute',top:'calc(100% + 8px)',right:0,width:'220px',background:t.bgCard,border:`1px solid ${t.border}`,borderRadius:'16px',boxShadow:'0 16px 48px rgba(0,0,0,0.2)',zIndex:199,overflow:'hidden',animation:'fadeInDown 0.15s ease'}}>
                   <style>{`@keyframes fadeInDown{from{opacity:0;transform:translateY(-6px);}to{opacity:1;transform:translateY(0);}}`}</style>
 
                   {/* Header */}

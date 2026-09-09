@@ -1161,7 +1161,7 @@ export default function OnboardingPage() {
           .ob-form-col{padding:88px 56px 56px!important;max-width:none!important;margin:0!important;}
         }
         @media(max-width:899px){
-          .ob-insight-mobile{display:block;}
+          .ob-insight-mobile{display:block;margin-bottom:22px;}
           .ob-sidebar{display:none!important;}
           .ob-form-col{padding:72px 16px 40px!important;}
         }
@@ -1201,12 +1201,6 @@ export default function OnboardingPage() {
         </div>
 
         <div style={{flex:1}}/>
-
-        {step > 0 && (
-          <span style={{fontSize:'13px',fontWeight:600,color:c.faint,marginRight:4}}>
-            {step} / {TOTAL_STEPS - 1}
-          </span>
-        )}
 
         {/* Theme switcher */}
         <button onClick={toggle} style={{padding:'8px 14px',borderRadius:10,border:`1px solid ${c.border}`,background:'none',color:c.text,cursor:'pointer',fontSize:16}}>
