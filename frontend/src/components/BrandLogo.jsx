@@ -1,5 +1,4 @@
 import React, { useId } from 'react';
-import { useNavigate } from 'react-router-dom';
 
 // Single shared brand mark used across every page's header/nav. Renders the
 // admin-uploaded light or dark mode logo image (swapped automatically based
@@ -11,7 +10,6 @@ import { useNavigate } from 'react-router-dom';
 // the uploaded rectangular logo (e.g. 995x236px) keeps its own aspect ratio
 // rather than being stretched or cropped.
 const BrandLogo = ({ siteSettings, mode, accentColor = '#3B82F6', height = 36, mobileHeight = 26, onClick, to = '/', style = {} }) => {
-  const navigate = useNavigate();
   const src = mode === 'dark' ? siteSettings?.logo_dark_url : siteSettings?.logo_light_url;
   // Scoped per instance - a page can mount more than one BrandLogo (nav +
   // footer) with different heights; a shared class name here would let
@@ -20,7 +18,16 @@ const BrandLogo = ({ siteSettings, mode, accentColor = '#3B82F6', height = 36, m
   const rawId = useId();
   const logoClass = `vr-brand-logo-img-${rawId.replace(/[^a-zA-Z0-9]/g, '')}`;
 
-  const handleClick = onClick || (() => navigate(to));
+  // A real browser navigation, not React Router's navigate() - "home" (the
+  // default `to`) always lives on the separate Next.js app, never a CRA
+  // route, so a soft client-side route change here only ever unmounts the
+  // whole page, matches CRA's catch-all "*" route, mounts a redirect
+  // component, and THEN fires a real navigation from there - three extra
+  // steps of indirection with nothing to show for it, and confirmed live
+  // as a source of an intermittent white-screen hang, unlike logout.js's
+  // direct window.location.href, which has been rock solid. Every caller
+  // that does pass its own `to`/`onClick` (in-app links) is unaffected.
+  const handleClick = onClick || (() => { window.location.href = to; });
 
   if (!src) {
     return (

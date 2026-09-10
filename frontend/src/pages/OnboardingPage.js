@@ -1192,7 +1192,7 @@ export default function OnboardingPage() {
         display:'flex',alignItems:'center',padding:'0 24px',gap:'16px',
       }}>
         <div style={{display:'flex',alignItems:'center',gap:'8px',flexShrink:0}}>
-          <BrandLogo siteSettings={siteSettings} mode={resolved} accentColor={c.accent} height={28} mobileHeight={22} onClick={()=>navigate('/')} />
+          <BrandLogo siteSettings={siteSettings} mode={resolved} accentColor={c.accent} height={28} mobileHeight={22} />
         </div>
 
         {/* Progress bar */}
