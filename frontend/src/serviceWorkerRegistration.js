@@ -2,18 +2,7 @@
 // the standard CRA PWA template, with an onUpdate callback so the app can
 // show its own "update available" prompt instead of silently serving stale
 // cached JS after a deploy.
-//
-// Registers at NARROW scopes (one per CRA route prefix - see CRA_PREFIXES
-// in service-worker.js, kept in sync manually since it's a separate
-// webpack entry), not the whole origin. In production this app and the
-// separate Next.js app share one domain (see deploy/nginx.conf), so a
-// scope of '/' would make the browser hand THIS worker every single
-// request on the entire site, Next.js pages included - relying on careful
-// fetch-handler logic to correctly ignore anything not its own. That
-// approach worked but proved fragile: several real bugs this session
-// traced back to a gap in that filtering logic. A narrow scope is the
-// structural fix - the browser itself never invokes this worker for a
-// Next.js page at all, nothing to filter, nothing left to regress.
+
 const isLocalhost = Boolean(
   window.location.hostname === 'localhost' ||
     window.location.hostname === '[::1]' ||
@@ -41,9 +30,8 @@ export function register(config) {
 }
 
 function registerValidSW(swUrl, config) {
-  const options = config && config.scope ? { scope: config.scope } : undefined;
   navigator.serviceWorker
-    .register(swUrl, options)
+    .register(swUrl)
     .then((registration) => {
       registration.onupdatefound = () => {
         const installingWorker = registration.installing;
@@ -96,13 +84,9 @@ function checkValidServiceWorker(swUrl, config) {
 }
 
 export function unregister() {
-  // getRegistrations(), not .ready - with multiple narrow-scoped
-  // registrations now in play, .ready only ever resolves the one relevant
-  // to the current page. Admin needs all of them gone regardless of which
-  // scope a user arrived from.
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.getRegistrations()
-      .then((registrations) => Promise.all(registrations.map((r) => r.unregister())))
+    navigator.serviceWorker.ready
+      .then((registration) => registration.unregister())
       .catch((error) => console.error(error.message));
   }
 }
