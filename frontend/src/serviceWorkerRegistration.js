@@ -39,8 +39,20 @@ function registerValidSW(swUrl, config) {
         installingWorker.onstatechange = () => {
           if (installingWorker.state === 'installed') {
             if (navigator.serviceWorker.controller) {
-              // A new version is ready and waiting; let the app decide how
-              // to notify the user rather than force a silent reload.
+              // A new version has finished installing normally (Workbox's
+              // own precaching has already completed by this point, so
+              // this is safe - triggering skipWaiting earlier, inside the
+              // worker's own install handler, races that precaching setup
+              // and was confirmed live to leave the worker stuck mid-
+              // activation, throwing repeated errors and breaking every
+              // page on the origin). Auto-activate it immediately rather
+              // than waiting for the user to notice the update toast and
+              // tap Refresh - that manual step proved unreliable in
+              // practice. index.js's 'controllerchange' listener reloads
+              // the page once this new worker actually takes control.
+              if (registration.waiting) {
+                registration.waiting.postMessage({ type: 'SKIP_WAITING' });
+              }
               if (config && config.onUpdate) config.onUpdate(registration);
             } else {
               if (config && config.onSuccess) config.onSuccess(registration);
