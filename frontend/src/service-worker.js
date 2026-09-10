@@ -61,9 +61,22 @@ registerRoute(
   })
 );
 
+// These two rules match by request type only (image / style / font /
+// script), with no path check - which meant they also caught Next.js's own
+// asset requests (its JS chunks are same-origin <script> requests too,
+// under /_next/static/...). A response Workbox couldn't cleanly write to
+// its Cache API for any reason on one of those (opaque response, an
+// unusual Vary/Cache-Control header Next.js sometimes sends) could leave
+// that chunk never resolving - Next's own hydration JS then never runs,
+// and the page sits blank/"loading" forever even though the initial HTML
+// arrived fine. Excluding /_next/ (Next.js's own build-asset prefix,
+// distinct from CRA's own /static/) guarantees this worker never touches
+// anything Next.js serves, regardless of request type.
+const isNextAsset = (pathname) => pathname.startsWith('/_next/');
+
 // Images: cache-first, they rarely change once fetched (company logos, brand assets).
 registerRoute(
-  ({ request }) => request.destination === 'image',
+  ({ request, url }) => request.destination === 'image' && !isNextAsset(url.pathname),
   new CacheFirst({
     cacheName: 'vipremota-images',
     plugins: [new ExpirationPlugin({ maxEntries: 100, maxAgeSeconds: 30 * 24 * 60 * 60 })],
@@ -73,7 +86,7 @@ registerRoute(
 // Fonts and other static assets: stale-while-revalidate for a fast repeat load
 // that still quietly updates in the background.
 registerRoute(
-  ({ request }) => request.destination === 'style' || request.destination === 'font' || request.destination === 'script',
+  ({ request, url }) => (request.destination === 'style' || request.destination === 'font' || request.destination === 'script') && !isNextAsset(url.pathname),
   new StaleWhileRevalidate({ cacheName: 'vipremota-static-resources' })
 );
 
