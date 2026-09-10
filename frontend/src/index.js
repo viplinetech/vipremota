@@ -32,6 +32,24 @@ reportWebVitals();
 // adds a real, confirmed-live failure mode: a stale cached bundle silently
 // served after every redeploy until someone manually clears it.
 if (!window.location.pathname.startsWith('/admin')) {
+  // One-time cleanup: a brief, now-reverted deploy registered several
+  // additional NARROW-scoped copies of this same worker (/dashboard,
+  // /influencer-dashboard, etc.) alongside the original '/' one, instead
+  // of replacing it - confirmed live to make things actively worse
+  // (multiple independent worker instances fighting over the same shared
+  // Cache Storage/IndexedDB simultaneously). Any device that loaded the
+  // site during that window needs those extra registrations explicitly
+  // removed; reverting the code that created them doesn't remove ones a
+  // browser already has. Harmless no-op for every device that never saw
+  // that version.
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.getRegistrations().then((regs) => {
+      regs.forEach((r) => {
+        if (r.scope !== `${window.location.origin}/`) r.unregister().catch(() => {});
+      });
+    }).catch(() => {});
+  }
+
   serviceWorkerRegistration.register({ onUpdate: notifyUpdateReady });
 
   // Reloads once the new, auto-activating service worker (see
