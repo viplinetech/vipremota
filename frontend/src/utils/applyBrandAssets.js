@@ -24,4 +24,17 @@ export const applyBrandAssets = (settings = {}) => {
   // Always point at the live backend manifest, it reflects the current
   // pwa_icon_url regardless of whether settings have loaded client-side yet.
   setLinkHref('manifest', `${API}/api/manifest.json`);
+
+  // Cache the resolved URLs so public/index.html's inline script can apply
+  // them instantly on the *next* visit, before this fetch (and before React)
+  // even runs - otherwise every visit briefly shows the hardcoded default
+  // favicon in index.html until this function's own fetch resolves.
+  try {
+    if (settings.favicon_url || settings.app_icon_url) {
+      localStorage.setItem('vr-brand-assets', JSON.stringify({
+        favicon_url: settings.favicon_url || null,
+        app_icon_url: settings.app_icon_url || null,
+      }));
+    }
+  } catch (e) {}
 };

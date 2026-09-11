@@ -45,6 +45,27 @@
     <link rel="manifest"         href="%PUBLIC_URL%/manifest.json" />
     <link rel="icon"             href="%PUBLIC_URL%/favicon.ico" />
 
+    <!-- Applies the last-known admin-uploaded favicon/app-icon before React
+         even loads, using a cache applyBrandAssets.js writes to localStorage
+         once /api/settings resolves. Without this, every visit shows the
+         hardcoded default above for a beat until that fetch completes -
+         this removes the flash on every visit after the first. First-ever
+         visit (empty cache) still briefly shows the default; unavoidable
+         without server-rendering this HTML. -->
+    <script>
+      (function () {
+        try {
+          var cached = JSON.parse(localStorage.getItem('vr-brand-assets') || 'null');
+          if (cached && cached.favicon_url) {
+            document.querySelector('link[rel="icon"]').setAttribute('href', cached.favicon_url);
+          }
+          if (cached && cached.app_icon_url) {
+            document.querySelector('link[rel="apple-touch-icon"]').setAttribute('href', cached.app_icon_url);
+          }
+        } catch (e) {}
+      })();
+    </script>
+
     <!-- ── STRUCTURED DATA — Organization ── -->
     <script type="application/ld+json">
     {
