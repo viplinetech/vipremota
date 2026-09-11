@@ -1,4 +1,8 @@
 const supabase = require('../config/db');
+const fs = require('fs');
+// Named nodePath (not path) - uploadAsset below already uses `path` as a
+// local variable name for the storage filename.
+const nodePath = require('path');
 
 // Keys that are NEVER exposed to the frontend (sensitive API keys)
 const PRIVATE_KEYS = [
@@ -147,6 +151,37 @@ const uploadAsset = async (req, res) => {
     }
 
     const { data } = supabase.storage.from('brand-assets').getPublicUrl(path);
+
+    // Browsers speculatively request /favicon.ico at the domain root the
+    // instant a page starts loading, before they've parsed the page's own
+    // <link rel="icon"> tag - so however fast our settings fetch resolves,
+    // there's an unavoidable flash of whatever static file actually sits at
+    // that path. Overwriting the real static files with the admin's own
+    // upload (instead of leaving CRA/Next's original scaffold icon there)
+    // means that very first speculative request already returns the right
+    // image, removing the flash entirely rather than just shortening it.
+    // Browsers sniff actual image bytes rather than trusting the .ico
+    // extension, so writing the uploaded PNG/ICO bytes as-is works fine.
+    if (field === 'favicon_url') {
+      const targets = [
+        // Next.js serves its public/ folder directly at runtime - no
+        // rebuild needed for this one to take effect.
+        nodePath.join(__dirname, '..', '..', 'frontend-next', 'public', 'favicon.ico'),
+        // CRA's public/ folder is only copied into build/ at build time,
+        // so also write the file nginx is actually serving right now...
+        nodePath.join(__dirname, '..', '..', 'frontend', 'build', 'favicon.ico'),
+        // ...and the source public/ copy, so the next `npm run build`
+        // doesn't revert to the old scaffold icon.
+        nodePath.join(__dirname, '..', '..', 'frontend', 'public', 'favicon.ico'),
+      ];
+      targets.forEach((target) => {
+        try {
+          fs.writeFileSync(target, file.buffer);
+        } catch (writeErr) {
+          console.error(`Could not write static favicon to ${target}:`, writeErr.message);
+        }
+      });
+    }
 
     return res.status(200).json({ success: true, url: data.publicUrl });
   } catch (err) {
