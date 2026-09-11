@@ -8,7 +8,23 @@ import { StaleWhileRevalidate, NetworkFirst, CacheFirst } from 'workbox-strategi
 clientsClaim();
 
 // Precache everything Webpack's build emitted (app shell: JS/CSS bundles, etc).
-precacheAndRoute(self.__WB_MANIFEST);
+//
+// `directoryIndex: null` is the actual fix for the white-screen reload
+// loop this entire investigation was chasing - Workbox's precaching
+// module has a DEFAULT behavior (directoryIndex: 'index.html') that
+// automatically treats any directory-style navigation, including the
+// bare root '/', as equivalent to '/index.html' and serves CRA's own
+// cached shell for it. This happens inside precacheAndRoute's own
+// internal routing, BEFORE any of the custom registerRoute rules below
+// ever get a chance to run - confirmed live via the precache manifest
+// itself (contains {url:'/index.html'}) and a Network-tab trace showing
+// '/' repeatedly served by "(ServiceWorker)" with CRA's own
+// main.[hash].js/css, on a device that had never visited the site
+// before. Every previous fix in this file (the navigation-rule CRA_PREFIXES
+// check, the asset-caching isNextAsset check, narrower registration
+// scopes) operated at a level below this default and could never have
+// touched it - '/' was never actually reaching those rules to begin with.
+precacheAndRoute(self.__WB_MANIFEST, { directoryIndex: null });
 
 const fileExtensionRegexp = new RegExp('/[^/?]+\\.[^/]+$');
 
