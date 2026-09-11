@@ -3,27 +3,41 @@ import { ThemeProvider } from '@/context/ThemeContext';
 import MaintenanceGate from '@/components/MaintenanceGate';
 import PwaRegister from '@/components/PwaRegister';
 import { UpdateToast, InstallPrompt } from '@/components/PwaPrompts';
-import { SITE_URL } from '@/lib/api';
+import { SITE_URL, getSiteSettings } from '@/lib/api';
 import './globals.css';
 
-export const metadata = {
-  metadataBase: new URL(SITE_URL),
-  title: { default: 'VipRemota - Verified Remote Jobs for Nigerians', template: '%s' },
-  description: "Africa's verified remote job platform. Find dollar-paying remote jobs open to Nigerians, screened for scams.",
-  // TEMPORARY: site-wide noindex while the site isn't ready to go live.
-  // This is the real block (robots.txt disallow alone doesn't guarantee a
-  // linked URL stays out of search results) - remove this line, and revert
-  // robots.js, when it's time to let Google index the site.
-  robots: { index: false, follow: false },
-  openGraph: { siteName: 'VipRemota', type: 'website' },
-  twitter: { card: 'summary_large_image' },
-  icons: {
-    icon: [{ url: '/favicon.ico' }, { url: '/logo192.png', sizes: '192x192', type: 'image/png' }],
-    apple: [{ url: '/logo192.png', sizes: '192x192', type: 'image/png' }],
-  },
-  appleWebApp: { capable: true, statusBarStyle: 'black-translucent', title: 'VipRemota' },
-  other: { 'mobile-web-app-capable': 'yes' },
-};
+// Dynamic, not a static export - favicon_url/app_icon_url were hardcoded
+// to the build's own /favicon.ico and /logo192.png, so an admin-uploaded
+// favicon never showed anywhere on this app, same class of bug as the
+// CRA dashboards' logo before that was fixed. CRA can swap its favicon
+// client-side after the page loads (see applyBrandAssets.js), but a
+// server component's metadata has no equivalent client-side hook, so this
+// needs to be resolved before the page ever renders.
+export async function generateMetadata() {
+  const data = await getSiteSettings().catch(() => null);
+  const settings = data?.settings || {};
+  const faviconUrl = settings.favicon_url || '/favicon.ico';
+  const appIconUrl = settings.app_icon_url || '/logo192.png';
+
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: { default: 'VipRemota - Verified Remote Jobs for Nigerians', template: '%s' },
+    description: "Africa's verified remote job platform. Find dollar-paying remote jobs open to Nigerians, screened for scams.",
+    // TEMPORARY: site-wide noindex while the site isn't ready to go live.
+    // This is the real block (robots.txt disallow alone doesn't guarantee a
+    // linked URL stays out of search results) - remove this line, and revert
+    // robots.js, when it's time to let Google index the site.
+    robots: { index: false, follow: false },
+    openGraph: { siteName: 'VipRemota', type: 'website' },
+    twitter: { card: 'summary_large_image' },
+    icons: {
+      icon: [{ url: faviconUrl }, { url: appIconUrl, sizes: '192x192', type: 'image/png' }],
+      apple: [{ url: appIconUrl, sizes: '192x192', type: 'image/png' }],
+    },
+    appleWebApp: { capable: true, statusBarStyle: 'black-translucent', title: 'VipRemota' },
+    other: { 'mobile-web-app-capable': 'yes' },
+  };
+}
 
 export const viewport = {
   themeColor: '#3B82F6',
