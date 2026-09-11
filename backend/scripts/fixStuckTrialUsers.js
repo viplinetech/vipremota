@@ -13,6 +13,7 @@
 //   node backend/scripts/fixStuckTrialUsers.js --apply    (actually fix them)
 'use strict';
 
+require('dotenv').config({ path: require('path').join(__dirname, '..', '.env') });
 const supabase = require('../config/db');
 
 const APPLY = process.argv.includes('--apply');
