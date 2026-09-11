@@ -345,7 +345,7 @@ const verifyPayment = async (req, res) => {
     const now = new Date().toISOString();
 
     // Update user subscription
-    await supabase.from('users').update({
+    const { error: userUpdateErr } = await supabase.from('users').update({
       subscription_plan:       plan,
       billing_period,
       subscription_expires:    expiryDate.toISOString(),
@@ -353,6 +353,17 @@ const verifyPayment = async (req, res) => {
       pending_plan:            null, // a completed payment supersedes any scheduled downgrade
       updated_at:              now,
     }).eq('id', userId);
+
+    // Flutterwave already has the user's money at this point, so a failed
+    // write here can't just be swallowed - the user would be charged and
+    // silently left on 'trial' forever with nothing in the logs to explain
+    // why. Redirect to a distinct failure reason so support can spot it
+    // immediately, and the frontend can prompt the user to contact support
+    // rather than showing a false success.
+    if (userUpdateErr) {
+      console.error(`[verifyPayment] ❌ users.update FAILED for user ${userId}, plan ${plan}, tx_ref ${tx_ref}:`, userUpdateErr.message);
+      return res.redirect(`${frontendUrl}/dashboard?payment=failed&reason=activation_write_failed&tx_ref=${encodeURIComponent(tx_ref)}`);
+    }
 
     // Update subscription record
     await supabase.from('subscriptions').update({
@@ -526,7 +537,7 @@ const verifyInline = async (req, res) => {
     expiryDate.setMonth(expiryDate.getMonth() + months);
     const now = new Date().toISOString();
 
-    await supabase.from('users').update({
+    const { error: userUpdateErr } = await supabase.from('users').update({
       subscription_plan:       plan,
       billing_period,
       subscription_expires:    expiryDate.toISOString(),
@@ -534,6 +545,18 @@ const verifyInline = async (req, res) => {
       pending_plan:            null, // a completed payment supersedes any scheduled downgrade
       updated_at:              now,
     }).eq('id', userId);
+
+    // Flutterwave already has the user's money, so a failed write here can't
+    // just be swallowed - it used to leave the user charged but silently
+    // stuck on 'trial' forever with nothing in the logs to explain why.
+    // Fail loudly instead of returning a false "activated" response.
+    if (userUpdateErr) {
+      console.error(`[verifyInline] ❌ users.update FAILED for user ${userId}, plan ${plan}, tx_ref ${tx_ref}:`, userUpdateErr.message);
+      return res.status(500).json({
+        message: 'Payment succeeded but activation failed to save. Please contact support with your transaction ID.',
+        transaction_id,
+      });
+    }
 
     await supabase.from('subscriptions').update({
       flw_transaction_id: transaction_id,
@@ -840,7 +863,7 @@ const checkBankTransferStatus = async (req, res) => {
     expiryDate.setMonth(expiryDate.getMonth() + months);
     const now = new Date().toISOString();
 
-    await supabase.from('users').update({
+    const { error: userUpdateErr } = await supabase.from('users').update({
       subscription_plan:       plan,
       billing_period,
       subscription_expires:    expiryDate.toISOString(),
@@ -848,6 +871,17 @@ const checkBankTransferStatus = async (req, res) => {
       pending_plan:            null,
       updated_at:              now,
     }).eq('id', userId);
+
+    // The bank transfer already cleared, so a failed write here can't just
+    // be swallowed - it used to leave the user's money received but the
+    // account silently stuck on 'trial' with nothing logged to explain why.
+    if (userUpdateErr) {
+      console.error(`[checkBankTransferStatus] ❌ users.update FAILED for user ${userId}, plan ${plan}, tx_ref ${tx_ref}:`, userUpdateErr.message);
+      return res.status(500).json({
+        message: 'Payment received but activation failed to save. Please contact support with your transaction reference.',
+        tx_ref,
+      });
+    }
 
     await supabase.from('subscriptions').update({
       status:      'active',
@@ -945,7 +979,7 @@ const verifyBeacon = async (req, res) => {
       expiryDate.setMonth(expiryDate.getMonth() + months);
       const now = new Date().toISOString();
 
-      await supabase.from('users').update({
+      const { error: userUpdateErr } = await supabase.from('users').update({
         subscription_plan:       plan,
         billing_period,
         subscription_expires:    expiryDate.toISOString(),
@@ -953,6 +987,19 @@ const verifyBeacon = async (req, res) => {
         pending_plan:            null, // a completed payment supersedes any scheduled downgrade
         updated_at:              now,
       }).eq('id', userId);
+
+      // This is the sendBeacon fallback path - the response was already sent
+      // to the browser before this ran, so there's no client left to report
+      // a failure to. But this write failing used to mean a charged user was
+      // silently left on 'trial' forever with zero trace of why. Logging it
+      // loudly at least makes it show up in server logs/monitoring instead
+      // of vanishing - and other completion paths (verifyInline, redirect,
+      // bank transfer poll) still get a chance to activate the same tx_ref
+      // if the user reloads the dashboard.
+      if (userUpdateErr) {
+        console.error(`[verifyBeacon] ❌ users.update FAILED for user ${userId}, plan ${plan}, tx_ref ${tx_ref}:`, userUpdateErr.message);
+        return;
+      }
 
       await supabase.from('subscriptions').update({
         flw_transaction_id: transaction_id,
@@ -1078,7 +1125,7 @@ const walletSubscribe = async (req, res) => {
     const expiryDate = new Date();
     expiryDate.setMonth(expiryDate.getMonth() + months);
 
-    await supabase.from('users').update({
+    const { error: userUpdateErr } = await supabase.from('users').update({
       credits:                 newBalance,
       subscription_plan:       plan,
       billing_period,
@@ -1087,6 +1134,17 @@ const walletSubscribe = async (req, res) => {
       pending_plan:            null, // a completed payment supersedes any scheduled downgrade
       updated_at:              now,
     }).eq('id', userId);
+
+    // Wallet credits are already deducted at this point (in memory - the
+    // deduction is part of this same update), so a failed write here can't
+    // just be swallowed: it used to mean the user's balance and plan just
+    // silently stayed on 'trial' with no error surfaced anywhere.
+    if (userUpdateErr) {
+      console.error(`[walletSubscribe] ❌ users.update FAILED for user ${userId}, plan ${plan}:`, userUpdateErr.message);
+      return res.status(500).json({
+        message: 'Could not activate your plan. Your wallet was not charged - please try again or contact support.',
+      });
+    }
 
     // 6. Record transaction
     const txRef = `vipremota-wallet-${userId}-${plan}-${Date.now()}`;
