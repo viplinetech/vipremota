@@ -1874,6 +1874,10 @@ export default function UserDashboard() {
           border-radius:14px;padding:20px;transition:all 0.2s;box-shadow:${t.cardShadow};
         }
         .dash-stat-card:hover{border-color:${t.borderHover};transform:translateY(-2px);}
+        .dash-stat-card:focus-visible{outline:2px solid ${t.accent};outline-offset:2px;}
+        .dash-stat-arrow{opacity:0;transition:opacity 0.15s;}
+        .dash-stat-card:hover .dash-stat-arrow,.dash-stat-card:focus-visible .dash-stat-arrow{opacity:1;}
+        @media (hover:none){.dash-stat-arrow{opacity:0.5;}}
         .dash-job-card{
           background:${t.bgCard};border:1px solid ${t.border};
           border-radius:14px;padding:20px;transition:all 0.2s;box-shadow:${t.cardShadow};
@@ -2324,18 +2328,28 @@ export default function UserDashboard() {
 
               <div className="dash-stats-grid" style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:'16px',marginBottom:'28px'}}>
                 {[
-                  {label:'Jobs Matched Today',value:jobs.length||0,icon:'💼',color:t.accent},
-                  {label:'Saved Jobs',value:dashStats.savedCount,icon:'🔖',color:'#8B5CF6'},
-                  {label:'CVs Generated',value:dashStats.cvsGenerated,icon:'📄',color:t.success},
-                  {label:'Wallet Credits',value:`₦${Number(dashStats.credits||0).toLocaleString('en-NG')}`,icon:'💰',color:t.gold},
+                  {label:'Jobs Matched Today',value:jobs.length||0,icon:'💼',color:t.accent,nav:'jobs'},
+                  {label:'Saved Jobs',value:dashStats.savedCount,icon:'🔖',color:'#8B5CF6',nav:'saved'},
+                  {label:'CVs Generated',value:dashStats.cvsGenerated,icon:'📄',color:t.success,nav:'cv'},
+                  {label:'Wallet Credits',value:`₦${Number(dashStats.credits||0).toLocaleString('en-NG')}`,icon:'💰',color:t.gold,nav:'referral'},
+                  // Each card jumps to the exact tab that has more detail on
+                  // it - a stat with nowhere to go is a dead end, not a
+                  // shortcut, so every one of these needs a real destination.
                 ].map((stat,i)=>(
-                  <div key={i} className="dash-stat-card">
+                  <div key={i} className="dash-stat-card" role="button" tabIndex={0}
+                    onClick={()=>setActiveNav(stat.nav)}
+                    onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setActiveNav(stat.nav);}}}
+                    style={{cursor:'pointer'}}
+                  >
                     <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:'12px'}}>
                       <span style={{fontSize:'22px'}}>{stat.icon}</span>
                       <span style={{fontSize:'11px',fontWeight:700,letterSpacing:'1px',textTransform:'uppercase',color:stat.color,background:`${stat.color}15`,padding:'3px 8px',borderRadius:'20px'}}>Live</span>
                     </div>
                     <p style={{fontSize:'28px',fontWeight:900,color:stat.color,lineHeight:1,marginBottom:'4px'}}>{stat.value}</p>
-                    <p style={{fontSize:'13px',color:t.textMuted}}>{stat.label}</p>
+                    <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8}}>
+                      <p style={{fontSize:'13px',color:t.textMuted}}>{stat.label}</p>
+                      <span className="dash-stat-arrow" style={{fontSize:'13px',color:t.textFaint,flexShrink:0}}>→</span>
+                    </div>
                   </div>
                 ))}
               </div>

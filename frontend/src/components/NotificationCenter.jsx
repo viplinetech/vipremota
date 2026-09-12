@@ -63,6 +63,7 @@ const NotificationCenter = ({ notifications, unreadCount, token, notificationsBa
   const [open, setOpen] = useState(false);
   const [showAll, setShowAll] = useState(false);
   const [selected, setSelected] = useState(new Set());
+  const [selectMode, setSelectMode] = useState(false); // compact dropdown's own select mode
   const [busy, setBusy] = useState(null);
   const accent = accentColor || t.accent;
 
@@ -70,6 +71,7 @@ const NotificationCenter = ({ notifications, unreadCount, token, notificationsBa
   const authHeaders = () => ({ Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' });
 
   useEffect(() => { if (!showAll) setSelected(new Set()); }, [showAll]);
+  useEffect(() => { if (!open) { setSelectMode(false); setSelected(new Set()); } }, [open]);
 
   const patchLocal = (updater) => onNotificationsChange && onNotificationsChange(updater(notifications || []));
 
@@ -77,6 +79,14 @@ const NotificationCenter = ({ notifications, unreadCount, token, notificationsBa
     const prev = notifications || [];
     patchLocal(list_ => list_.map(n => n.id === id ? { ...n, is_read: true, unread: false } : n));
     fetch(`${notificationsBase}/${id}/read`, { method: 'PUT', headers: authHeaders() })
+      .then(res => { if (!res.ok) throw new Error('failed'); })
+      .catch(() => { onNotificationsChange && onNotificationsChange(prev); });
+  };
+
+  const deleteOne = (id) => {
+    const prev = notifications || [];
+    patchLocal(list_ => list_.filter(n => n.id !== id));
+    fetch(`${notificationsBase}/bulk-delete`, { method: 'POST', headers: authHeaders(), body: JSON.stringify({ ids: [id] }) })
       .then(res => { if (!res.ok) throw new Error('failed'); })
       .catch(() => { onNotificationsChange && onNotificationsChange(prev); });
   };
@@ -114,7 +124,7 @@ const NotificationCenter = ({ notifications, unreadCount, token, notificationsBa
   });
   const allSelected = list.length > 0 && list.every(n => selected.has(n.id));
   const someSelected = list.some(n => selected.has(n.id));
-  const toggleAll = () => setSelected(allSelected ? new Set() : new Set(list.map(n => n.id)));
+  const toggleAll = (scope) => setSelected(allSelected ? new Set() : new Set(scope.map(n => n.id)));
 
   const runBulk = async (action) => {
     const ids = [...selected];
@@ -133,6 +143,7 @@ const NotificationCenter = ({ notifications, unreadCount, token, notificationsBa
       }
       if (!res.ok) throw new Error('failed');
       setSelected(new Set());
+      if (action === 'delete') setSelectMode(false);
     } catch {
       onNotificationsChange && onNotificationsChange(prev);
       alert('Could not update those notifications. Please try again.');
@@ -142,6 +153,49 @@ const NotificationCenter = ({ notifications, unreadCount, token, notificationsBa
 
   const recent = list.slice(0, 8);
 
+  // Shared row renderer for both the compact dropdown and the full "See all"
+  // modal - keeps their look and behavior identical instead of two
+  // hand-maintained copies that could quietly drift apart.
+  const Row = ({ n, compact }) => {
+    const isSelected = selected.has(n.id);
+    const inSelectMode = compact ? selectMode : true; // the modal is always in select mode
+    return (
+      <div
+        onClick={() => inSelectMode ? toggleOne(n.id) : (n.unread && markOneRead(n.id))}
+        className="vr-notif-row"
+        style={{
+          padding: compact ? '12px 14px' : '14px 24px', borderBottom: `1px solid ${t.border}`,
+          cursor: 'pointer', display: 'flex', gap: compact ? 8 : 12, alignItems: 'flex-start',
+          background: isSelected ? `${accent}10` : (n.unread ? `${accent}08` : 'transparent'),
+        }}
+      >
+        {inSelectMode && (
+          <div onClick={e => e.stopPropagation()} style={{ paddingTop: 2 }}>
+            <Checkbox checked={isSelected} onChange={() => toggleOne(n.id)} accent={accent} border={t.border} size={compact ? 15 : 17} />
+          </div>
+        )}
+        <span style={{ fontSize: compact ? 16 : 18, flexShrink: 0 }}>{TYPE_ICON[n.type] || TYPE_ICON.default}</span>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, marginBottom: 2 }}>
+            <span style={{ fontSize: compact ? 12.5 : 13, fontWeight: 700, color: t.text }}>{n.title}</span>
+            <span style={{ fontSize: 10, color: t.textFaint, whiteSpace: 'nowrap', flexShrink: 0 }}>{fmtRelTime(n.created_at)}</span>
+          </div>
+          <p style={{ fontSize: compact ? 11.5 : 12, color: t.textMuted, lineHeight: 1.5, margin: 0 }}>{n.text}</p>
+        </div>
+        {!inSelectMode && (
+          <div className="vr-notif-row-actions" style={{ display: 'flex', alignItems: 'center', gap: 4, flexShrink: 0 }}>
+            {n.unread && <span style={{ width: 7, height: 7, borderRadius: '50%', background: accent, marginRight: 2 }} />}
+            <button
+              onClick={e => { e.stopPropagation(); deleteOne(n.id); }}
+              title="Delete"
+              style={{ background: 'none', border: 'none', cursor: 'pointer', color: t.textFaint, fontSize: 13, padding: 4, lineHeight: 1 }}
+            >🗑</button>
+          </div>
+        )}
+      </div>
+    );
+  };
+
   return (
     <div style={{ position: 'relative' }}>
       <button onClick={() => setOpen(o => !o)} style={{
@@ -150,11 +204,19 @@ const NotificationCenter = ({ notifications, unreadCount, token, notificationsBa
         cursor: 'pointer', fontSize: '16px', position: 'relative',
       }}>
         🔔
+        {/* Single source of truth for the "how many" number - previously
+            this dot AND the header pill inside the dropdown both showed the
+            same count in two different loud red badges, which read as
+            cluttered/duplicated rather than intentional. This one stays the
+            only place a raw number appears; the dropdown header below now
+            just says "X unread" in plain text instead of repeating it in
+            another badge. */}
         {unreadCount > 0 && (
           <span style={{
             position: 'absolute', top: '-4px', right: '-4px', background: t.danger, color: '#fff',
-            fontSize: '10px', fontWeight: 700, width: '18px', height: '18px', borderRadius: '50%',
-            display: 'flex', alignItems: 'center', justifyContent: 'center', border: `2px solid ${t.navBg || t.bgCard}`,
+            fontSize: '10px', fontWeight: 700, minWidth: '18px', height: '18px', borderRadius: '9px',
+            padding: '0 4px', display: 'flex', alignItems: 'center', justifyContent: 'center',
+            border: `2px solid ${t.navBg || t.bgCard}`, lineHeight: 1,
           }}>{unreadCount > 9 ? '9+' : unreadCount}</span>
         )}
       </button>
@@ -169,6 +231,12 @@ const NotificationCenter = ({ notifications, unreadCount, token, notificationsBa
           }}>
             <style>{`
               @keyframes vr-notif-in{from{opacity:0;transform:translateY(-6px);}to{opacity:1;transform:translateY(0);}}
+              /* Per-row delete icon only needs to be visible on demand on a
+                 device with a real hover state (mouse). On touch, showing it
+                 always avoids relying on a hover that never fires. */
+              .vr-notif-row-actions{opacity:0;transition:opacity 0.15s;}
+              .vr-notif-row:hover .vr-notif-row-actions{opacity:1;}
+              @media (hover:none){ .vr-notif-row-actions{opacity:1;} }
               /* A button-anchored dropdown ('right: 0' relative to the bell
                  icon) only stays fully on-screen if the bell sits at the
                  very edge of the header. On both dashboards other controls
@@ -188,16 +256,45 @@ const NotificationCenter = ({ notifications, unreadCount, token, notificationsBa
                 .vr-notif-list{max-height:none!important;flex:1!important;min-height:0!important;}
               }
             `}</style>
-            <div style={{ padding: '16px 18px 12px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: `1px solid ${t.border}` }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span style={{ fontSize: 15, fontWeight: 800, color: t.text }}>Notifications</span>
-                {unreadCount > 0 && <span style={{ fontSize: 11, fontWeight: 700, color: '#fff', background: t.danger, borderRadius: 20, padding: '2px 9px' }}>{unreadCount} new</span>}
+            <div style={{ padding: '14px 16px 10px', borderBottom: `1px solid ${t.border}` }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: someSelected || (selectMode && recent.length > 0) ? 10 : 0 }}>
+                <div style={{ display: 'flex', alignItems: 'baseline', gap: 7, minWidth: 0 }}>
+                  <span style={{ fontSize: 15, fontWeight: 800, color: t.text }}>Notifications</span>
+                  {unreadCount > 0 && <span style={{ fontSize: 11.5, fontWeight: 600, color: t.textMuted, whiteSpace: 'nowrap' }}>{unreadCount} unread</span>}
+                </div>
+                <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexShrink: 0 }}>
+                  {recent.length > 0 && (
+                    <button onClick={() => setSelectMode(s => !s)} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 11.5, color: selectMode ? accent : t.textMuted, fontWeight: 700, fontFamily: 'inherit', whiteSpace: 'nowrap' }}>
+                      {selectMode ? 'Done' : 'Select'}
+                    </button>
+                  )}
+                  <button onClick={() => { setShowAll(true); setOpen(false); }} style={{ background: `${accent}15`, border: 'none', cursor: 'pointer', fontSize: 11, color: accent, fontWeight: 700, fontFamily: 'inherit', padding: '5px 11px', borderRadius: 8, whiteSpace: 'nowrap' }}>See all →</button>
+                </div>
               </div>
-              <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-                {unreadCount > 0 && <button onClick={markAllRead} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 12, color: accent, fontWeight: 700, fontFamily: 'inherit', whiteSpace: 'nowrap' }}>Mark all read</button>}
-                {list.length > 0 && <button onClick={clearAll} disabled={busy === 'clear-all'} style={{ background: 'none', border: 'none', cursor: busy === 'clear-all' ? 'wait' : 'pointer', fontSize: 12, color: t.danger, fontWeight: 700, fontFamily: 'inherit', whiteSpace: 'nowrap', opacity: busy === 'clear-all' ? 0.6 : 1 }}>{busy === 'clear-all' ? 'Clearing…' : 'Clear all'}</button>}
-                <button onClick={() => { setShowAll(true); setOpen(false); }} style={{ background: `${accent}15`, border: 'none', cursor: 'pointer', fontSize: 11, color: accent, fontWeight: 700, fontFamily: 'inherit', padding: '5px 11px', borderRadius: 8, whiteSpace: 'nowrap' }}>See all →</button>
-              </div>
+
+              {selectMode && recent.length > 0 && (
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <Checkbox checked={allSelected} indeterminate={someSelected} onChange={() => toggleAll(recent)} accent={accent} border={t.border} size={15} />
+                  <span style={{ fontSize: 11.5, fontWeight: 600, color: t.textMuted }}>{someSelected ? `${selected.size} selected` : 'Select all'}</span>
+                  <div style={{ marginLeft: 'auto', display: 'flex', gap: 8 }}>
+                    {someSelected ? (
+                      <>
+                        <button onClick={() => runBulk('read')} disabled={!!busy} style={{ padding: '5px 10px', borderRadius: 7, border: 'none', background: accent, color: '#fff', fontSize: 11, fontWeight: 700, cursor: busy ? 'wait' : 'pointer', fontFamily: 'inherit', opacity: busy && busy !== 'read' ? 0.5 : 1 }}>
+                          {busy === 'read' ? 'Marking…' : '✓ Read'}
+                        </button>
+                        <button onClick={() => runBulk('delete')} disabled={!!busy} style={{ padding: '5px 10px', borderRadius: 7, border: `1px solid ${t.danger}`, background: 'transparent', color: t.danger, fontSize: 11, fontWeight: 700, cursor: busy ? 'wait' : 'pointer', fontFamily: 'inherit', opacity: busy && busy !== 'delete' ? 0.5 : 1 }}>
+                          {busy === 'delete' ? 'Deleting…' : '🗑 Delete'}
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        {unreadCount > 0 && <button onClick={markAllRead} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 11, color: accent, fontWeight: 700, fontFamily: 'inherit', whiteSpace: 'nowrap' }}>Mark all read</button>}
+                        <button onClick={clearAll} disabled={busy === 'clear-all'} style={{ background: 'none', border: 'none', cursor: busy === 'clear-all' ? 'wait' : 'pointer', fontSize: 11, color: t.danger, fontWeight: 700, fontFamily: 'inherit', whiteSpace: 'nowrap', opacity: busy === 'clear-all' ? 0.6 : 1 }}>{busy === 'clear-all' ? 'Clearing…' : 'Clear all'}</button>
+                      </>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
             <div className="vr-notif-list" style={{ maxHeight: 380, overflowY: 'auto' }}>
               {recent.length === 0 ? (
@@ -205,22 +302,7 @@ const NotificationCenter = ({ notifications, unreadCount, token, notificationsBa
                   <p style={{ fontSize: 28, marginBottom: 8 }}>🔔</p>
                   <p style={{ fontSize: 12, color: t.textMuted }}>No notifications yet</p>
                 </div>
-              ) : recent.map(n => (
-                <div key={n.id} onClick={() => n.unread && markOneRead(n.id)} style={{
-                  padding: '14px 18px', borderBottom: `1px solid ${t.border}`, cursor: n.unread ? 'pointer' : 'default',
-                  background: n.unread ? `${accent}08` : 'transparent', display: 'flex', gap: 10,
-                }}>
-                  <span style={{ fontSize: 18, flexShrink: 0 }}>{TYPE_ICON[n.type] || TYPE_ICON.default}</span>
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, marginBottom: 2 }}>
-                      <span style={{ fontSize: 13, fontWeight: 700, color: t.text }}>{n.title}</span>
-                      <span style={{ fontSize: 10, color: t.textFaint, whiteSpace: 'nowrap', flexShrink: 0 }}>{fmtRelTime(n.created_at)}</span>
-                    </div>
-                    <p style={{ fontSize: 12, color: t.textMuted, lineHeight: 1.5, margin: 0 }}>{n.text}</p>
-                  </div>
-                  {n.unread && <span style={{ width: 7, height: 7, borderRadius: '50%', background: accent, flexShrink: 0, marginTop: 5 }} />}
-                </div>
-              ))}
+              ) : recent.map(n => <Row key={n.id} n={n} compact />)}
             </div>
             {list.length > 8 && (
               <button onClick={() => { setShowAll(true); setOpen(false); }} style={{ width: '100%', padding: '11px', background: 'none', border: 'none', borderTop: `1px solid ${t.border}`, cursor: 'pointer', fontSize: 12, fontWeight: 700, color: accent, fontFamily: 'inherit' }}>
@@ -246,7 +328,7 @@ const NotificationCenter = ({ notifications, unreadCount, token, notificationsBa
             </div>
 
             <div style={{ padding: '12px 24px', display: 'flex', alignItems: 'center', gap: 12, borderBottom: `1px solid ${t.border}` }}>
-              <Checkbox checked={allSelected} indeterminate={someSelected} onChange={toggleAll} accent={accent} border={t.border} />
+              <Checkbox checked={allSelected} indeterminate={someSelected} onChange={() => toggleAll(list)} accent={accent} border={t.border} />
               <span style={{ fontSize: 12, fontWeight: 600, color: t.textMuted }}>{someSelected ? `${selected.size} selected` : 'Select all'}</span>
               {someSelected && (
                 <div style={{ marginLeft: 'auto', display: 'flex', gap: 8 }}>
@@ -272,25 +354,7 @@ const NotificationCenter = ({ notifications, unreadCount, token, notificationsBa
                   <p style={{ fontSize: 32, marginBottom: 10 }}>🔔</p>
                   <p style={{ fontSize: 13, color: t.textMuted }}>No notifications yet</p>
                 </div>
-              ) : list.map(n => (
-                <div key={n.id} onClick={() => toggleOne(n.id)} style={{
-                  padding: '14px 24px', borderBottom: `1px solid ${t.border}`, cursor: 'pointer', display: 'flex', gap: 12,
-                  background: selected.has(n.id) ? `${accent}10` : (n.unread ? `${accent}05` : 'transparent'),
-                }}>
-                  <div onClick={e => e.stopPropagation()} style={{ paddingTop: 2 }}>
-                    <Checkbox checked={selected.has(n.id)} onChange={() => toggleOne(n.id)} accent={accent} border={t.border} />
-                  </div>
-                  <span style={{ fontSize: 18, flexShrink: 0 }}>{TYPE_ICON[n.type] || TYPE_ICON.default}</span>
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, marginBottom: 3 }}>
-                      <span style={{ fontSize: 13, fontWeight: 700, color: t.text }}>{n.title}</span>
-                      <span style={{ fontSize: 10, color: t.textFaint, whiteSpace: 'nowrap', flexShrink: 0 }}>{fmtRelTime(n.created_at)}</span>
-                    </div>
-                    <p style={{ fontSize: 12, color: t.textMuted, lineHeight: 1.55, margin: 0 }}>{n.text}</p>
-                  </div>
-                  {n.unread && <span style={{ width: 7, height: 7, borderRadius: '50%', background: accent, flexShrink: 0, marginTop: 5 }} />}
-                </div>
-              ))}
+              ) : list.map(n => <Row key={n.id} n={n} compact={false} />)}
             </div>
           </div>
         </div>

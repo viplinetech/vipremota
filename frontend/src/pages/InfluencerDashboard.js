@@ -673,6 +673,10 @@ export default function InfluencerDashboard() {
         .inf-sidebar-link.active{background:${t.gold}18;color:${t.gold};font-weight:600;}
         .inf-stat-card{background:${t.bgCard};border:1px solid ${t.border};border-radius:14px;padding:20px;transition:all 0.2s;box-shadow:${t.cardShadow};}
         .inf-stat-card:hover{border-color:${t.gold}40;transform:translateY(-2px);}
+        .inf-stat-card:focus-visible{outline:2px solid ${t.gold};outline-offset:2px;}
+        .inf-stat-arrow{opacity:0;transition:opacity 0.15s;}
+        .inf-stat-card:hover .inf-stat-arrow,.inf-stat-card:focus-visible .inf-stat-arrow{opacity:1;}
+        @media (hover:none){.inf-stat-arrow{opacity:0.5;}}
         .inf-btn-gold{background:linear-gradient(135deg,${t.gold},#FBBF24);color:#fff;border:none;border-radius:10px;padding:11px 20px;font-size:14px;font-weight:700;cursor:pointer;transition:all 0.2s;font-family:inherit;box-shadow:0 4px 12px ${t.gold}35;}
         .inf-btn-gold:hover{transform:translateY(-1px);box-shadow:0 6px 20px ${t.gold}45;}
         .inf-btn-outline{background:transparent;color:${t.textMuted};border:1px solid ${t.border};border-radius:10px;padding:11px 20px;font-size:14px;font-weight:600;cursor:pointer;transition:all 0.2s;font-family:inherit;}
@@ -864,18 +868,27 @@ export default function InfluencerDashboard() {
               </div>
               <div className="inf-stats-grid" style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:'16px',marginBottom:'24px'}}>
                 {[
-                  {label:'Total Referrals',    value:totalReferrals,                        icon:'👥',color:t.accent},
-                  {label:'Active Subscribers', value:activeSubscribers,                     icon:'✅',color:t.success},
-                  {label:'Total Earnings',     value:`₦${totalEarnings.toLocaleString()}`,  icon:'💰',color:t.gold},
-                  {label:'Available Balance',  value:`₦${availableBalance.toLocaleString()}`,icon:'💳',color:t.gold},
+                  {label:'Total Referrals',    value:totalReferrals,                        icon:'👥',color:t.accent, nav:'referrals'},
+                  {label:'Active Subscribers', value:activeSubscribers,                     icon:'✅',color:t.success,nav:'referrals'},
+                  {label:'Total Earnings',     value:`₦${totalEarnings.toLocaleString()}`,  icon:'💰',color:t.gold,   nav:'earnings'},
+                  {label:'Available Balance',  value:`₦${availableBalance.toLocaleString()}`,icon:'💳',color:t.gold,  nav:'withdrawals'},
+                  // Each card jumps straight to the tab with the detail
+                  // behind that number, instead of being a dead-end tile.
                 ].map((stat,i)=>(
-                  <div key={i} className="inf-stat-card">
+                  <div key={i} className="inf-stat-card" role="button" tabIndex={0}
+                    onClick={()=>setActiveNav(stat.nav)}
+                    onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setActiveNav(stat.nav);}}}
+                    style={{cursor:'pointer'}}
+                  >
                     <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:'12px'}}>
                       <span style={{fontSize:'22px'}}>{stat.icon}</span>
                       <span style={{fontSize:'11px',fontWeight:700,textTransform:'uppercase',color:stat.color,background:`${stat.color}15`,padding:'3px 8px',borderRadius:'20px'}}>Live</span>
                     </div>
                     <p style={{fontSize:'24px',fontWeight:900,color:stat.color,lineHeight:1,marginBottom:'4px'}}>{stat.value}</p>
-                    <p style={{fontSize:'13px',color:t.textMuted}}>{stat.label}</p>
+                    <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8}}>
+                      <p style={{fontSize:'13px',color:t.textMuted}}>{stat.label}</p>
+                      <span className="inf-stat-arrow" style={{fontSize:'13px',color:t.textFaint,flexShrink:0}}>→</span>
+                    </div>
                   </div>
                 ))}
               </div>
