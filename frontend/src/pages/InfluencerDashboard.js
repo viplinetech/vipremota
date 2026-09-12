@@ -530,8 +530,11 @@ export default function InfluencerDashboard() {
         body: JSON.stringify({
           // Social handle/platform/bio are locked post-approval (see the
           // Social Media Profile card above) and never sent from here.
-          full_name: settingsForm.full_name,
-          whatsapp:  settingsForm.whatsapp,
+          // Name is NOT sent - it's permanently locked once an influencer
+          // application is on file (see profileController.js), the input
+          // above is now disabled to match, and this dashboard is only ever
+          // reachable by someone who has applied.
+          whatsapp: settingsForm.whatsapp,
         }),
       });
       if (res.ok) {
@@ -1491,7 +1494,17 @@ export default function InfluencerDashboard() {
                   <div style={{display:'flex',flexDirection:'column',gap:'14px',marginBottom:'20px'}}>
                     <div>
                       <label style={{fontSize:'13px',fontWeight:600,color:t.textMuted,display:'block',marginBottom:'6px'}}>Full Name</label>
-                      <input type="text" value={settingsForm.full_name} onChange={e=>setSettingsForm(f=>({...f,full_name:e.target.value}))} style={iStyle} onFocus={e=>e.target.style.borderColor=t.accent} onBlur={e=>e.target.style.borderColor=t.border}/>
+                      {/* Locked from the moment an influencer application is on
+                          file (pending or approved) - see profileController.js's
+                          updateProfile. This is deliberate: VipRemota's bank-
+                          payout identity check compares a verified account name
+                          against this exact field, so letting it change after
+                          applying would let someone route around that fraud
+                          check. Anyone reaching this dashboard has necessarily
+                          applied, so it's always locked here - shown disabled
+                          rather than editable-but-silently-ignored. */}
+                      <input type="text" value={settingsForm.full_name} disabled style={{...iStyle,opacity:0.6,cursor:'not-allowed'}}/>
+                      <p style={{fontSize:'11px',color:t.textFaint,marginTop:'4px'}}>Your name is locked once you apply to become an influencer, to protect your payout identity verification. Contact support if you need it corrected.</p>
                     </div>
                     <div>
                       <label style={{fontSize:'13px',fontWeight:600,color:t.textMuted,display:'block',marginBottom:'6px'}}>Email Address</label>
