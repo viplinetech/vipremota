@@ -642,8 +642,12 @@ export default function UserDashboard() {
     const pf     = params.get('pf');
 
     if (pt && pt !== 'ok') {
-      // Redeem the signed token - backend validates, marks used, returns plan
-      setActiveNav('subscription');
+      // Redeem the signed token - backend validates, marks used, returns plan.
+      // Deliberately NOT forcing the Subscription tab open here - the
+      // confirmation now renders as a floating toast (see paymentStatus
+      // banner near the top of the component) that shows over whatever tab
+      // the user lands on, so they land on their actual home/Overview screen
+      // instead of being parked on a settings page right after paying.
       const token = localStorage.getItem('vr-token');
       (async () => {
         try {
@@ -669,13 +673,11 @@ export default function UserDashboard() {
       setTimeout(() => setPaymentStatus(null), 10000);
     } else if (pt === 'ok') {
       // verify-inline succeeded but no pt issued (already active) - just refresh profile
-      setActiveNav('subscription');
       const token = localStorage.getItem('vr-token');
       if (token) fetch(`${API}/api/profile`, { headers: { Authorization: `Bearer ${token}` } })
         .then(r => r.json()).then(d => { if (d.profile) setProfile(d.profile); }).catch(() => {});
     } else if (pf === '1') {
       setPaymentStatus('failed');
-      setActiveNav('subscription');
       setTimeout(() => setPaymentStatus(null), 6000);
     }
   }, [location.search]); // eslint-disable-line
@@ -1796,7 +1798,45 @@ export default function UserDashboard() {
       fontFamily:"'Inter',-apple-system,BlinkMacSystemFont,sans-serif",
       transition:'background 0.3s,color 0.3s',display:'flex',flexDirection:'column',
     }}>
+      {/* Payment status toast - floats above whatever tab the user lands on
+          after paying, instead of forcing them onto the Subscription tab
+          just to see a confirmation. Auto-dismisses (see the useEffect that
+          sets paymentStatus), and the user is free to keep using the app
+          immediately rather than being parked on a settings screen. */}
+      {paymentStatus && (
+        <div style={{
+          position:'fixed', top:20, right:20, zIndex:9999, maxWidth:380,
+          background: paymentStatus==='success' ? t.bgCard : t.bgCard,
+          border:`1px solid ${paymentStatus==='success' ? t.success : t.danger}40`,
+          borderRadius:14, padding:'16px 18px', boxShadow:'0 12px 32px rgba(0,0,0,0.25)',
+          display:'flex', alignItems:'flex-start', gap:12,
+          animation:'dash-toast-in 0.3s ease-out',
+        }}>
+          <span style={{fontSize:22}}>{paymentStatus==='success' ? '🎉' : '❌'}</span>
+          <div style={{flex:1}}>
+            <p style={{fontSize:14,fontWeight:700,color:paymentStatus==='success'?t.success:t.danger,marginBottom:3}}>
+              {paymentStatus==='success' ? 'Payment Successful!' : 'Payment Failed'}
+            </p>
+            <p style={{fontSize:13,color:t.textMuted,lineHeight:1.4}}>
+              {paymentStatus==='success'
+                ? `Your ${paidPlanName ? (siteSettings?.plans_json?.[paidPlanName]?.name || paidPlanName.charAt(0).toUpperCase()+paidPlanName.slice(1)) : 'new'} plan is now active. Welcome aboard!`
+                : 'Your payment could not be processed. Please try again or contact support.'}
+            </p>
+            {paymentStatus==='success' && (
+              <button onClick={()=>{setActiveNav('subscription');setPaymentStatus(null);}} style={{
+                marginTop:8, background:'none', border:'none', padding:0, cursor:'pointer',
+                fontSize:12, fontWeight:600, color:t.accent, fontFamily:'inherit',
+              }}>View Subscription →</button>
+            )}
+          </div>
+          <button onClick={()=>setPaymentStatus(null)} style={{
+            background:'none', border:'none', cursor:'pointer', color:t.textFaint,
+            fontSize:16, lineHeight:1, padding:0,
+          }}>✕</button>
+        </div>
+      )}
       <style>{`
+        @keyframes dash-toast-in{from{opacity:0;transform:translateY(-8px);}to{opacity:1;transform:translateY(0);}}
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
         *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
         .dash-sidebar-link{
@@ -3090,29 +3130,9 @@ export default function UserDashboard() {
               <h1 style={{fontSize:'22px',fontWeight:800,color:t.text,marginBottom:'6px'}}>Subscription</h1>
               <p style={{color:t.textMuted,fontSize:'14px',marginBottom:'24px'}}>Manage your plan and billing</p>
 
-              {/* Payment status banners */}
-              {paymentStatus==='success'&&(
-                <div style={{background:`${t.success}15`,border:`1px solid ${t.success}40`,borderRadius:14,padding:'16px 20px',marginBottom:20,display:'flex',alignItems:'center',gap:12}}>
-                  <span style={{fontSize:24}}>🎉</span>
-                  <div>
-                    <p style={{fontSize:15,fontWeight:700,color:t.success,marginBottom:3}}>Payment Successful!</p>
-                    <p style={{fontSize:13,color:t.textMuted}}>
-                      Your {paidPlanName
-                        ? (plansJson[paidPlanName]?.name || paidPlanName.charAt(0).toUpperCase()+paidPlanName.slice(1))
-                        : (currentPlanData?.name || currentPlan)} plan is now active. Welcome aboard!
-                    </p>
-                  </div>
-                </div>
-              )}
-              {paymentStatus==='failed'&&(
-                <div style={{background:`${t.danger}15`,border:`1px solid ${t.danger}40`,borderRadius:14,padding:'16px 20px',marginBottom:20,display:'flex',alignItems:'center',gap:12}}>
-                  <span style={{fontSize:24}}>❌</span>
-                  <div>
-                    <p style={{fontSize:15,fontWeight:700,color:t.danger,marginBottom:3}}>Payment Failed</p>
-                    <p style={{fontSize:13,color:t.textMuted}}>Your payment could not be processed. Please try again or contact support.</p>
-                  </div>
-                </div>
-              )}
+              {/* Payment status (success + failed) now renders as a floating
+                  toast near the top of this component, regardless of which
+                  tab the user is on - see below, right after the JSX return. */}
 
               {/* Current Plan Card */}
               <div style={{
