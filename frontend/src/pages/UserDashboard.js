@@ -672,10 +672,21 @@ export default function UserDashboard() {
       })();
       setTimeout(() => setPaymentStatus(null), 10000);
     } else if (pt === 'ok') {
-      // verify-inline succeeded but no pt issued (already active) - just refresh profile
+      // No signed token was issued (or it wasn't available to the caller) -
+      // this previously refreshed the profile silently with no confirmation
+      // at all, so anyone landing here (e.g. via the checkout modal's own
+      // "Go to Dashboard" button) never saw the toast. Show it anyway, using
+      // whatever plan the refreshed profile itself reports.
       const token = localStorage.getItem('vr-token');
       if (token) fetch(`${API}/api/profile`, { headers: { Authorization: `Bearer ${token}` } })
-        .then(r => r.json()).then(d => { if (d.profile) setProfile(d.profile); }).catch(() => {});
+        .then(r => r.json()).then(d => {
+          if (d.profile) {
+            setProfile(d.profile);
+            setPaidPlanName(d.profile.subscription_plan || null);
+            setPaymentStatus('success');
+            setTimeout(() => setPaymentStatus(null), 10000);
+          }
+        }).catch(() => {});
     } else if (pf === '1') {
       setPaymentStatus('failed');
       setTimeout(() => setPaymentStatus(null), 6000);
@@ -4815,7 +4826,18 @@ export default function UserDashboard() {
                 <div style={{background:t.bgSecondary,border:`1px solid ${t.border}`,borderRadius:'12px',padding:'16px',marginBottom:'16px',textAlign:'left'}}>
                   <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:'10px',paddingBottom:'10px',borderBottom:`1px solid ${t.border}`}}>
                     <span style={{fontSize:'12px',color:t.textMuted}}>Plan</span>
-                    <span style={{fontSize:'13px',fontWeight:700,color:t.text}}>{paymentSuccessInfo.plan}</span>
+                    <span style={{fontSize:'13px',fontWeight:700,color:t.text}}>
+                      {(() => {
+                        const raw = paymentSuccessInfo.plan || '';
+                        // paymentSuccessInfo.plan can arrive as the raw lowercase
+                        // DB key ('elite') rather than the admin's display name
+                        // ('Elite') depending on which checkout path set it -
+                        // always fall back to Sentence case so it never shows
+                        // lowercase regardless of source.
+                        return siteSettings?.plans_json?.[raw.toLowerCase()]?.name
+                          || (raw ? raw.charAt(0).toUpperCase() + raw.slice(1).toLowerCase() : '');
+                      })()}
+                    </span>
                   </div>
                   {paymentSuccessInfo.amount && (
                     <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:'10px',paddingBottom:'10px',borderBottom:`1px solid ${t.border}`}}>
