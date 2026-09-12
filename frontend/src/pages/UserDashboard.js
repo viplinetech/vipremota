@@ -1925,12 +1925,29 @@ export default function UserDashboard() {
           .dash-testimonial-avatar{width:36px!important;height:36px!important;font-size:14px!important;}
           .dash-profile-name{display:none!important;}
           .dash-profile-dropdown{right:-8px!important;width:calc(100vw - 32px)!important;max-width:260px!important;}
+          /* On a dual-role account, the header packs in the mobile menu
+             button, logo, "Switch to Influencer" button, theme toggle,
+             notification bell and profile avatar all at once - at the
+             desktop padding/gap values that's too many controls for a
+             narrow phone's width, pushing the bell/profile off past the
+             right edge. Tightening the header's own side padding and the
+             gap between its controls (not any individual control's own
+             size) buys back exactly the room needed without cramming
+             anything together. */
+          .dash-header{padding:0 12px!important;gap:8px!important;}
+          .dash-header-right{gap:6px!important;}
+          .dash-theme-toggle{padding:8px 10px!important;}
+        }
+        @media(max-width:400px){
+          .dash-header{padding:0 8px!important;gap:6px!important;}
+          .dash-header-right{gap:4px!important;}
+          .dash-theme-toggle{padding:7px 9px!important;}
         }
         @media(min-width:769px){.dash-mobile-btn{display:none!important;}}
       `}</style>
 
       {/* ── TOP NAVBAR ── */}
-      <header style={{
+      <header className="dash-header" style={{
         position:'fixed',top:0,left:0,right:0,zIndex:100,height:'64px',
         background:t.navBg,backdropFilter:'blur(16px)',
         borderBottom:`1px solid ${t.border}`,
@@ -1961,8 +1978,8 @@ export default function UserDashboard() {
 
         
 
-        <div style={{marginLeft:'auto',display:'flex',alignItems:'center',gap:'12px'}}>
-          <button onClick={toggle} style={{padding:'8px 14px',borderRadius:10,border:`1px solid ${t.border}`,background:'none',color:t.text,cursor:'pointer',fontSize:16}}>
+        <div className="dash-header-right" style={{marginLeft:'auto',display:'flex',alignItems:'center',gap:'12px'}}>
+          <button onClick={toggle} className="dash-theme-toggle" style={{padding:'8px 14px',borderRadius:10,border:`1px solid ${t.border}`,background:'none',color:t.text,cursor:'pointer',fontSize:16}}>
             {resolved==='dark'?'☀️':'🌙'}
           </button>
 

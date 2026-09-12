@@ -705,12 +705,27 @@ export default function InfluencerDashboard() {
           .inf-table-wrap{overflow-x:auto;}
           .inf-profile-name{display:none!important;}
           .inf-profile-dropdown{right:-8px!important;width:calc(100vw - 32px)!important;max-width:260px!important;}
+          /* On a dual-role account, the header packs in the mobile menu
+             button, logo, "Switch to Job Seeker" button, theme toggle,
+             notification bell and profile avatar all at once - at the
+             desktop padding/gap values that's too many controls for a
+             narrow phone's width, pushing the bell/profile off past the
+             right edge. Tightening the header's own side padding and the
+             gap between its controls (not any individual control's own
+             size) buys back exactly the room needed without cramming
+             anything together. */
+          .inf-header{padding:0 12px!important;gap:8px!important;}
+          .inf-header-right{gap:6px!important;}
+        }
+        @media(max-width:400px){
+          .inf-header{padding:0 8px!important;gap:6px!important;}
+          .inf-header-right{gap:4px!important;}
         }
         @media(min-width:769px){.inf-mobile-btn{display:none!important;}}
       `}</style>
 
       {/* NAVBAR */}
-      <header className="inf-no-print" style={{position:'fixed',top:0,left:0,right:0,zIndex:100,height:'64px',background:t.navBg,backdropFilter:'blur(16px)',borderBottom:`1px solid ${t.border}`,display:'flex',alignItems:'center',padding:'0 24px',gap:'16px'}}>
+      <header className="inf-no-print inf-header" style={{position:'fixed',top:0,left:0,right:0,zIndex:100,height:'64px',background:t.navBg,backdropFilter:'blur(16px)',borderBottom:`1px solid ${t.border}`,display:'flex',alignItems:'center',padding:'0 24px',gap:'16px'}}>
         <button className="inf-mobile-btn" onClick={()=>setSidebarOpen(o=>!o)} style={{display:'none',width:'40px',height:'40px',background:'none',border:`1px solid ${t.border}`,borderRadius:'8px',padding:0,cursor:'pointer',flexDirection:'column',gap:'4px',alignItems:'center',justifyContent:'center'}}>
           {[0,1,2].map(i=><div key={i} style={{width:'14px',height:'1.5px',background:t.textMuted,borderRadius:'2px'}}/>)}
         </button>
@@ -725,8 +740,8 @@ export default function InfluencerDashboard() {
             💼
           </button>
         )}
-        <div style={{marginLeft:'auto',display:'flex',alignItems:'center',gap:'12px'}}>
-          <button onClick={toggle} style={{minWidth:'40px',minHeight:'40px',display:'flex',alignItems:'center',justifyContent:'center',borderRadius:10,border:`1px solid ${t.border}`,background:'none',color:t.text,cursor:'pointer',fontSize:16}}>
+        <div className="inf-header-right" style={{marginLeft:'auto',display:'flex',alignItems:'center',gap:'12px'}}>
+          <button onClick={toggle} className="inf-theme-toggle" style={{minWidth:'40px',minHeight:'40px',display:'flex',alignItems:'center',justifyContent:'center',borderRadius:10,border:`1px solid ${t.border}`,background:'none',color:t.text,cursor:'pointer',fontSize:16}}>
             {resolved==='dark'?'☀️':'🌙'}
           </button>
           <NotificationCenter
