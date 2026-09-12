@@ -675,16 +675,19 @@ export default function UserDashboard() {
       // No signed token was issued (or it wasn't available to the caller) -
       // this previously refreshed the profile silently with no confirmation
       // at all, so anyone landing here (e.g. via the checkout modal's own
-      // "Go to Dashboard" button) never saw the toast. Show it anyway, using
-      // whatever plan the refreshed profile itself reports.
+      // "Go to Dashboard" button) never saw the toast. Show the toast
+      // immediately (a generic message, since we don't have the plan name
+      // yet) rather than waiting on the profile fetch first - it then
+      // quietly fills in the actual plan name once that request resolves,
+      // same instant-then-enrich pattern as the pt!=='ok' branch above.
+      setPaymentStatus('success');
+      setTimeout(() => setPaymentStatus(null), 10000);
       const token = localStorage.getItem('vr-token');
       if (token) fetch(`${API}/api/profile`, { headers: { Authorization: `Bearer ${token}` } })
         .then(r => r.json()).then(d => {
           if (d.profile) {
             setProfile(d.profile);
             setPaidPlanName(d.profile.subscription_plan || null);
-            setPaymentStatus('success');
-            setTimeout(() => setPaymentStatus(null), 10000);
           }
         }).catch(() => {});
     } else if (pf === '1') {
