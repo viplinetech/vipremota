@@ -675,11 +675,14 @@ export default function UserDashboard() {
       // No signed token was issued (or it wasn't available to the caller) -
       // this previously refreshed the profile silently with no confirmation
       // at all, so anyone landing here (e.g. via the checkout modal's own
-      // "Go to Dashboard" button) never saw the toast. Show the toast
-      // immediately (a generic message, since we don't have the plan name
-      // yet) rather than waiting on the profile fetch first - it then
-      // quietly fills in the actual plan name once that request resolves,
-      // same instant-then-enrich pattern as the pt!=='ok' branch above.
+      // "Go to Dashboard" button) never saw the toast. The checkout flow
+      // usually already knows which plan was just bought, so it's carried
+      // along as a ?plan= param (see showPaymentSuccess) - use it right away
+      // so the toast shows the real plan name from the very first frame,
+      // no generic-message-then-update flash. Only falls back to generic
+      // if that param is genuinely missing, until the profile fetch resolves.
+      const knownPlan = params.get('plan');
+      if (knownPlan) setPaidPlanName(knownPlan);
       setPaymentStatus('success');
       setTimeout(() => setPaymentStatus(null), 10000);
       const token = localStorage.getItem('vr-token');
@@ -1495,7 +1498,11 @@ export default function UserDashboard() {
     setShowUpgrade(true);
     setUpgradeStep(5);
     if (successRedirectRef.current) clearTimeout(successRedirectRef.current);
-    const dest = `/dashboard?pt=${info?.pt || 'ok'}`;
+    // Carrying the plan we already know here (the one just purchased) lets
+    // the dashboard's post-redirect toast show it immediately instead of
+    // waiting on a fresh profile fetch first - avoids a visible
+    // generic-message-then-update flash on every single payment.
+    const dest = `/dashboard?pt=${info?.pt || 'ok'}${info?.plan ? `&plan=${encodeURIComponent(info.plan)}` : ''}`;
     successRedirectRef.current = setTimeout(() => { window.location.href = dest; }, 6000);
   };
 
@@ -4860,7 +4867,7 @@ export default function UserDashboard() {
                   )}
                 </div>
                 <p style={{fontSize:'11px',color:t.textFaint,marginBottom:'20px'}}>🔒 Payment processed securely via Flutterwave</p>
-                <button onClick={()=>{if(successRedirectRef.current)clearTimeout(successRedirectRef.current);window.location.href=`/dashboard?pt=${paymentSuccessInfo.pt||'ok'}`;}} className="dash-btn-primary" style={{width:'100%',padding:'12px',fontSize:'14px',fontWeight:700}}>
+                <button onClick={()=>{if(successRedirectRef.current)clearTimeout(successRedirectRef.current);window.location.href=`/dashboard?pt=${paymentSuccessInfo.pt||'ok'}${paymentSuccessInfo.plan?`&plan=${encodeURIComponent(paymentSuccessInfo.plan)}`:''}`;}} className="dash-btn-primary" style={{width:'100%',padding:'12px',fontSize:'14px',fontWeight:700}}>
                   Go to Dashboard →
                 </button>
               </div>
