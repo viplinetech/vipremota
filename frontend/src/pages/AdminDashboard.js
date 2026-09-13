@@ -2919,11 +2919,15 @@ const JobsSection = ({ t }) => {
   // LinkedIn a real preview card once the link is in the post).
   //
   // Wording rules, per explicit request:
-  // - Plain English, correct grammar and punctuation - no run-on sentences,
-  //   no odd em-dash chains, no double punctuation.
+  // - Professional, 100% human, plain English - no ambiguous phrasing, no
+  //   run-on sentences, no odd em-dash chains, no double punctuation, and
+  //   nothing that reads as a dry, generic template.
   // - The job title is the centerpiece of the hook, never buried.
-  // - Never says "Africa" or "Africa-friendly" - says Nigerians are
-  //   eligible to apply, since that's who's actually being addressed.
+  // - Never says "Africa" or "Africa-friendly" anywhere.
+  // - The actual angle is specific: a Nigeria-based reader can do THIS
+  //   exact job for an employer abroad without relocating - the hook
+  //   names that directly (staying in Nigeria / working from Nigeria),
+  //   rather than a vague "open to applicants" line.
   // - Closes by pointing at more opportunities coming, not just this one
   //   job, since the goal is building a following, not a single click.
   // Several hook phrasings (with/without a known employer country) rather
@@ -2933,18 +2937,18 @@ const JobsSection = ({ t }) => {
   // (useful for double-checking it), but different jobs land on different
   // phrasings.
   const HOOKS_WITH_COUNTRY = [
-    (title, country) => `A company in ${country} is hiring for a ${title} position, and Nigerians are eligible to apply.`,
-    (title, country) => `New remote ${title} opening with a company based in ${country}. Nigerian applicants are welcome.`,
-    (title, country) => `Looking for a ${title} role with a company in ${country}? This one is remote, and Nigerians can apply.`,
-    (title, country) => `A ${country}-based company is currently hiring a ${title}, fully remote, open to applicants in Nigeria.`,
-    (title, country) => `Here is a remote ${title} opportunity with a company in ${country}. Nigerians are eligible to apply.`,
+    (title, country) => `Here is a ${title} role with a company in ${country}. You can do it while based in Nigeria, no relocation needed.`,
+    (title, country) => `A company in ${country} is hiring a ${title}. The role is fully remote, so you can take it on from right here in Nigeria.`,
+    (title, country) => `If you are in Nigeria and want to work as a ${title} for a company in ${country}, this role is open and fully remote.`,
+    (title, country) => `You do not have to leave Nigeria to work as a ${title} for a company in ${country}. This role is fully remote.`,
+    (title, country) => `This ${title} position is with a company in ${country}, and you can do the entire job from Nigeria.`,
   ];
   const HOOKS_GENERIC = [
-    (title) => `A new remote ${title} opportunity just opened up, and Nigerians are eligible to apply.`,
-    (title) => `Looking for a remote ${title} role? This one is open to applicants in Nigeria.`,
-    (title) => `A company is hiring for a ${title} position, fully remote, and Nigerians can apply.`,
-    (title) => `Here is a remote ${title} opening. Nigerian applicants are welcome to apply.`,
-    (title) => `This remote ${title} role is open right now, and Nigerians are eligible to apply.`,
+    (title) => `Here is a ${title} role you can take on while staying in Nigeria. It is fully remote, with no relocation required.`,
+    (title) => `If you are based in Nigeria and looking for a ${title} role, this one is fully remote and open now.`,
+    (title) => `You can build a career as a ${title} without leaving Nigeria. This role is fully remote.`,
+    (title) => `This ${title} position is fully remote, so you can do it from wherever you are in Nigeria.`,
+    (title) => `A ${title} role just opened, and it can be done entirely from Nigeria, no relocation needed.`,
   ];
   const hashString = (s) => {
     let h = 0;
@@ -2964,7 +2968,7 @@ const JobsSection = ({ t }) => {
 
     return [
       hook,
-      `See the full details and apply for free on VipRemota. New remote roles are added every day, so there is always another opportunity coming.`,
+      `You can see the full details and apply for free on VipRemota. New remote roles are added regularly, so there will always be more opportunities like this one.`,
       shareUrl,
       `#RemoteJobs #NigeriaJobs #WorkFromHome${categoryTag ? ' ' + categoryTag : ''}`,
     ].filter(Boolean).join('\n\n');
