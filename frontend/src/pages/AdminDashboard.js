@@ -2895,6 +2895,7 @@ const JobsSection = ({ t }) => {
   const [selected,setSelected]=useState(new Set());
   const [bulkBusy,setBulkBusy]=useState(null);
   const [copiedId,setCopiedId]=useState(null);
+  const [copiedPostId,setCopiedPostId]=useState(null);
 
   // Public teaser link for sharing a job outside the platform (LinkedIn,
   // Twitter, etc.) - shows just the job title/category, no company or
@@ -2906,6 +2907,51 @@ const JobsSection = ({ t }) => {
       setCopiedId(id);
       setTimeout(() => setCopiedId(null), 2000);
     }).catch(() => alert('Could not copy link. Please copy it manually: ' + url));
+  };
+
+  const stripHtml = (html = '') => String(html)
+    .replace(/<br\s*\/?>/gi, '\n').replace(/<\/p>/gi, '\n')
+    .replace(/<\/li>/gi, '\n').replace(/<\/h[1-6]>/gi, '\n')
+    .replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&').replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>').replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'").replace(/\n{3,}/g, '\n\n').trim();
+
+  // LinkedIn requires paid promotion for job posts from accounts it
+  // classifies as staffing/recruiting (confirmed live - changing the Page's
+  // declared Industry didn't remove the requirement, so this is a
+  // behavioral detection, not just the label). A regular Company Page post
+  // (not the Jobs tool) stays free and unrestricted, so this builds a
+  // ready-to-paste post instead: a Nigeria-focused hook built from the job
+  // title, a short plain-text summary pulled from the description, then the
+  // public share link (whose own Open Graph tags give LinkedIn a real
+  // preview card once the link is in the post).
+  const buildLinkedInPost = (job) => {
+    const hook = job.country
+      ? `🇳🇬 Want to work as a ${job.title} for a company in ${job.country} — remote, from Nigeria?`
+      : `🇳🇬 Want to work as a ${job.title} — remote, from Nigeria?`;
+
+    const rawDesc = stripHtml(job.description || '').replace(/\n+/g, ' ');
+    const summary = rawDesc.length > 220 ? rawDesc.slice(0, 217).trim() + '…' : rawDesc;
+
+    const shareUrl = `${SITE_URL}/jobs/share/${job.id}`;
+    const categoryTag = job.category ? '#' + job.category.replace(/[^a-zA-Z0-9]/g, '') : '';
+
+    return [
+      hook,
+      summary,
+      `👉 See the full details and apply free on VipRemota:`,
+      shareUrl,
+      `#RemoteJobs #NigeriaJobs #WorkFromHome${categoryTag ? ' ' + categoryTag : ''}`,
+    ].filter(Boolean).join('\n\n');
+  };
+
+  const copyLinkedInPost = (job) => {
+    const text = buildLinkedInPost(job);
+    navigator.clipboard.writeText(text).then(() => {
+      setCopiedPostId(job.id);
+      setTimeout(() => setCopiedPostId(null), 2000);
+    }).catch(() => alert('Could not copy. Here is the post text:\n\n' + text));
   };
 
   const load=useCallback(async()=>{
@@ -3076,6 +3122,15 @@ const JobsSection = ({ t }) => {
                           only, no company/salary, with a sign-up CTA. */}
                       <button onClick={()=>copyShareLink(j.id)} title="Copy a public share link (title only, no company) for LinkedIn or other social posts" style={{ padding:'9px 13px', borderRadius:7, border:`1px solid ${t.border}`, cursor:'pointer', fontSize:11, fontWeight:700, background:copiedId===j.id?t.successBg:'transparent', color:copiedId===j.id?t.success:t.textMuted, whiteSpace:'nowrap' }}>
                         {copiedId===j.id?'✓ Copied!':'🔗 Share Link'}
+                      </button>
+                      {/* Copy a ready-to-paste LinkedIn post (hook + short
+                          summary + the share link above) - LinkedIn requires
+                          paid promotion for job posts from accounts it
+                          classifies as staffing/recruiting (confirmed even
+                          after changing the Page's Industry), so a regular
+                          Company Page post using this text stays free. */}
+                      <button onClick={()=>copyLinkedInPost(j)} title="Copy a ready-to-paste LinkedIn post: hook + summary + share link" style={{ padding:'9px 13px', borderRadius:7, border:`1px solid ${t.border}`, cursor:'pointer', fontSize:11, fontWeight:700, background:copiedPostId===j.id?t.successBg:'transparent', color:copiedPostId===j.id?t.success:t.textMuted, whiteSpace:'nowrap' }}>
+                        {copiedPostId===j.id?'✓ Copied!':'📋 LinkedIn Post'}
                       </button>
                       {/* Verify toggle */}
                       <button onClick={()=>handleVerify(j.id,j.is_verified||j.verified)} style={{ padding:'9px 13px', borderRadius:7, border:'none', cursor:'pointer', fontSize:11, fontWeight:700, background:(j.is_verified||j.verified)?t.successBg:t.dangerBg, color:(j.is_verified||j.verified)?t.success:t.danger, whiteSpace:'nowrap' }}>
