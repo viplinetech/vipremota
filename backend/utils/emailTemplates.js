@@ -31,9 +31,11 @@ const wrapEmail = ({ heading, body, ctaText, ctaUrl, footerNote, logoUrl }) => `
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#FFFFFF;border-radius:20px;overflow:hidden;box-shadow:0 12px 40px rgba(15,23,42,0.12);">
         <tr>
           <td style="background:linear-gradient(135deg,#1E3A8A 0%,#2563EB 55%,#3B82F6 100%);padding:36px 32px;">
-            ${logoUrl
-              ? `<img src="${logoUrl}" alt="VipRemota" height="32" style="height:32px;width:auto;display:block;border:0;">`
-              : `<span style="font-size:22px;font-weight:900;color:#FFFFFF;letter-spacing:-0.5px;">Vip<span style="color:#93C5FD;">Remota</span></span>`}
+            <a href="https://vipremota.com" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">
+              ${logoUrl
+                ? `<img src="${logoUrl}" alt="VipRemota" height="32" style="height:32px;width:auto;display:block;border:0;">`
+                : `<span style="font-size:22px;font-weight:900;color:#FFFFFF;letter-spacing:-0.5px;">Vip<span style="color:#93C5FD;">Remota</span></span>`}
+            </a>
           </td>
         </tr>
         <tr>
@@ -58,19 +60,24 @@ const wrapEmail = ({ heading, body, ctaText, ctaUrl, footerNote, logoUrl }) => `
         </tr>
         <tr>
           <td style="padding:24px 32px;background:#F8FAFF;">
-            <p style="margin:0 0 10px;font-size:12px;color:#94A3B8;line-height:1.6;">${footerNote || "You're receiving this because you have an account on VipRemota."}</p>
+            <p style="margin:0 0 10px;font-size:12px;color:#94A3B8;line-height:1.6;">${footerNote || `You're receiving this because you have an account on <a href="https://vipremota.com" target="_blank" rel="noopener noreferrer" style="color:#94A3B8;text-decoration:none;">VipRemota</a>.`}</p>
             <p style="margin:0;font-size:12px;color:#64748B;line-height:1.7;">
               &copy; ${new Date().getFullYear()}
-              <a href="https://vipremota.com" target="_blank" rel="noopener noreferrer" style="color:#64748B;font-weight:700;text-decoration:none;">Vipline Technologies Limited</a>.
+              <a href="https://vipremota.com" target="_blank" rel="noopener noreferrer" style="color:#64748B;font-weight:700;text-decoration:none;">VipRemota</a>.
               All rights reserved.<br/>
-              <span style="color:#94A3B8;">VipRemota is a product of Vipline Technologies Limited &middot; Africa's Verified Remote Job Platform</span>
+              <span style="color:#94A3B8;">
+                <a href="https://vipremota.com" target="_blank" rel="noopener noreferrer" style="color:#94A3B8;text-decoration:none;">VipRemota</a>
+                is Africa's verified remote job platform &mdash; a product of Vipline Technologies Limited.
+              </span>
             </p>
           </td>
         </tr>
       </table>
       <p style="max-width:560px;margin:22px auto 0;font-size:11px;color:#A6B0C3;text-align:center;line-height:1.7;">
-        This is an automated message from VipRemota &middot; Please do not reply directly to this email<br/>
-        <a href="https://vipremota.com" target="_blank" rel="noopener noreferrer" style="color:#A6B0C3;text-decoration:underline;">vipremota.com</a>
+        This is an automated message from
+        <a href="https://vipremota.com" target="_blank" rel="noopener noreferrer" style="color:#A6B0C3;text-decoration:none;">VipRemota</a>
+        &middot; Please do not reply directly to this email<br/>
+        <a href="https://vipremota.com" target="_blank" rel="noopener noreferrer" style="color:#A6B0C3;text-decoration:none;">vipremota.com</a>
       </p>
     </td></tr>
   </table>

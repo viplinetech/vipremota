@@ -316,7 +316,7 @@ export default function ForgotPasswordPage() {
       {/* ── FOOTER ── */}
       <footer style={{borderTop:`1px solid ${t.border}`,padding:'24px',textAlign:'center',position:'relative',zIndex:1,background:t.bg}}>
         <p style={{fontSize:'13px',color:t.textFaint,margin:0}}>
-          © 2026 Vipline Group Limited &nbsp;·&nbsp;
+          © 2026 Vipline Technologies Limited &nbsp;·&nbsp;
           <Link to="/privacy" style={{color:t.textFaint,textDecoration:'none'}}>Privacy</Link> &nbsp;·&nbsp;
           <Link to="/terms" style={{color:t.textFaint,textDecoration:'none'}}>Terms</Link> &nbsp;·&nbsp;
           <Link to="/faq" style={{color:t.textFaint,textDecoration:'none'}}>Contact</Link>

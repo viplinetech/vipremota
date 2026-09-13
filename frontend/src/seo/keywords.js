@@ -7,7 +7,7 @@ const SEO = {
   // ── SITE WIDE ──────────────────────────────────────────────────────────────
   siteName:    'VipRemota',
   siteUrl:     'https://www.vipremota.com',
-  company:     'Vipline Group Limited',
+  company:     'Vipline Technologies Limited',
   founded:     '2026',
   twitterHandle: '@vipremota',
 
