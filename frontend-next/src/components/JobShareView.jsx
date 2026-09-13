@@ -39,7 +39,7 @@ const fmtPosted = (iso) => {
 // a LinkedIn visitor into a signed-up VipRemota user - showing everything
 // here would remove the reason to sign up at all.
 export default function JobShareView({ job, siteSettings }) {
-  const { resolved } = useTheme();
+  const { resolved, toggle } = useTheme();
   const t = themes[resolved] || themes.dark;
 
   // Remembers which job brought this visitor in, across the whole signup ->
@@ -76,8 +76,24 @@ export default function JobShareView({ job, siteSettings }) {
       display: 'flex', flexDirection: 'column', alignItems: 'center',
       padding: '48px 20px',
     }}>
-      <div style={{ marginBottom: 40 }}>
+      <div style={{
+        width: '100%', maxWidth: 480, display: 'flex', alignItems: 'center',
+        justifyContent: 'space-between', marginBottom: 40,
+      }}>
         <BrandLogo siteSettings={siteSettings} mode={resolved} accentColor={t.accent} height={32} mobileHeight={26} />
+        {/* This page had no way to switch theme at all - it silently
+            followed the visitor's saved preference/system default with no
+            visible control, unlike every other public page (see JobsView's
+            identical toggle button). A first-time LinkedIn visitor has no
+            saved preference yet, so giving them a way to switch here
+            matters more than on a page they already have an account for. */}
+        <button onClick={toggle} title="Switch theme" style={{
+          background: t.bgCard, border: `1px solid ${t.border}`, borderRadius: 8,
+          minWidth: 40, minHeight: 40, display: 'flex', alignItems: 'center',
+          justifyContent: 'center', cursor: 'pointer', fontSize: 14,
+        }}>
+          {resolved === 'dark' ? '☀️' : '🌙'}
+        </button>
       </div>
 
       <div style={{
