@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import Link from 'next/link';
 import BrandLogo from './BrandLogo';
 import { useTheme } from '@/context/ThemeContext';
@@ -42,7 +42,28 @@ export default function JobShareView({ job, siteSettings }) {
   const { resolved } = useTheme();
   const t = themes[resolved] || themes.dark;
 
-  const redirectTarget = '/dashboard';
+  // Remembers which job brought this visitor in, across the whole signup ->
+  // email verify -> onboarding -> dashboard funnel, using the SAME mechanism
+  // already built for the landing page's "Apply" button (see
+  // LandingView.jsx, RegisterView.jsx, LoginView.jsx, LoginPage.js and
+  // UserDashboard.js's own applyJob effect) rather than a separate one -
+  // sessionStorage carries the job, and ?applyJob=<id> in the final
+  // /dashboard URL is what UserDashboard.js actually watches for to reopen
+  // this exact job (with a "Build tailored CV & Apply" prompt) once
+  // onboarding finishes, instead of dropping the user on a generic
+  // dashboard with no memory of why they signed up.
+  useEffect(() => {
+    if (job?.id) {
+      const pending = {
+        id: job.id, title: job.title || '', company: job.company || '',
+        category: job.category || '', description: job.description || '',
+        redirect: `/dashboard?applyJob=${job.id}`,
+      };
+      sessionStorage.setItem('vr-pending-job', JSON.stringify(pending));
+    }
+  }, [job?.id, job?.title, job?.company, job?.category, job?.description]);
+
+  const redirectTarget = job?.id ? `/dashboard?applyJob=${job.id}` : '/dashboard';
   const registerHref = `/register?redirect=${encodeURIComponent(redirectTarget)}&source=share`;
   const loginHref = `/login?redirect=${encodeURIComponent(redirectTarget)}`;
 
@@ -90,7 +111,7 @@ export default function JobShareView({ job, siteSettings }) {
           padding: '16px 18px', marginBottom: 24, textAlign: 'left',
         }}>
           <p style={{ fontSize: 13.5, color: t.textMuted, lineHeight: 1.6, margin: 0 }}>
-            🔒 <strong style={{ color: t.text }}>Company, salary, and how to apply are visible after you sign up.</strong> VipRemota screens every listing for scams and matches you with roles fitting your profile, free of charge.
+            🔒 <strong style={{ color: t.text }}>The employer and full details unlock once you sign up.</strong> Every listing on VipRemota is screened for scams, and you&apos;re matched to roles that fit your profile, completely free.
           </p>
         </div>
 
@@ -107,7 +128,12 @@ export default function JobShareView({ job, siteSettings }) {
         </p>
       </div>
 
-      <p style={{ fontSize: 12, color: t.textFaint, marginTop: 32, textAlign: 'center', maxWidth: 420, lineHeight: 1.6 }}>
+      {/* t.textFaint is a subtle low-contrast tone by design (used for
+          de-emphasized metadata sitting on a card background) - against the
+          page's own bare background rather than a card, it read as nearly
+          invisible in dark mode. t.textMuted keeps it secondary without
+          disappearing. */}
+      <p style={{ fontSize: 12, color: t.textMuted, marginTop: 32, textAlign: 'center', maxWidth: 420, lineHeight: 1.6 }}>
         VipRemota finds verified remote jobs for Africans that pay in USD, screened for scams. New roles added daily.
       </p>
     </div>

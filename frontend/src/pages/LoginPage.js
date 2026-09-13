@@ -105,8 +105,15 @@ export default function LoginPage() {
       const redirectParam = params.get('redirect');
 
       if (!onboarded) {
-        // New user - onboard first, pending job will survive in sessionStorage
-        navigate('/onboarding');
+        // New user - onboard first. sessionStorage alone isn't enough to
+        // survive this step: OnboardingPage.js reads its own destination
+        // from a ?returnTo= param (defaulting to plain '/dashboard' if
+        // absent), so without forwarding it here, a brand-new user who
+        // clicked Apply/a job-share link would finish onboarding and land
+        // on the generic dashboard with no memory of which job they came
+        // for - forward whatever we already know the real target is.
+        const target = redirectParam || pendingJob?.redirect || '/dashboard';
+        navigate(`/onboarding?returnTo=${encodeURIComponent(target)}`);
       } else if (userType === 'influencer') {
         navigate('/influencer-dashboard');
       } else if (redirectParam) {
