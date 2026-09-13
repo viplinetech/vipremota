@@ -13,6 +13,10 @@ import { performLogout } from '../utils/logout';
 
 // ─── CONFIG ───────────────────────────────────────────────────────────────────
 const API = (process.env.REACT_APP_API_URL || 'http://localhost:5000') + '/api';
+// The public Next.js site (frontend-next), NOT this CRA admin app - used to
+// build shareable links (e.g. the LinkedIn job-teaser link) that point at
+// public pages living on that separate app.
+const SITE_URL = process.env.REACT_APP_SITE_URL || 'https://www.vipremota.com';
 const getToken = () => localStorage.getItem('vr-admin-token');
 const authHeaders = () => ({ 'Content-Type': 'application/json', Authorization: `Bearer ${getToken()}` });
 
@@ -2890,6 +2894,19 @@ const JobsSection = ({ t }) => {
   const [actionLoading,setActionLoading]=useState({});
   const [selected,setSelected]=useState(new Set());
   const [bulkBusy,setBulkBusy]=useState(null);
+  const [copiedId,setCopiedId]=useState(null);
+
+  // Public teaser link for sharing a job outside the platform (LinkedIn,
+  // Twitter, etc.) - shows just the job title/category, no company or
+  // salary, with a "sign up to see full details" CTA. See
+  // frontend-next/src/app/jobs/share/[id]/page.js.
+  const copyShareLink = (id) => {
+    const url = `${SITE_URL}/jobs/share/${id}`;
+    navigator.clipboard.writeText(url).then(() => {
+      setCopiedId(id);
+      setTimeout(() => setCopiedId(null), 2000);
+    }).catch(() => alert('Could not copy link. Please copy it manually: ' + url));
+  };
 
   const load=useCallback(async()=>{
     setLoading(true); setError('');
@@ -3054,6 +3071,12 @@ const JobsSection = ({ t }) => {
                           🔗 View
                         </a>
                       )}
+                      {/* Copy a public teaser link for sharing this job outside
+                          the platform (LinkedIn, etc.) - shows the job title
+                          only, no company/salary, with a sign-up CTA. */}
+                      <button onClick={()=>copyShareLink(j.id)} title="Copy a public share link (title only, no company) for LinkedIn or other social posts" style={{ padding:'9px 13px', borderRadius:7, border:`1px solid ${t.border}`, cursor:'pointer', fontSize:11, fontWeight:700, background:copiedId===j.id?t.successBg:'transparent', color:copiedId===j.id?t.success:t.textMuted, whiteSpace:'nowrap' }}>
+                        {copiedId===j.id?'✓ Copied!':'🔗 Share Link'}
+                      </button>
                       {/* Verify toggle */}
                       <button onClick={()=>handleVerify(j.id,j.is_verified||j.verified)} style={{ padding:'9px 13px', borderRadius:7, border:'none', cursor:'pointer', fontSize:11, fontWeight:700, background:(j.is_verified||j.verified)?t.successBg:t.dangerBg, color:(j.is_verified||j.verified)?t.success:t.danger, whiteSpace:'nowrap' }}>
                         {(j.is_verified||j.verified)?'✅ Verified':'○ Verify'}
