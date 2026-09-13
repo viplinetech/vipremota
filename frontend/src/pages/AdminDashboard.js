@@ -2926,10 +2926,37 @@ const JobsSection = ({ t }) => {
   // title, a short plain-text summary pulled from the description, then the
   // public share link (whose own Open Graph tags give LinkedIn a real
   // preview card once the link is in the post).
+  // Several hook phrasings per variant (with/without a known employer
+  // country) rather than one fixed sentence - the same wording every time
+  // reads as an obvious template and posting several jobs back-to-back with
+  // identical phrasing looks spammy/repetitive on a feed. Picked by a
+  // stable hash of the job's own id, so re-copying the SAME job's post
+  // (e.g. to double-check it) always gives the same hook, but different
+  // jobs land on different phrasings.
+  const HOOKS_WITH_COUNTRY = [
+    (title, country) => `🇳🇬 Want to work as a ${title} for a company in ${country} — remote, from Nigeria?`,
+    (title, country) => `🇳🇬 A company in ${country} is hiring a ${title}, fully remote — open to applicants in Nigeria.`,
+    (title, country) => `Live in Nigeria and want a ${title} role with a ${country}-based company, paid in USD? 👀`,
+    (title, country) => `🇳🇬 New remote opening: ${title}, hiring from ${country} — Nigerians welcome to apply.`,
+    (title, country) => `Ever wanted to work as a ${title} for a ${country} company, without leaving Nigeria? This one's open now. 🇳🇬`,
+  ];
+  const HOOKS_GENERIC = [
+    (title) => `🇳🇬 Want to work as a ${title} — remote, from Nigeria?`,
+    (title) => `New remote opening: ${title}. Open to applicants in Nigeria. 🇳🇬`,
+    (title) => `Looking for a ${title} role you can do from Nigeria, paid in USD? 👀`,
+    (title) => `🇳🇬 This ${title} position is remote and open to Nigerian applicants.`,
+    (title) => `A new ${title} role just went live, fully remote - Nigerians welcome to apply. 🇳🇬`,
+  ];
+  const hashString = (s) => {
+    let h = 0;
+    for (let i = 0; i < s.length; i++) { h = (h * 31 + s.charCodeAt(i)) | 0; }
+    return Math.abs(h);
+  };
+
   const buildLinkedInPost = (job) => {
-    const hook = job.country
-      ? `🇳🇬 Want to work as a ${job.title} for a company in ${job.country} — remote, from Nigeria?`
-      : `🇳🇬 Want to work as a ${job.title} — remote, from Nigeria?`;
+    const variants = job.country ? HOOKS_WITH_COUNTRY : HOOKS_GENERIC;
+    const pick = variants[hashString(String(job.id || job.title || '')) % variants.length];
+    const hook = job.country ? pick(job.title, job.country) : pick(job.title);
 
     const rawDesc = stripHtml(job.description || '').replace(/\n+/g, ' ');
     const summary = rawDesc.length > 220 ? rawDesc.slice(0, 217).trim() + '…' : rawDesc;
