@@ -2909,43 +2909,42 @@ const JobsSection = ({ t }) => {
     }).catch(() => alert('Could not copy link. Please copy it manually: ' + url));
   };
 
-  const stripHtml = (html = '') => String(html)
-    .replace(/<br\s*\/?>/gi, '\n').replace(/<\/p>/gi, '\n')
-    .replace(/<\/li>/gi, '\n').replace(/<\/h[1-6]>/gi, '\n')
-    .replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ')
-    .replace(/&amp;/g, '&').replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>').replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'").replace(/\n{3,}/g, '\n\n').trim();
-
   // LinkedIn requires paid promotion for job posts from accounts it
   // classifies as staffing/recruiting (confirmed live - changing the Page's
   // declared Industry didn't remove the requirement, so this is a
   // behavioral detection, not just the label). A regular Company Page post
   // (not the Jobs tool) stays free and unrestricted, so this builds a
-  // ready-to-paste post instead: a Nigeria-focused hook built from the job
-  // title, a short plain-text summary pulled from the description, then the
-  // public share link (whose own Open Graph tags give LinkedIn a real
-  // preview card once the link is in the post).
-  // Several hook phrasings per variant (with/without a known employer
-  // country) rather than one fixed sentence - the same wording every time
-  // reads as an obvious template and posting several jobs back-to-back with
-  // identical phrasing looks spammy/repetitive on a feed. Picked by a
-  // stable hash of the job's own id, so re-copying the SAME job's post
-  // (e.g. to double-check it) always gives the same hook, but different
-  // jobs land on different phrasings.
+  // ready-to-paste post instead: a clean, plain-English hook built from the
+  // job title, then the public share link (whose own Open Graph tags give
+  // LinkedIn a real preview card once the link is in the post).
+  //
+  // Wording rules, per explicit request:
+  // - Plain English, correct grammar and punctuation - no run-on sentences,
+  //   no odd em-dash chains, no double punctuation.
+  // - The job title is the centerpiece of the hook, never buried.
+  // - Never says "Africa" or "Africa-friendly" - says Nigerians are
+  //   eligible to apply, since that's who's actually being addressed.
+  // - Closes by pointing at more opportunities coming, not just this one
+  //   job, since the goal is building a following, not a single click.
+  // Several hook phrasings (with/without a known employer country) rather
+  // than one fixed sentence - identical wording across several posts in a
+  // row reads as an obvious template. Picked by a stable hash of the job's
+  // own id, so re-copying the SAME job's post always gives the same hook
+  // (useful for double-checking it), but different jobs land on different
+  // phrasings.
   const HOOKS_WITH_COUNTRY = [
-    (title, country) => `🇳🇬 Want to work as a ${title} for a company in ${country} — remote, from Nigeria?`,
-    (title, country) => `🇳🇬 A company in ${country} is hiring a ${title}, fully remote — open to applicants in Nigeria.`,
-    (title, country) => `Live in Nigeria and want a ${title} role with a ${country}-based company, paid in USD? 👀`,
-    (title, country) => `🇳🇬 New remote opening: ${title}, hiring from ${country} — Nigerians welcome to apply.`,
-    (title, country) => `Ever wanted to work as a ${title} for a ${country} company, without leaving Nigeria? This one's open now. 🇳🇬`,
+    (title, country) => `A company in ${country} is hiring for a ${title} position, and Nigerians are eligible to apply.`,
+    (title, country) => `New remote ${title} opening with a company based in ${country}. Nigerian applicants are welcome.`,
+    (title, country) => `Looking for a ${title} role with a company in ${country}? This one is remote, and Nigerians can apply.`,
+    (title, country) => `A ${country}-based company is currently hiring a ${title}, fully remote, open to applicants in Nigeria.`,
+    (title, country) => `Here is a remote ${title} opportunity with a company in ${country}. Nigerians are eligible to apply.`,
   ];
   const HOOKS_GENERIC = [
-    (title) => `🇳🇬 Want to work as a ${title} — remote, from Nigeria?`,
-    (title) => `New remote opening: ${title}. Open to applicants in Nigeria. 🇳🇬`,
-    (title) => `Looking for a ${title} role you can do from Nigeria, paid in USD? 👀`,
-    (title) => `🇳🇬 This ${title} position is remote and open to Nigerian applicants.`,
-    (title) => `A new ${title} role just went live, fully remote - Nigerians welcome to apply. 🇳🇬`,
+    (title) => `A new remote ${title} opportunity just opened up, and Nigerians are eligible to apply.`,
+    (title) => `Looking for a remote ${title} role? This one is open to applicants in Nigeria.`,
+    (title) => `A company is hiring for a ${title} position, fully remote, and Nigerians can apply.`,
+    (title) => `Here is a remote ${title} opening. Nigerian applicants are welcome to apply.`,
+    (title) => `This remote ${title} role is open right now, and Nigerians are eligible to apply.`,
   ];
   const hashString = (s) => {
     let h = 0;
@@ -2954,20 +2953,18 @@ const JobsSection = ({ t }) => {
   };
 
   const buildLinkedInPost = (job) => {
-    const variants = job.country ? HOOKS_WITH_COUNTRY : HOOKS_GENERIC;
-    const pick = variants[hashString(String(job.id || job.title || '')) % variants.length];
-    const hook = job.country ? pick(job.title, job.country) : pick(job.title);
-
-    const rawDesc = stripHtml(job.description || '').replace(/\n+/g, ' ');
-    const summary = rawDesc.length > 220 ? rawDesc.slice(0, 217).trim() + '…' : rawDesc;
+    const title = String(job.title || 'role').trim().replace(/\s+/g, ' ');
+    const country = job.country ? String(job.country).trim() : '';
+    const variants = country ? HOOKS_WITH_COUNTRY : HOOKS_GENERIC;
+    const pick = variants[hashString(String(job.id || title)) % variants.length];
+    const hook = country ? pick(title, country) : pick(title);
 
     const shareUrl = `${SITE_URL}/jobs/share/${job.id}`;
     const categoryTag = job.category ? '#' + job.category.replace(/[^a-zA-Z0-9]/g, '') : '';
 
     return [
       hook,
-      summary,
-      `👉 See the full details and apply free on VipRemota:`,
+      `See the full details and apply for free on VipRemota. New remote roles are added every day, so there is always another opportunity coming.`,
       shareUrl,
       `#RemoteJobs #NigeriaJobs #WorkFromHome${categoryTag ? ' ' + categoryTag : ''}`,
     ].filter(Boolean).join('\n\n');
