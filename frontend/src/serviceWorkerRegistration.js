@@ -39,20 +39,22 @@ function registerValidSW(swUrl, config) {
         installingWorker.onstatechange = () => {
           if (installingWorker.state === 'installed') {
             if (navigator.serviceWorker.controller) {
-              // A new version has finished installing normally (Workbox's
-              // own precaching has already completed by this point, so
-              // this is safe - triggering skipWaiting earlier, inside the
-              // worker's own install handler, races that precaching setup
-              // and was confirmed live to leave the worker stuck mid-
-              // activation, throwing repeated errors and breaking every
-              // page on the origin). Auto-activate it immediately rather
-              // than waiting for the user to notice the update toast and
-              // tap Refresh - that manual step proved unreliable in
-              // practice. index.js's 'controllerchange' listener reloads
-              // the page once this new worker actually takes control.
-              if (registration.waiting) {
-                registration.waiting.postMessage({ type: 'SKIP_WAITING' });
-              }
+              // A new version has finished installing and is sitting in
+              // 'waiting' - just show the toast (config.onUpdate) and STOP
+              // there. This used to auto-send SKIP_WAITING immediately,
+              // which activates the new worker and fires index.js's
+              // 'controllerchange' listener, force-reloading the page with
+              // no say from the user at all - confirmed live as an actual
+              // auto-refresh-while-you're-mid-task complaint, not the
+              // intended "ask first" behavior the toast's own Not now /
+              // Refresh now buttons imply. The real fix for the white-
+              // screen/reload-loop saga this auto-activation was originally
+              // added for turned out to be Workbox's directoryIndex default
+              // (see service-worker.js), which is unrelated to *when*
+              // skipWaiting is sent - so there's no longer a reason to skip
+              // asking. PwaPrompts.jsx's UpdateToast now owns sending
+              // SKIP_WAITING itself, only when the user actually clicks
+              // "Refresh now".
               if (config && config.onUpdate) config.onUpdate(registration);
             } else {
               if (config && config.onSuccess) config.onSuccess(registration);
