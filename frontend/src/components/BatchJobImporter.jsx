@@ -108,7 +108,34 @@ export default function BatchJobImporter() {
         body: form,
       });
 
-      const data = await r.json();
+      // This request can run for several minutes on a multi-screenshot
+      // batch (35s delay between each screenshot, plus each AI call's own
+      // time) - confirmed live more than once that the backend finishes
+      // the whole batch and logs success, but something on the long trip
+      // back (a proxy/network hiccup, not this app's own server config,
+      // which has already been checked) occasionally delivers a broken,
+      // non-JSON response by the time it reaches the browser. Reading the
+      // body as text first, rather than r.json() directly, means a parse
+      // failure here can be told apart from a real "upload failed"
+      // response and handled without alarming the admin over something
+      // that may well have already succeeded.
+      const rawText = await r.text();
+      let data;
+      try {
+        data = JSON.parse(rawText);
+      } catch (parseErr) {
+        // Batch-imported jobs are saved as status:'active' directly, not
+        // into the draft Review Queue below (the admin already reviewed
+        // the screenshot before uploading it) - so the Review Queue won't
+        // show them either way. Job Listings (or the Manual Jobs tab,
+        // filtered to just these) is the actual place to confirm.
+        alert(
+          "Didn't get a clear confirmation back for this batch - it may still have completed on the server (this can happen on longer batches).\n\n" +
+          'Check Job Listings or Manual Jobs to see what was actually added.'
+        );
+        return;
+      }
+
       if (!r.ok) throw new Error(data.error || 'Upload failed');
 
       setProcessResults(data);
@@ -439,7 +466,14 @@ export default function BatchJobImporter() {
             border: `1px solid ${processResults.failed === 0 ? '#9ae6b4' : '#feb2b2'}`,
             fontSize: 14,
           }}>
-            <strong>Results:</strong> {processResults.successful} extracted successfully
+            <strong>Results:</strong> {processResults.successful} new job{processResults.successful === 1 ? '' : 's'} added
+            {/* A URL already in the database is a normal, expected outcome
+                (re-uploading the same posting) - not a failure. Previously
+                this whole summary only reported successful/failed, so a
+                batch that was ENTIRELY duplicates silently showed "0
+                extracted successfully" with no explanation, reading as if
+                nothing happened or something broke. */}
+            {processResults.duplicates > 0 && `, ${processResults.duplicates} already existed (skipped)`}
             {processResults.failed > 0 && `, ${processResults.failed} failed`}
             {processResults.errors?.length > 0 && (
               <div style={{ marginTop: 8, fontSize: 12, color: '#e53e3e' }}>
