@@ -3219,16 +3219,27 @@ const ManualJobsSection = ({ t }) => {
       const res=await fetch(`${API}/admin/jobs?source=batch_import`,{headers:authHeaders()});
       if (!res.ok) throw new Error('Failed to load manual jobs');
       const data=await res.json();
-      setJobs(data.jobs||data);
+      const rows = data.jobs||data;
+      // Oldest posted first - this list exists specifically to work through
+      // manually posted jobs and check whether each is still live, so the
+      // ones that have had the longest to go stale surface first, instead
+      // of being buried under whatever was posted most recently.
+      rows.sort((a,b) => new Date(a.posted_date||0) - new Date(b.posted_date||0));
+      setJobs(rows);
     } catch(e){ setError(e.message); }
     finally{ setLoading(false); }
   },[]);
   useEffect(()=>{ load(); },[load]);
 
+  // Expired jobs leave this list entirely rather than sitting here relabeled
+  // - once marked expired there's nothing left to check on it here, so
+  // keeping it around would just be clutter. It isn't deleted though -
+  // still visible/manageable from the main Job Listings table.
   const filtered = useMemo(() => {
+    const notExpired = jobs.filter(j => j.status !== 'expired');
     const q = search.trim().toLowerCase();
-    if (!q) return jobs;
-    return jobs.filter(j => (j.title||'').toLowerCase().includes(q) || (j.company||'').toLowerCase().includes(q));
+    if (!q) return notExpired;
+    return notExpired.filter(j => (j.title||'').toLowerCase().includes(q) || (j.company||'').toLowerCase().includes(q));
   }, [jobs, search]);
 
   const allVisibleSelected = filtered.length>0 && filtered.every(j=>selected.has(j.id));
@@ -3292,7 +3303,7 @@ const ManualJobsSection = ({ t }) => {
       <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:20, flexWrap:'wrap', gap:12 }}>
         <div>
           <h2 style={{ fontSize:20, fontWeight:800, color:t.text, margin:0 }}>🗂️ Manual Jobs</h2>
-          <p style={{ fontSize:13, color:t.textMuted, margin:'4px 0 0' }}>Only jobs you posted yourself via screenshot import ({jobs.length} total) - check each one's original posting and keep this list current.</p>
+          <p style={{ fontSize:13, color:t.textMuted, margin:'4px 0 0' }}>Only jobs you posted yourself via screenshot import ({jobs.filter(j=>j.status!=='expired').length} still active, oldest first) - check each one's original posting and keep this list current.</p>
         </div>
         <input
           type="text" placeholder="Search by title or company…" value={search}
@@ -3321,7 +3332,13 @@ const ManualJobsSection = ({ t }) => {
       {filtered.length===0 ? (
         <div style={{ textAlign:'center', padding:'60px 20px', color:t.textMuted }}>
           <p style={{ fontSize:32, marginBottom:10 }}>🗂️</p>
-          <p style={{ fontSize:14 }}>{jobs.length===0 ? 'No manually posted jobs yet - use Post Jobs to add some.' : 'No jobs match your search.'}</p>
+          <p style={{ fontSize:14 }}>
+            {jobs.length===0
+              ? 'No manually posted jobs yet - use Post Jobs to add some.'
+              : search.trim()
+                ? 'No jobs match your search.'
+                : 'Every manually posted job has been marked expired or deleted - nothing left to review.'}
+          </p>
         </div>
       ) : (
         <div style={{ background:t.bgCard, border:`1px solid ${t.border}`, borderRadius:12, overflow:'hidden' }}>
