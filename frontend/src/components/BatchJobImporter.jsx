@@ -88,6 +88,57 @@ export default function BatchJobImporter() {
   }, []);
 
   // ── Process all ────────────────────────────────────────────────────────────
+  // The upload request itself only needs to last as long as validating the
+  // files and starting the batch - the actual AI extraction (35s between
+  // each screenshot, plus each Gemini call's own time, so several minutes
+  // on a multi-screenshot batch) now runs in the background on the server,
+  // and this just polls for progress every few seconds. This is the real
+  // fix for a problem confirmed live more than once: holding one HTTP
+  // request open for the whole multi-minute batch meant the response
+  // occasionally arrived garbled/non-JSON by the time it reached the
+  // browser, even though the backend had already finished successfully -
+  // there's no longer a long-held response for anything to garble.
+  const pollRef = useRef(null);
+  const pollFailCountRef = useRef(0);
+
+  const pollBatchStatus = (batchId) => {
+    if (pollRef.current) clearInterval(pollRef.current);
+    pollFailCountRef.current = 0;
+    pollRef.current = setInterval(async () => {
+      try {
+        const r = await fetch(`${API}/api/admin/batch-import/${batchId}/status`, {
+          headers: getAdminHeaders(),
+        });
+        if (!r.ok) throw new Error('Status check failed');
+        const data = await r.json();
+
+        setProgress({ done: data.done, total: data.total });
+
+        if (data.status === 'complete') {
+          clearInterval(pollRef.current);
+          pollRef.current = null;
+          setProcessResults(data);
+          setProcessing(false);
+          await loadQueue();
+        }
+      } catch (e) {
+        // A single missed poll (a brief network blip) isn't fatal - the
+        // interval just tries again in a few seconds. Only give up after
+        // several consecutive failures, so a genuinely dead connection
+        // doesn't poll forever with no feedback to the admin.
+        pollFailCountRef.current += 1;
+        if (pollFailCountRef.current >= 5) {
+          clearInterval(pollRef.current);
+          pollRef.current = null;
+          setProcessing(false);
+          alert("Lost connection while checking progress. The batch may still be running on the server - check Job Listings or Manual Jobs in a few minutes, or reload this page to check again.");
+        }
+      }
+    }, 4000);
+  };
+
+  useEffect(() => () => { if (pollRef.current) clearInterval(pollRef.current); }, []);
+
   const handleProcess = async () => {
     if (screenshots.length === 0) return alert('Add screenshots first');
     if (!linksFile) return alert('Add links.txt file first');
@@ -108,43 +159,13 @@ export default function BatchJobImporter() {
         body: form,
       });
 
-      // This request can run for several minutes on a multi-screenshot
-      // batch (35s delay between each screenshot, plus each AI call's own
-      // time) - confirmed live more than once that the backend finishes
-      // the whole batch and logs success, but something on the long trip
-      // back (a proxy/network hiccup, not this app's own server config,
-      // which has already been checked) occasionally delivers a broken,
-      // non-JSON response by the time it reaches the browser. Reading the
-      // body as text first, rather than r.json() directly, means a parse
-      // failure here can be told apart from a real "upload failed"
-      // response and handled without alarming the admin over something
-      // that may well have already succeeded.
-      const rawText = await r.text();
-      let data;
-      try {
-        data = JSON.parse(rawText);
-      } catch (parseErr) {
-        // Batch-imported jobs are saved as status:'active' directly, not
-        // into the draft Review Queue below (the admin already reviewed
-        // the screenshot before uploading it) - so the Review Queue won't
-        // show them either way. Job Listings (or the Manual Jobs tab,
-        // filtered to just these) is the actual place to confirm.
-        alert(
-          "Didn't get a clear confirmation back for this batch - it may still have completed on the server (this can happen on longer batches).\n\n" +
-          'Check Job Listings or Manual Jobs to see what was actually added.'
-        );
-        return;
-      }
-
+      const data = await r.json();
       if (!r.ok) throw new Error(data.error || 'Upload failed');
 
-      setProcessResults(data);
-      setProgress({ done: data.successful + data.failed, total: screenshots.length });
-      await loadQueue();
+      pollBatchStatus(data.batchId);
 
     } catch (err) {
       alert('Error: ' + err.message);
-    } finally {
       setProcessing(false);
     }
   };

@@ -377,8 +377,175 @@ const extractJobFromScreenshot = async (base64Image, mimeType, applyLink) => {
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
+// In-memory batch progress store. A batch legitimately takes minutes to
+// finish (35s between each screenshot, plus each Gemini call's own time),
+// and holding the HTTP request open that whole time turned out to be the
+// actual root cause of a real, confirmed-live problem: the response
+// occasionally arrived garbled/non-JSON by the time it reached the browser
+// even though the backend had already finished the import successfully -
+// server logs repeatedly proved this (jobs really were saved), but the
+// admin saw a raw parse error and no way to tell the two cases apart.
+//
+// The fix: POST now validates the upload, kicks off the same processing
+// loop WITHOUT awaiting it, and responds immediately with a batchId. The
+// frontend then polls GET /:batchId/status every few seconds for live
+// progress - no more long-held connection for anything to garble in transit,
+// and the 35s-per-screenshot pacing (still required for the free Gemini
+// tier's 15-requests/minute cap) no longer costs anything from a UX
+// standpoint, since the admin isn't stuck waiting on one blocking request.
+//
+// Plain in-memory Map, not a DB table - this is short-lived progress
+// tracking for an admin-only, one-at-a-time workflow, not data that needs
+// to survive a server restart. Swept for entries older than 1 hour so it
+// can't grow unbounded across many imports.
+const batches = new Map();
+setInterval(() => {
+  const cutoff = Date.now() - 60 * 60 * 1000;
+  for (const [id, b] of batches) if (b.startedAt < cutoff) batches.delete(id);
+}, 10 * 60 * 1000).unref();
+
+// ─────────────────────────────────────────────────────────────────────────────
+// The actual per-batch work, run in the background (not awaited by the
+// route handler) - identical logic to what used to run synchronously
+// in-request, just now writing its progress into `batch` as it goes
+// instead of only returning a final result at the very end.
+// ─────────────────────────────────────────────────────────────────────────────
+const runBatchInBackground = async (batchId, screenshots, links, expiresAt) => {
+  const batch = batches.get(batchId);
+
+  for (let i = 0; i < screenshots.length; i++) {
+    // eslint-disable-next-line no-await-in-loop
+    if (!(await isVisionUnderBudget())) {
+      batch.budgetStoppedAt = i;
+      console.log(`[BatchImport] ⚠️  Monthly vision budget ($${VISION_MONTHLY_BUDGET_USD}) reached - stopping at ${i}/${screenshots.length}`);
+      break;
+    }
+
+    const screenshot = screenshots[i];
+    const applyLink  = links[i];
+    const jobNum     = `${i + 1}/${screenshots.length}`;
+
+    console.log(`[BatchImport] Processing ${jobNum}: ${screenshot.originalname} → ${applyLink}`);
+
+    try {
+      const base64   = screenshot.buffer.toString('base64');
+      const mime     = screenshot.mimetype;
+      const extracted = await extractJobFromScreenshot(base64, mime, applyLink);
+
+      // Format description with bold section headers, then append an
+      // attribution line naming the original poster — visible to users
+      // reading the job, not just the admin-only `attribution` field.
+      const companyName = (extracted.company || 'Unknown Company').trim();
+      const description = formatDescription(extracted.description || '')
+        + `\n\n**Originally posted by:** ${companyName}`;
+
+      // Category decided by the same smart categorizer every other job
+      // source uses (keyword scoring, escalating to an AI classification
+      // pass when ambiguous) - deliberately NOT just trusting whatever
+      // free-form guess the screenshot-extraction prompt made, since that
+      // AI call is optimized for pulling fields off an image, not for
+      // picking the single best-fit category from the platform's real list.
+      const { smartCategorize } = require('../jobs/shared/categorizer');
+      const categoryResult = await smartCategorize(extracted.title || '', extracted.description || '', CATEGORIES);
+      const category = categoryResult.category;
+
+      const jobRecord = {
+        title:           (extracted.title || 'Untitled Job').substring(0, 200),
+        company:         (extracted.company || 'Unknown Company').substring(0, 200),
+        description,
+        apply_link:      applyLink,
+        source_url:      applyLink,
+        source:          'batch_import',
+        source_name:     'Manual Import',
+        attribution:     'Manually curated by VipRemota',
+        employment_type: extracted.employment_type || 'Full-time',
+        salary_display:  extracted.salary || '',
+        salary_min:      Number(extracted.salary_min) || 0,
+        salary_max:      Number(extracted.salary_max) || 0,
+        salary_currency: extracted.salary_currency || 'USD',
+        category,
+        tags:            Array.isArray(extracted.tags) ? extracted.tags.slice(0, 10) : [],
+        hashtags:        normalizeHashtags(
+                            Array.isArray(extracted.hashtags) ? extracted.hashtags : [],
+                            [
+                              ...(Array.isArray(extracted.tags) ? extracted.tags : []),
+                              category.replace(/\s*&\s*/g, ''),
+                              (extracted.employment_type || 'Full-time'),
+                              'remotejobs', 'hiring', 'africaremote', 'nigeriajobs', 'careers',
+                            ]
+                          ),
+        country:         extracted.location || 'Worldwide',
+        is_curated:      true,
+        is_verified:     false,
+        is_hot:          false,
+        status:          'active', // Published directly — admin reviewed screenshot
+        posted_date:     new Date().toISOString(),
+        expires_at:      expiresAt,
+      };
+
+      // Handle duplicate source_url gracefully
+      const { data, error } = await supabase
+        .from('jobs')
+        .insert([jobRecord])
+        .select('id, title, company')
+        .single();
+
+      if (error) {
+        if (error.code === '23505') {
+          // Duplicate URL — still count as success since job exists
+          console.log(`[BatchImport] ${jobNum}: Duplicate URL skipped — ${applyLink}`);
+          batch.results.push({
+            index: i + 1, file: screenshot.originalname, url: applyLink,
+            title: extracted.title, company: extracted.company,
+            status: 'duplicate', message: 'Job already exists in database',
+          });
+        } else {
+          throw error;
+        }
+      } else {
+        console.log(`[BatchImport] ${jobNum}: ✅ Saved — "${data.title}" at ${data.company}`);
+        batch.results.push({
+          index: i + 1, file: screenshot.originalname, url: applyLink,
+          job_id: data.id, title: data.title, company: data.company,
+          category, status: 'success',
+        });
+      }
+
+    } catch (err) {
+      console.error(`[BatchImport] ${jobNum}: ❌ Failed — ${err.message.substring(0, 120)}`);
+      batch.errors.push({
+        index: i + 1, file: screenshot.originalname, url: applyLink,
+        error: err.message.substring(0, 200), status: 'failed',
+      });
+    }
+
+    batch.done = i + 1;
+
+    // Rate limiting delay between calls - kept conservative; safe to
+    // shorten once you've confirmed your Gemini plan's actual rate limits.
+    // Skip delay after the last job
+    if (i < screenshots.length - 1) {
+      console.log(`[BatchImport] Waiting ${CALL_DELAY_MS/1000}s before next job...`);
+      await sleep(CALL_DELAY_MS);
+    }
+  }
+
+  const successCount   = batch.results.filter(r => r.status === 'success').length;
+  const duplicateCount = batch.results.filter(r => r.status === 'duplicate').length;
+  console.log(`[BatchImport] Complete: ${successCount} saved, ${duplicateCount} duplicates, ${batch.errors.length} failed`);
+
+  batch.status = 'complete';
+  batch.message = batch.budgetStoppedAt !== null
+    ? `Processed ${batch.budgetStoppedAt}/${screenshots.length} screenshots - stopped early: monthly vision budget ($${VISION_MONTHLY_BUDGET_USD}) reached. Remaining ${screenshots.length - batch.budgetStoppedAt} will need to wait until next month, or raise VISION_MONTHLY_BUDGET_USD in batchImportRoute.js.`
+    : `Processed ${screenshots.length} screenshots`;
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
 // POST /api/admin/batch-import
-// Upload screenshots + links.txt → process with Gemini Vision → save to DB
+// Upload screenshots + links.txt, validate, then start processing with
+// Gemini Vision in the background - responds immediately with a batchId
+// rather than waiting for the whole batch to finish. Poll GET /:batchId/status
+// for progress.
 // ─────────────────────────────────────────────────────────────────────────────
 router.post('/', protect, requireJobs, upload.any(), async (req, res) => {
   try {
@@ -432,147 +599,67 @@ router.post('/', protect, requireJobs, upload.any(), async (req, res) => {
     console.log(`[BatchImport] Starting: ${screenshots.length} jobs to process`);
     console.log(`[BatchImport] Estimated time: ~${Math.ceil(screenshots.length * CALL_DELAY_MS / 60000)} minutes`);
 
-    const results = [];
-    const errors  = [];
-    let budgetStoppedAt = null;
+    const batchId = require('crypto').randomUUID();
+    batches.set(batchId, {
+      status: 'processing',
+      total: screenshots.length,
+      done: 0,
+      results: [],
+      errors: [],
+      budgetStoppedAt: null,
+      message: null,
+      startedAt: Date.now(),
+    });
 
-    for (let i = 0; i < screenshots.length; i++) {
-      // eslint-disable-next-line no-await-in-loop
-      if (!(await isVisionUnderBudget())) {
-        budgetStoppedAt = i;
-        console.log(`[BatchImport] ⚠️  Monthly vision budget ($${VISION_MONTHLY_BUDGET_USD}) reached - stopping at ${i}/${screenshots.length}`);
-        break;
-      }
-
-      const screenshot = screenshots[i];
-      const applyLink  = links[i];
-      const jobNum     = `${i + 1}/${screenshots.length}`;
-
-      console.log(`[BatchImport] Processing ${jobNum}: ${screenshot.originalname} → ${applyLink}`);
-
-      try {
-        const base64   = screenshot.buffer.toString('base64');
-        const mime     = screenshot.mimetype;
-        const extracted = await extractJobFromScreenshot(base64, mime, applyLink);
-
-        // Format description with bold section headers, then append an
-        // attribution line naming the original poster — visible to users
-        // reading the job, not just the admin-only `attribution` field.
-        const companyName = (extracted.company || 'Unknown Company').trim();
-        const description = formatDescription(extracted.description || '')
-          + `\n\n**Originally posted by:** ${companyName}`;
-
-        // Category decided by the same smart categorizer every other job
-        // source uses (keyword scoring, escalating to an AI classification
-        // pass when ambiguous) - deliberately NOT just trusting whatever
-        // free-form guess the screenshot-extraction prompt made, since that
-        // AI call is optimized for pulling fields off an image, not for
-        // picking the single best-fit category from the platform's real list.
-        const { smartCategorize } = require('../jobs/shared/categorizer');
-        const categoryResult = await smartCategorize(extracted.title || '', extracted.description || '', CATEGORIES);
-        const category = categoryResult.category;
-
-        const jobRecord = {
-          title:           (extracted.title || 'Untitled Job').substring(0, 200),
-          company:         (extracted.company || 'Unknown Company').substring(0, 200),
-          description,
-          apply_link:      applyLink,
-          source_url:      applyLink,
-          source:          'batch_import',
-          source_name:     'Manual Import',
-          attribution:     'Manually curated by VipRemota',
-          employment_type: extracted.employment_type || 'Full-time',
-          salary_display:  extracted.salary || '',
-          salary_min:      Number(extracted.salary_min) || 0,
-          salary_max:      Number(extracted.salary_max) || 0,
-          salary_currency: extracted.salary_currency || 'USD',
-          category,
-          tags:            Array.isArray(extracted.tags) ? extracted.tags.slice(0, 10) : [],
-          hashtags:        normalizeHashtags(
-                              Array.isArray(extracted.hashtags) ? extracted.hashtags : [],
-                              [
-                                ...(Array.isArray(extracted.tags) ? extracted.tags : []),
-                                category.replace(/\s*&\s*/g, ''),
-                                (extracted.employment_type || 'Full-time'),
-                                'remotejobs', 'hiring', 'africaremote', 'nigeriajobs', 'careers',
-                              ]
-                            ),
-          country:         extracted.location || 'Worldwide',
-          is_curated:      true,
-          is_verified:     false,
-          is_hot:          false,
-          status:          'active', // Published directly — admin reviewed screenshot
-          posted_date:     new Date().toISOString(),
-          expires_at:      expiresAt,
-        };
-
-        // Handle duplicate source_url gracefully
-        const { data, error } = await supabase
-          .from('jobs')
-          .insert([jobRecord])
-          .select('id, title, company')
-          .single();
-
-        if (error) {
-          if (error.code === '23505') {
-            // Duplicate URL — still count as success since job exists
-            console.log(`[BatchImport] ${jobNum}: Duplicate URL skipped — ${applyLink}`);
-            results.push({
-              index: i + 1, file: screenshot.originalname, url: applyLink,
-              title: extracted.title, company: extracted.company,
-              status: 'duplicate', message: 'Job already exists in database',
-            });
-          } else {
-            throw error;
-          }
-        } else {
-          console.log(`[BatchImport] ${jobNum}: ✅ Saved — "${data.title}" at ${data.company}`);
-          results.push({
-            index: i + 1, file: screenshot.originalname, url: applyLink,
-            job_id: data.id, title: data.title, company: data.company,
-            category, status: 'success',
-          });
-        }
-
-      } catch (err) {
-        console.error(`[BatchImport] ${jobNum}: ❌ Failed — ${err.message.substring(0, 120)}`);
-        errors.push({
-          index: i + 1, file: screenshot.originalname, url: applyLink,
-          error: err.message.substring(0, 200), status: 'failed',
-        });
-      }
-
-      // Rate limiting delay between calls - kept conservative; safe to
-      // shorten once you've confirmed your Gemini plan's actual rate limits.
-      // Skip delay after the last job
-      if (i < screenshots.length - 1) {
-        console.log(`[BatchImport] Waiting ${CALL_DELAY_MS/1000}s before next job...`);
-        await sleep(CALL_DELAY_MS);
-      }
-    }
-
-    const successCount   = results.filter(r => r.status === 'success').length;
-    const duplicateCount = results.filter(r => r.status === 'duplicate').length;
-
-    console.log(`[BatchImport] Complete: ${successCount} saved, ${duplicateCount} duplicates, ${errors.length} failed`);
+    // Deliberately NOT awaited - this responds to the admin immediately
+    // with just the batchId, and keeps running after the response is sent.
+    // Any error escaping the loop itself (not per-screenshot errors, which
+    // are already caught and recorded above) still needs to mark the batch
+    // failed rather than leaving it stuck at status:'processing' forever.
+    runBatchInBackground(batchId, screenshots, links, expiresAt).catch(err => {
+      console.error('[BatchImport] Fatal background error:', err.message);
+      const batch = batches.get(batchId);
+      if (batch) { batch.status = 'complete'; batch.message = `Batch import crashed: ${err.message}`; }
+    });
 
     res.json({
-      message: budgetStoppedAt !== null
-        ? `Processed ${budgetStoppedAt}/${screenshots.length} screenshots - stopped early: monthly vision budget ($${VISION_MONTHLY_BUDGET_USD}) reached. Remaining ${screenshots.length - budgetStoppedAt} will need to wait until next month, or raise VISION_MONTHLY_BUDGET_USD in batchImportRoute.js.`
-        : `Processed ${screenshots.length} screenshots`,
-      successful: successCount,
-      duplicates: duplicateCount,
-      failed:     errors.length,
-      budgetStopped: budgetStoppedAt !== null,
-      skippedForBudget: budgetStoppedAt !== null ? screenshots.length - budgetStoppedAt : 0,
-      results,
-      errors,
+      batchId,
+      total: screenshots.length,
+      message: `Started processing ${screenshots.length} screenshot(s). Poll /api/admin/batch-import/${batchId}/status for progress.`,
     });
 
   } catch (err) {
     console.error('[BatchImport] Fatal error:', err.message);
     res.status(500).json({ error: err.message });
   }
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// GET /api/admin/batch-import/:batchId/status — poll for live progress on a
+// batch started via POST /. Returns the same shape the old synchronous POST
+// used to return once complete (successful/duplicates/failed/results/errors),
+// plus `status` ('processing'|'complete') and `done`/`total` for a progress bar.
+// ─────────────────────────────────────────────────────────────────────────────
+router.get('/:batchId/status', protect, requireJobs, (req, res) => {
+  const batch = batches.get(req.params.batchId);
+  if (!batch) return res.status(404).json({ error: 'Unknown batch (it may have finished more than an hour ago and been cleared).' });
+
+  const successCount   = batch.results.filter(r => r.status === 'success').length;
+  const duplicateCount = batch.results.filter(r => r.status === 'duplicate').length;
+
+  res.json({
+    status: batch.status,
+    done: batch.done,
+    total: batch.total,
+    message: batch.message,
+    successful: successCount,
+    duplicates: duplicateCount,
+    failed: batch.errors.length,
+    budgetStopped: batch.budgetStoppedAt !== null,
+    skippedForBudget: batch.budgetStoppedAt !== null ? batch.total - batch.budgetStoppedAt : 0,
+    results: batch.results,
+    errors: batch.errors,
+  });
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
