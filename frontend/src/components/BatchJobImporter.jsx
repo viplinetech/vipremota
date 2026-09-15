@@ -412,7 +412,7 @@ export default function BatchJobImporter() {
               color: '#4a5568',
               marginBottom: 6,
             }}>
-              <span>Processing screenshots with Groq Vision...</span>
+              <span>Processing screenshots with Gemini Vision...</span>
               <span>{progress.done}/{progress.total}</span>
             </div>
             <div style={{ background: '#e2e8f0', borderRadius: 99, height: 8 }}>
