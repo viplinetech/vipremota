@@ -412,7 +412,7 @@ router.put('/withdrawals/:id/mark-paid', adminProtect, requirePermission('withdr
 // GET /api/admin/jobs
 router.get('/jobs', adminProtect, requirePermission('jobs'), async (req, res) => {
   try {
-    const { status, search } = req.query;
+    const { status, search, source } = req.query;
 
     let query = supabase
       .from('jobs')
@@ -421,6 +421,10 @@ router.get('/jobs', adminProtect, requirePermission('jobs'), async (req, res) =>
 
     if (status) query = query.eq('status', status);
     if (search) query = query.ilike('title', `%${search}%`);
+    // Used by the Manual Jobs admin tab to show only screenshot-imported
+    // listings (source='batch_import'), separate from every automatically
+    // fetched source.
+    if (source) query = query.eq('source', source);
 
     const { data, error } = await query;
     if (error) return res.status(500).json({ message: 'Error fetching jobs', error: error.message });
@@ -447,18 +451,29 @@ router.put('/jobs/:id/verify', adminProtect, requirePermission('jobs'), async (r
   }
 });
 
-// PUT /api/admin/jobs/bulk-action — bulk Verify / Unpublish / Delete for the
-// Job Listings admin table. Body: { ids: [...], action: 'verify'|'unpublish'|'delete' }
+// PUT /api/admin/jobs/bulk-action — bulk Verify / Unpublish / Expire / Delete
+// for the Job Listings (and Manual Jobs) admin tables.
+// Body: { ids: [...], action: 'verify'|'unpublish'|'expire'|'delete' }
 router.put('/jobs/bulk-action', adminProtect, requirePermission('jobs'), async (req, res) => {
   try {
     const { ids, action } = req.body || {};
     if (!Array.isArray(ids) || !ids.length) return res.status(400).json({ message: 'ids array required' });
-    if (!['verify', 'unpublish', 'delete'].includes(action)) return res.status(400).json({ message: 'action must be "verify", "unpublish", or "delete"' });
+    if (!['verify', 'unpublish', 'expire', 'delete'].includes(action)) return res.status(400).json({ message: 'action must be "verify", "unpublish", "expire", or "delete"' });
 
     if (action === 'delete') {
       const { error, count } = await supabase.from('jobs').delete({ count: 'exact' }).in('id', ids);
       if (error) return res.status(500).json({ message: 'Error deleting jobs', error: error.message });
       return res.json({ message: `Deleted ${count ?? ids.length} job(s)`, count: count ?? ids.length });
+    }
+
+    if (action === 'expire') {
+      // Same status a dead apply link gets from the automatic link checker -
+      // an expired job stays out of every public listing (getJobs only
+      // returns 'active') without deleting it outright, so a member who
+      // already saved/applied to it doesn't lose that history.
+      const { error, count } = await supabase.from('jobs').update({ status: 'expired' }, { count: 'exact' }).in('id', ids);
+      if (error) return res.status(500).json({ message: 'Error expiring jobs', error: error.message });
+      return res.json({ message: `Marked ${count ?? ids.length} job(s) as expired`, count: count ?? ids.length });
     }
 
     // "Unpublish" pulls a live job back to draft (recoverable via the

@@ -1079,6 +1079,7 @@ const NAV_ITEMS = [
   { id:'knowledge-base',label:'FAQs Knowledgebase', icon:'🧠' },
   { id:'blog',          label:'Blog',              icon:'📝' },
   { id:'batch-import',  label:'Post Jobs',         icon:'📸' },
+  { id:'manual-jobs',   label:'Manual Jobs',       icon:'🗂️' },
   { id:'job-leads',     label:'Job Leads',         icon:'🔗' },
   { id:'subscriptions', label:'Subscriptions',     icon:'💳' },
   { id:'messaging',     label:'Bulk Messaging',    icon:'📢' },
@@ -3194,6 +3195,198 @@ const JobsSection = ({ t }) => {
   );
 };
 
+// ─── MANUAL JOBS SECTION ──────────────────────────────────────────────────────
+// Only the admin's own screenshot-curated jobs (source='batch_import') -
+// separate from the full Job Listings table so an admin managing manually
+// posted roles doesn't have to sift through every automatically fetched
+// job to find the ones they're personally responsible for. The one thing
+// this workflow genuinely needs that Job Listings doesn't have front and
+// center: a fast way to open the ORIGINAL posting in a new tab and check
+// whether it's still live, then mark it expired or delete it - one at a
+// time or in bulk.
+const ManualJobsSection = ({ t }) => {
+  const [jobs,setJobs]=useState([]);
+  const [loading,setLoading]=useState(true);
+  const [error,setError]=useState('');
+  const [search,setSearch]=useState('');
+  const [selected,setSelected]=useState(new Set());
+  const [bulkBusy,setBulkBusy]=useState(null);
+  const [rowBusy,setRowBusy]=useState({});
+
+  const load=useCallback(async()=>{
+    setLoading(true); setError('');
+    try {
+      const res=await fetch(`${API}/admin/jobs?source=batch_import`,{headers:authHeaders()});
+      if (!res.ok) throw new Error('Failed to load manual jobs');
+      const data=await res.json();
+      setJobs(data.jobs||data);
+    } catch(e){ setError(e.message); }
+    finally{ setLoading(false); }
+  },[]);
+  useEffect(()=>{ load(); },[load]);
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return jobs;
+    return jobs.filter(j => (j.title||'').toLowerCase().includes(q) || (j.company||'').toLowerCase().includes(q));
+  }, [jobs, search]);
+
+  const allVisibleSelected = filtered.length>0 && filtered.every(j=>selected.has(j.id));
+  const someVisibleSelected = filtered.some(j=>selected.has(j.id));
+  const toggleOne = (id) => setSelected(prev=>{ const next=new Set(prev); next.has(id)?next.delete(id):next.add(id); return next; });
+  const toggleAllVisible=()=>setSelected(prev=>{
+    if (allVisibleSelected) { const next=new Set(prev); filtered.forEach(j=>next.delete(j.id)); return next; }
+    const next=new Set(prev); filtered.forEach(j=>next.add(j.id)); return next;
+  });
+
+  const runBulkAction=async(action)=>{
+    const ids=[...selected];
+    if (!ids.length) return;
+    if (action==='delete' && !window.confirm(`Permanently delete ${ids.length} manually posted job${ids.length!==1?'s':''}?\n\nThis cannot be undone.`)) return;
+    if (action==='expire' && !window.confirm(`Mark ${ids.length} job${ids.length!==1?'s':''} as expired?\n\nThey will be hidden from every public listing but kept for record-keeping.`)) return;
+    setBulkBusy(action);
+    try {
+      const res=await fetch(`${API}/admin/jobs/bulk-action`,{method:'PUT',headers:authHeaders(),body:JSON.stringify({ids,action})});
+      const data=await res.json();
+      if (!res.ok) throw new Error(data.message||'Bulk action failed');
+      if (action==='delete') setJobs(prev=>prev.filter(j=>!selected.has(j.id)));
+      else if (action==='expire') setJobs(prev=>prev.map(j=>selected.has(j.id)?{...j,status:'expired'}:j));
+      setSelected(new Set());
+    } catch(e){ alert(e.message); }
+    finally{ setBulkBusy(null); }
+  };
+
+  const expireOne = async (id) => {
+    setRowBusy(prev=>({...prev,[id]:'expiring'}));
+    try {
+      const res=await fetch(`${API}/admin/jobs/bulk-action`,{method:'PUT',headers:authHeaders(),body:JSON.stringify({ids:[id],action:'expire'})});
+      if (!res.ok) throw new Error((await res.json()).message||'Failed to mark expired');
+      setJobs(prev=>prev.map(j=>j.id===id?{...j,status:'expired'}:j));
+    } catch(e){ alert(e.message); }
+    finally{ setRowBusy(prev=>({...prev,[id]:null})); }
+  };
+
+  const deleteOne = async (id, title) => {
+    if (!window.confirm(`Permanently delete "${title}"?\n\nThis cannot be undone.`)) return;
+    setRowBusy(prev=>({...prev,[id]:'deleting'}));
+    try {
+      const res=await fetch(`${API}/admin/jobs/bulk-action`,{method:'PUT',headers:authHeaders(),body:JSON.stringify({ids:[id],action:'delete'})});
+      if (!res.ok) throw new Error((await res.json()).message||'Failed to delete');
+      setJobs(prev=>prev.filter(j=>j.id!==id));
+    } catch(e){ alert(e.message); }
+    finally{ setRowBusy(prev=>({...prev,[id]:null})); }
+  };
+
+  const STATUS_STYLE = {
+    active:  { bg:t.successBg||'#f0fdf4', color:t.success||'#16a34a', label:'Active' },
+    expired: { bg:t.dangerBg||'#fff5f5',  color:t.danger||'#e53e3e',  label:'Expired' },
+    draft:   { bg:'#fffbeb', color:'#b45309', label:'Draft' },
+    needs_review: { bg:'#fffbeb', color:'#b45309', label:'Needs Review' },
+  };
+
+  if (loading) return <Spinner t={t} />;
+  if (error)   return <ErrorBox msg={error} t={t} onRetry={load} />;
+
+  return (
+    <div style={{ padding:28 }}>
+      <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:20, flexWrap:'wrap', gap:12 }}>
+        <div>
+          <h2 style={{ fontSize:20, fontWeight:800, color:t.text, margin:0 }}>🗂️ Manual Jobs</h2>
+          <p style={{ fontSize:13, color:t.textMuted, margin:'4px 0 0' }}>Only jobs you posted yourself via screenshot import ({jobs.length} total) - check each one's original posting and keep this list current.</p>
+        </div>
+        <input
+          type="text" placeholder="Search by title or company…" value={search}
+          onChange={e=>setSearch(e.target.value)}
+          style={{ padding:'9px 14px', borderRadius:9, border:`1px solid ${t.border}`, background:t.bgCard, color:t.text, fontSize:13, minWidth:220 }}
+        />
+      </div>
+
+      <div style={{ display:'flex', alignItems:'center', gap:12, padding:'12px 16px', background:t.bgCard, border:`1px solid ${t.border}`, borderRadius:10, marginBottom:16 }}>
+        <label style={{ display:'flex', alignItems:'center', gap:8, cursor:'pointer', fontSize:13, color:t.textMuted, fontWeight:600 }}>
+          <input type="checkbox" checked={allVisibleSelected} onChange={toggleAllVisible} style={{ width:16, height:16, cursor:'pointer' }} />
+          {someVisibleSelected ? `${selected.size} selected` : 'Select all'}
+        </label>
+        {someVisibleSelected && (
+          <div style={{ marginLeft:'auto', display:'flex', gap:8 }}>
+            <button onClick={()=>runBulkAction('expire')} disabled={!!bulkBusy} style={{ padding:'8px 14px', borderRadius:8, border:'none', cursor:bulkBusy?'wait':'pointer', fontSize:12, fontWeight:700, background:'#fffbeb', color:'#b45309', opacity:bulkBusy&&bulkBusy!=='expire'?0.5:1 }}>
+              {bulkBusy==='expire'?'Marking…':'⏰ Mark as Expired'}
+            </button>
+            <button onClick={()=>runBulkAction('delete')} disabled={!!bulkBusy} style={{ padding:'8px 14px', borderRadius:8, border:'1px solid #feb2b2', cursor:bulkBusy?'wait':'pointer', fontSize:12, fontWeight:700, background:'#fff5f5', color:'#e53e3e', opacity:bulkBusy&&bulkBusy!=='delete'?0.5:1 }}>
+              {bulkBusy==='delete'?'Deleting…':'🗑 Delete Selected'}
+            </button>
+          </div>
+        )}
+      </div>
+
+      {filtered.length===0 ? (
+        <div style={{ textAlign:'center', padding:'60px 20px', color:t.textMuted }}>
+          <p style={{ fontSize:32, marginBottom:10 }}>🗂️</p>
+          <p style={{ fontSize:14 }}>{jobs.length===0 ? 'No manually posted jobs yet - use Post Jobs to add some.' : 'No jobs match your search.'}</p>
+        </div>
+      ) : (
+        <div style={{ background:t.bgCard, border:`1px solid ${t.border}`, borderRadius:12, overflow:'hidden' }}>
+          <div style={{ overflowX:'auto' }}>
+            <table style={{ width:'100%', borderCollapse:'collapse' }}>
+              <thead>
+                <tr style={{ borderBottom:`1px solid ${t.border}`, background:t.bg }}>
+                  <th style={{ padding:'12px 16px', width:36 }}></th>
+                  {['Job Title','Category','Status','Posted','Actions'].map(h=>(
+                    <th key={h} style={{ padding:'12px 16px', textAlign:'left', fontSize:11, fontWeight:700, letterSpacing:0.5, textTransform:'uppercase', color:t.textFaint }}>{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map((j,i)=>{
+                  const originalUrl = j.apply_link || j.source_url;
+                  const st = STATUS_STYLE[j.status] || { bg:t.bg, color:t.textMuted, label:j.status||'Unknown' };
+                  return (
+                    <tr key={j.id} onClick={()=>toggleOne(j.id)} style={{ borderBottom:`1px solid ${t.border}`, background:selected.has(j.id)?t.accentBg:(i%2===0?'transparent':`${t.bg}66`), cursor:'pointer' }}>
+                      <td style={{ padding:'12px 16px' }} onClick={e=>e.stopPropagation()}>
+                        <input type="checkbox" checked={selected.has(j.id)} onChange={()=>toggleOne(j.id)} style={{ width:16, height:16, cursor:'pointer' }} />
+                      </td>
+                      <td style={{ padding:'12px 16px' }}>
+                        <p style={{ fontSize:13.5, fontWeight:700, color:t.text, margin:0 }}>{j.title}</p>
+                        <p style={{ fontSize:12, color:t.textFaint, margin:'2px 0 0' }}>{j.company}</p>
+                      </td>
+                      <td style={{ padding:'12px 16px', fontSize:12.5, color:t.textMuted }}>{j.category}</td>
+                      <td style={{ padding:'12px 16px' }}>
+                        <span style={{ fontSize:11, fontWeight:700, padding:'3px 10px', borderRadius:20, background:st.bg, color:st.color }}>{st.label}</span>
+                      </td>
+                      <td style={{ padding:'12px 16px', fontSize:12, color:t.textMuted, whiteSpace:'nowrap' }}>
+                        {j.posted_date ? new Date(j.posted_date).toLocaleDateString('en-NG',{day:'numeric',month:'short',year:'numeric'}) : '—'}
+                      </td>
+                      <td style={{ padding:'12px 16px' }} onClick={e=>e.stopPropagation()}>
+                        <div style={{ display:'flex', gap:6, flexWrap:'wrap' }}>
+                          {originalUrl ? (
+                            <a href={originalUrl} target="_blank" rel="noopener noreferrer" title="Open the original posting in a new tab to check if it's still live"
+                              style={{ padding:'8px 12px', borderRadius:7, background:t.accentBg, color:t.accent, fontSize:11, fontWeight:700, textDecoration:'none', whiteSpace:'nowrap' }}>
+                              🔗 View Original
+                            </a>
+                          ) : (
+                            <span style={{ padding:'8px 12px', borderRadius:7, background:t.bg, color:t.textFaint, fontSize:11, fontWeight:600 }}>No link</span>
+                          )}
+                          {j.status!=='expired' && (
+                            <button onClick={()=>expireOne(j.id)} disabled={rowBusy[j.id]==='expiring'} style={{ padding:'8px 12px', borderRadius:7, border:'none', cursor:'pointer', fontSize:11, fontWeight:700, background:'#fffbeb', color:'#b45309', whiteSpace:'nowrap', opacity:rowBusy[j.id]?0.6:1 }}>
+                              {rowBusy[j.id]==='expiring'?'...':'⏰ Mark Expired'}
+                            </button>
+                          )}
+                          <button onClick={()=>deleteOne(j.id,j.title)} disabled={rowBusy[j.id]==='deleting'} style={{ padding:'8px 12px', borderRadius:7, border:'1px solid #feb2b2', cursor:'pointer', fontSize:11, fontWeight:700, background:'#fff5f5', color:'#e53e3e', whiteSpace:'nowrap', opacity:rowBusy[j.id]?0.6:1 }}>
+                            {rowBusy[j.id]==='deleting'?'...':'🗑 Delete'}
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
 // ─── SUBSCRIPTIONS SECTION ────────────────────────────────────────────────────
 const SubscriptionsSection = ({ t }) => {
   const [subs,setSubs]=useState([]);
@@ -5128,6 +5321,7 @@ export default function AdminDashboard() {
       case 'knowledge-base':return <KnowledgeBaseSection t={t}/>;
       case 'blog':          return <BlogSection t={t}/>;
       case 'batch-import':  return <BatchJobImporter />;
+      case 'manual-jobs':   return <ManualJobsSection    t={t}/>;
       case 'job-leads':     return <JobLeadsSection t={t}/>;
       case 'subscriptions': return <SubscriptionsSection t={t}/>;
       case 'messaging':     return <MessagingSection     t={t}/>;
