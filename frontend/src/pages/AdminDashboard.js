@@ -1836,7 +1836,7 @@ const WithdrawalsSection = ({ t }) => {
 // Auto-extraction (the "Publish" button) is supported for leads whose apply
 // link is on one of these domains - each has a real public API/structured-
 // data source, matching backend/jobs/shared/leadExtractors.js.
-const PUBLISH_SUPPORTED_DOMAINS = ['remote.com', 'realworkfromanywhere.com', 'jobs.ashbyhq.com', 'job-boards.greenhouse.io', 'japan-dev.com', 'opentrain.ai'];
+const PUBLISH_SUPPORTED_DOMAINS = ['remote.com', 'realworkfromanywhere.com', 'jobs.ashbyhq.com', 'job-boards.greenhouse.io', 'boards.greenhouse.io', 'japan-dev.com', 'opentrain.ai'];
 const APPLYTOJOB_RE = /^https?:\/\/([^./]+)\.applytojob\.com\//i;
 const supportsAutoPublish = (applyLink) => {
   try {

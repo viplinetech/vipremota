@@ -52,7 +52,13 @@ const EMPLOYMENT_TYPE_MAP = {
 };
 
 const ASHBY_URL_RE      = /^https?:\/\/jobs\.ashbyhq\.com\/([^/]+)\/([0-9a-f-]{36})/i;
-const GREENHOUSE_URL_RE = /^https?:\/\/job-boards\.greenhouse\.io\/([^/]+)\/jobs\/(\d+)/i;
+// Greenhouse serves the same public job board under two different
+// subdomains depending on when/how the employer set it up - the newer
+// job-boards.greenhouse.io and the older (still very common) plain
+// boards.greenhouse.io (verified live via a real remote.io lead landing on
+// this exact host). Both use the identical /{token}/jobs/{id} path shape
+// and the same underlying boards-api, so one pattern covers both.
+const GREENHOUSE_URL_RE = /^https?:\/\/(?:job-)?boards\.greenhouse\.io\/([^/]+)\/jobs\/(\d+)/i;
 
 const extractFromAshby = async (url) => {
   const m = url.match(ASHBY_URL_RE);
@@ -145,7 +151,7 @@ const extractLeadJobData = async (url) => {
   if (host === 'remote.com') return { source: 'remote_com', data: await extractFromRemoteCom(url) };
   if (host === 'realworkfromanywhere.com') return { source: 'real_work_from_anywhere', data: await extractFromRealWorkFromAnywhere(url) };
   if (host === 'jobs.ashbyhq.com') return { source: 'ashby', data: await extractFromAshby(url) };
-  if (host === 'job-boards.greenhouse.io') return { source: 'greenhouse', data: await extractFromGreenhouse(url) };
+  if (host === 'job-boards.greenhouse.io' || host === 'boards.greenhouse.io') return { source: 'greenhouse', data: await extractFromGreenhouse(url) };
   if (host === 'japan-dev.com') return { source: 'japan_dev', data: await extractFromJsonLd(url) };
   if (host === 'opentrain.ai') return { source: 'opentrain', data: await extractFromJsonLd(url) };
   if (APPLYTOJOB_RE.test(url)) {
@@ -156,7 +162,7 @@ const extractLeadJobData = async (url) => {
   throw new Error(`Auto-extraction isn't supported for ${host} yet. Use the Post Jobs (screenshot) importer instead.`);
 };
 
-const AUTO_EXTRACT_HOSTS = ['remote.com', 'realworkfromanywhere.com', 'jobs.ashbyhq.com', 'job-boards.greenhouse.io', 'japan-dev.com', 'opentrain.ai'];
+const AUTO_EXTRACT_HOSTS = ['remote.com', 'realworkfromanywhere.com', 'jobs.ashbyhq.com', 'job-boards.greenhouse.io', 'boards.greenhouse.io', 'japan-dev.com', 'opentrain.ai'];
 
 const isAutoExtractSupported = (url) => {
   try {

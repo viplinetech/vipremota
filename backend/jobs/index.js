@@ -54,6 +54,14 @@ const { fetchJSearchIndeed }     = require('./fetchers/jsearchIndeed');
 const { fetchRemoteCom }         = require('./fetchers/remoteCom');
 // Leads-only, same reasoning as remoteCom.js - see realWorkFromAnywhere.js
 const { fetchRealWorkFromAnywhere } = require('./fetchers/realWorkFromAnywhere');
+// Leads-only, but for a different reason than remoteCom.js: remote.io is
+// entirely client-side rendered (a plain HTTP fetch can't reach more than
+// its newest ~20 jobs, verified live), so this one runs a headless browser
+// instead. Its real Apply link IS visible once rendered though (usually the
+// employer's actual ATS, e.g. Greenhouse/Ashby) - still leads-only so an
+// admin looks at each one first, same bar every source here holds to. See
+// fetchers/remoteIo.js.
+const { fetchRemoteIo } = require('./fetchers/remoteIo');
 // const { fetchRemotive }   = require('./fetchers/remotive');
 // const { fetchRemoteOK }   = require('./fetchers/remoteok');
 // const { fetchJobicy }     = require('./fetchers/jobicy');
@@ -83,6 +91,7 @@ const FETCHERS = [
   { name: 'InternationalRemote', fn: fetchJSearchIndeed,     tier: 3 },
   { name: 'RemoteComLeads',      fn: fetchRemoteCom,          tier: 3 }, // leads-only, see remoteCom.js
   { name: 'RealWorkFromAnywhereLeads', fn: fetchRealWorkFromAnywhere, tier: 3 }, // leads-only, see realWorkFromAnywhere.js
+  { name: 'RemoteIoLeads',       fn: fetchRemoteIo,           tier: 3 }, // leads-only (headless-browser), see remoteIo.js
   // { name: 'Remotive',      fn: fetchRemotive,      tier: 3 },
   // { name: 'RemoteOK',      fn: fetchRemoteOK,      tier: 3 },
   // { name: 'Jobicy',        fn: fetchJobicy,        tier: 3 },
