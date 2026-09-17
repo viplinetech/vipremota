@@ -46,6 +46,7 @@
 
 const supabase = require('../../config/db');
 const { filterOutExistingJobs } = require('../shared/existingJobsFilter');
+const { isDomainBlocked } = require('../shared/leadDomainBlocklist');
 
 const BASE_URL       = 'https://remote.io';
 const LIST_URL       = `${BASE_URL}/remote-jobs/anywhere`;
@@ -182,6 +183,13 @@ const fetchRemoteIo = async () => {
       if (!detail.pass) { detailFailed++; await sleep(DELAY_MS); continue; }
 
       if (knownApplyLinks.has(detail.applyLink)) { alreadyKnown++; await sleep(DELAY_MS); continue; }
+
+      // Dismissing any lead blocks its domain going forward (see
+      // leadDomainBlocklist.js) - checked against the REAL destination here
+      // (Greenhouse/Ashby/etc.), not remote.io itself, since that's what
+      // detail.applyLink actually is for this source.
+      // eslint-disable-next-line no-await-in-loop
+      if (await isDomainBlocked(detail.applyLink)) { await sleep(DELAY_MS); continue; }
 
       leadRows.push({
         title:          (detail.title || card.title).substring(0, 300),

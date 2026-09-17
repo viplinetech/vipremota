@@ -713,7 +713,12 @@ router.get('/job-leads/count', adminProtect, requirePermission('jobs'), async (r
 // PUT /api/admin/job-leads/:id/dismiss — mark a lead reviewed and remove it
 // from the pending queue (doesn't delete it, so it stays out of future
 // upserts thanks to the apply_link unique constraint - it just won't come
-// back if JSearch surfaces the same link again).
+// back if JSearch surfaces the same link again). Also blocks the lead's
+// whole domain immediately (see leadDomainBlocklist.js) - dismissing one
+// bad lead from a domain means an admin has already judged that domain not
+// worth surfacing, so every OTHER leads fetcher (jsearchIndeed, remoteCom,
+// remoteIo, realWorkFromAnywhere) stops surfacing anything from it too,
+// starting with their very next run.
 router.put('/job-leads/:id/dismiss', adminProtect, requirePermission('jobs'), async (req, res) => {
   try {
     const { data: lead } = await supabase.from('job_leads').select('apply_link, title, company').eq('id', req.params.id).single();
@@ -728,7 +733,14 @@ router.put('/job-leads/:id/dismiss', adminProtect, requirePermission('jobs'), as
     const { recordLeadReviewed } = require('../jobs/shared/leadReviewHistory');
     if (lead) await recordLeadReviewed(lead, 'dismissed', { reviewedBy: req.admin?.email, notes: req.body?.notes });
 
-    res.json({ message: 'Lead dismissed' });
+    let blockedDomain = null;
+    if (lead?.apply_link) {
+      const { blockDomainFromUrl } = require('../jobs/shared/leadDomainBlocklist');
+      const result = await blockDomainFromUrl(lead.apply_link, { reason: `Dismissed lead: "${lead.title}"`, blockedBy: req.admin?.email });
+      if (result.blocked && !result.alreadyBlocked) blockedDomain = result.host;
+    }
+
+    res.json({ message: blockedDomain ? `Lead dismissed. "${blockedDomain}" blocked from future leads.` : 'Lead dismissed', blockedDomain });
   } catch (err) {
     res.status(500).json({ message: 'Server error dismissing lead' });
   }

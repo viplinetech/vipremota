@@ -1867,6 +1867,7 @@ const JobLeadsSection = ({ t }) => {
   const [selected, setSelected] = useState(new Set());
   const [bulkBusy, setBulkBusy] = useState(null);
   const [clearingAll, setClearingAll] = useState(false);
+  const [blockedDomainMsg, setBlockedDomainMsg] = useState(null);
 
   const load = useCallback(async (silent) => {
     if (!silent) { setLoading(true); setError(''); }
@@ -1928,6 +1929,23 @@ const JobLeadsSection = ({ t }) => {
         fetch(`${API}/admin/job-leads/${id}/${action}`, { method: 'PUT', headers: authHeaders() })
       ));
       const failed = results.filter(r => r.status === 'rejected' || !r.value.ok).length;
+      // Same domain-blocking side effect as the single-item dismiss above -
+      // collect however many distinct domains got newly blocked across this
+      // whole batch and surface them together, same reasoning: this
+      // shouldn't happen silently.
+      if (action === 'dismiss') {
+        const blockedDomains = new Set();
+        for (const r of results) {
+          if (r.status !== 'fulfilled' || !r.value.ok) continue;
+          // eslint-disable-next-line no-await-in-loop
+          const data = await r.value.json().catch(() => null);
+          if (data?.blockedDomain) blockedDomains.add(data.blockedDomain);
+        }
+        if (blockedDomains.size) {
+          setBlockedDomainMsg(`🚫 ${[...blockedDomains].join(', ')} blocked - won't surface as leads again.`);
+          setTimeout(() => setBlockedDomainMsg(null), 6000);
+        }
+      }
       setLeads(prev => prev.filter(l => !selected.has(l.id)));
       setSelected(new Set());
       if (failed) alert(`${failed} of ${ids.length} failed to ${action}.`);
@@ -2003,6 +2021,17 @@ const JobLeadsSection = ({ t }) => {
     try {
       const res = await fetch(`${API}/admin/job-leads/${id}/${action}`, { method: 'PUT', headers: authHeaders() });
       if (!res.ok) throw new Error(`Failed to ${action} lead`);
+      // Dismissing a lead also blocks its whole domain going forward (see
+      // backend/jobs/shared/leadDomainBlocklist.js) - surface that plainly
+      // rather than letting it happen silently, so it's clear the domain is
+      // now excluded from every future leads run, not just this one lead.
+      if (action === 'dismiss') {
+        const data = await res.json().catch(() => null);
+        if (data?.blockedDomain) {
+          setBlockedDomainMsg(`🚫 "${data.blockedDomain}" blocked - it won't surface as a lead again.`);
+          setTimeout(() => setBlockedDomainMsg(null), 5000);
+        }
+      }
       setLeads(prev => prev.filter(l => l.id !== id));
     } catch (e) { alert(e.message); }
     finally { setBusy(p => ({ ...p, [id]: undefined })); }
@@ -2045,6 +2074,12 @@ const JobLeadsSection = ({ t }) => {
         <div style={{ color: t.accent, fontWeight: 700, fontSize: 14, marginBottom: 4 }}>🔗 Job Leads from JSearch</div>
         <div style={{ color: t.textMuted, fontSize: 13 }}>These are candidate links only, none of them are live on the site. Click a link and verify the company/role are real - for Remote.com leads specifically, also click through to confirm where "Quick Apply" actually goes (some hand off to the employer's real ATS, others stay in Remote.com's own gated form) - then use the 🚀 Publish button to auto-extract everything else. For other sources, publish manually via Post Jobs (screenshot importer). Dismiss anything not worth pursuing.</div>
       </div>
+
+      {blockedDomainMsg && (
+        <div style={{ background: t.dangerBg || '#fff5f5', border: `1px solid ${t.danger}`, borderRadius: 12, padding: '12px 18px', marginBottom: 20, color: t.danger, fontWeight: 600, fontSize: 13 }}>
+          {blockedDomainMsg}
+        </div>
+      )}
 
       <div style={{ display: 'flex', gap: 8, marginBottom: 20 }}>
         {[['pending','Pending'],['dismissed','Dismissed'],['imported','Imported']].map(([id,label]) => (

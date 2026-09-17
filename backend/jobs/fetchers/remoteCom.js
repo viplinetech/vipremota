@@ -125,8 +125,15 @@ const scanListingPages = async (knownUrls) => {
 };
 
 // ── STEP 2: fetch each Anywhere job's detail page, confirm Nigeria-eligible ──
+const { isDomainBlocked } = require('../shared/leadDomainBlocklist');
 const checkJobDetail = async (card) => {
   const url = `${BASE_URL}${card.href}`;
+  // Dismissing any lead blocks its domain going forward (see
+  // leadDomainBlocklist.js) - remote.com's own domain is exempt from this
+  // (dismissing one bad remote.com lead shouldn't silently block every
+  // future remote.com lead), but this still matters here in the rare case
+  // a future version of this fetcher records a different confirmed domain.
+  if (await isDomainBlocked(url)) return { pass: false, reason: 'ADMIN_DISMISSED_DOMAIN' };
   try {
     const res = await axios.get(url, { timeout: TIMEOUT, headers: HEADERS });
     const $ = cheerio.load(res.data);

@@ -161,12 +161,17 @@ const isGatedApplyLink = (applyLink) => matchesDomain(applyLink, GATED_DOMAINS);
 const isBlockedDomain  = (applyLink) => matchesDomain(applyLink, BLOCKED_DOMAINS);
 
 // ── PRE-FILTER: skip gated apply links, non-remote, and missing basics ───────
-const preFilter = (raw) => {
+// Async because of the dismissed-lead domain check (leadDomainBlocklist.js) -
+// an admin dismissing any lead from a domain, on ANY leads source, blocks
+// that domain here too starting from the very next run.
+const { isDomainBlocked } = require('../shared/leadDomainBlocklist');
+const preFilter = async (raw) => {
   if (!raw.job_title || !raw.employer_name) return { pass: false, reason: 'MISSING_TITLE_OR_COMPANY' };
   if (!raw.job_apply_link) return { pass: false, reason: 'NO_APPLY_LINK' };
   if (isBlockedPublisher(raw.job_publisher)) return { pass: false, reason: 'BLOCKED_PUBLISHER' };
   if (isGatedApplyLink(raw.job_apply_link)) return { pass: false, reason: 'GATED_APPLY_DOMAIN' };
   if (isBlockedDomain(raw.job_apply_link)) return { pass: false, reason: 'BLOCKED_DOMAIN' };
+  if (await isDomainBlocked(raw.job_apply_link)) return { pass: false, reason: 'ADMIN_DISMISSED_DOMAIN' };
   if (!raw.job_is_remote) return { pass: false, reason: 'NOT_REMOTE' };
   return { pass: true };
 };
@@ -226,7 +231,8 @@ const fetchJSearchIndeed = async () => {
   const passed = [];
   const failReasons = {};
   for (const raw of rawJobs) {
-    const check = preFilter(raw);
+    // eslint-disable-next-line no-await-in-loop
+    const check = await preFilter(raw);
     if (check.pass) passed.push(raw);
     else failReasons[check.reason] = (failReasons[check.reason] || 0) + 1;
   }
