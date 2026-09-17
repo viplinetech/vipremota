@@ -139,6 +139,31 @@ const COMPANIES = [
   { name: 'Clerk',         token: 'clerk'        },
   { name: 'WorkOS',        token: 'workos'       },
   { name: 'Stytch',        token: 'stytch'       },
+  // Batch added and verified live (this session) via a direct call to each
+  // token's posting-api endpoint, confirming a real, non-empty board -
+  // same verification standard as the list above.
+  { name: 'Pinecone',      token: 'pinecone'     },
+  { name: 'Weaviate',      token: 'weaviate'     },
+  { name: 'LangChain',     token: 'langchain'    },
+  { name: 'Browserbase',   token: 'browserbase'  },
+  { name: 'Airbyte',       token: 'airbyte'      },
+  { name: 'Hightouch',     token: 'hightouch'    },
+  { name: 'n8n',           token: 'n8n'          },
+  { name: 'Bubble',        token: 'bubble'       },
+  { name: 'Buffer',        token: 'buffer'       },
+  { name: 'Help Scout',    token: 'helpscout'    },
+  { name: 'Gorgias',       token: 'gorgias'      },
+  { name: 'Close',         token: 'close'        },
+  { name: 'FullStory',     token: 'fullstory'    },
+  { name: 'Mux',           token: 'mux'          },
+  { name: 'Vultr',         token: 'vultr'        },
+  { name: 'Pika',          token: 'pika'         },
+  { name: 'Synthesia',     token: 'synthesia'    },
+  { name: 'tldraw',        token: 'tldraw'       },
+  { name: 'ClickUp',       token: 'clickup'      },
+  { name: 'Float',         token: 'float'        },
+  { name: 'Expensify',     token: 'expensify'    },
+  { name: 'Dave',          token: 'dave'         },
 ];
 
 // ── SALARY EXTRACTOR (same shape as leadExtractors.js extractFromAshby) ──────

@@ -265,6 +265,28 @@ const COMPANIES = [
   { name: 'Tugboat Logic',       token: 'tugboatlogic'        },
   { name: 'Laika',               token: 'laika'               },
   { name: 'Thoropass',           token: 'thoropass'           },
+  // Batch added and verified live (this session) via a direct call to each
+  // token's boards-api endpoint, confirming a real, non-empty board - same
+  // verification standard as the rest of this list.
+  { name: 'Together AI',         token: 'togetherai'          },
+  { name: 'AssemblyAI',          token: 'assemblyai'          },
+  { name: 'Fivetran',            token: 'fivetran'            },
+  { name: 'Sigma Computing',     token: 'sigmacomputing'      },
+  { name: 'Asana',               token: 'asana'               },
+  { name: 'Make',                token: 'make'                },
+  { name: 'Hootsuite',           token: 'hootsuite'           },
+  { name: 'Sprout Social',       token: 'sproutsocial'        },
+  { name: 'Salesloft',           token: 'salesloft'           },
+  { name: 'Pendo',               token: 'pendo'               },
+  { name: 'Wrike',               token: 'wrike'               },
+  { name: 'Gusto',               token: 'gusto'               },
+  { name: 'Checkr',              token: 'checkr'              },
+  { name: 'Affirm',              token: 'affirm'              },
+  { name: 'Block',               token: 'block'               },
+  { name: 'Bitwarden',           token: 'bitwarden'           },
+  { name: 'JetBrains',           token: 'jetbrains'           },
+  { name: 'MongoDB',             token: 'mongodb'             },
+  { name: 'Cockroach Labs',      token: 'cockroachlabs'       },
 ];
 
 // ── SALARY EXTRACTOR ─────────────────────────────────────────────────────────
