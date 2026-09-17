@@ -93,6 +93,15 @@ const getRapidApiCreds = async () => {
 // Same category as Indeed/LinkedIn Easy Apply.
 const GATED_DOMAINS = ['indeed.com', 'linkedin.com', 'ycombinator.com'];
 
+// Publishers excluded by admin request, regardless of where job_apply_link
+// actually points - ZipRecruiter and Jooble are themselves aggregators (like
+// Indeed/LinkedIn), so their apply_link is checked by name here rather than
+// by domain the way BLOCKED_DOMAINS works below, since a single publisher
+// can surface listings whose apply_link redirects through many different
+// employer domains.
+const BLOCKED_PUBLISHERS = ['ziprecruiter', 'jooble'];
+const isBlockedPublisher = (publisher) => BLOCKED_PUBLISHERS.includes((publisher || '').trim().toLowerCase());
+
 // Domains excluded by admin request/testing - either unreliable to click
 // through (e.g. Monster's WAF returning 403/"waf blocked" to ordinary
 // requests, verified live) or otherwise not worth surfacing as leads.
@@ -152,6 +161,7 @@ const isBlockedDomain  = (applyLink) => matchesDomain(applyLink, BLOCKED_DOMAINS
 const preFilter = (raw) => {
   if (!raw.job_title || !raw.employer_name) return { pass: false, reason: 'MISSING_TITLE_OR_COMPANY' };
   if (!raw.job_apply_link) return { pass: false, reason: 'NO_APPLY_LINK' };
+  if (isBlockedPublisher(raw.job_publisher)) return { pass: false, reason: 'BLOCKED_PUBLISHER' };
   if (isGatedApplyLink(raw.job_apply_link)) return { pass: false, reason: 'GATED_APPLY_DOMAIN' };
   if (isBlockedDomain(raw.job_apply_link)) return { pass: false, reason: 'BLOCKED_DOMAIN' };
   if (!raw.job_is_remote) return { pass: false, reason: 'NOT_REMOTE' };
@@ -209,7 +219,7 @@ const fetchJSearchIndeed = async () => {
     return [];
   }
 
-  console.log(`\n  [JS] Pre-filtering ${rawJobs.length} leads (no Indeed/LinkedIn gated apply, remote only)...`);
+  console.log(`\n  [JS] Pre-filtering ${rawJobs.length} leads (no Indeed/LinkedIn gated apply, no ZipRecruiter/Jooble, remote only)...`);
   const passed = [];
   const failReasons = {};
   for (const raw of rawJobs) {
