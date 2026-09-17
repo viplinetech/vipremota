@@ -164,6 +164,23 @@ const COMPANIES = [
   { name: 'Float',         token: 'float'        },
   { name: 'Expensify',     token: 'expensify'    },
   { name: 'Dave',          token: 'dave'         },
+  // Batch 3 added and verified live
+  { name: 'Baseten',       token: 'baseten'      },
+  { name: 'Modal',         token: 'modal'        },
+  { name: 'Anyscale',      token: 'anyscale'     },
+  { name: 'Langfuse',      token: 'langfuse'     },
+  { name: 'Prefect',       token: 'prefect'      },
+  { name: 'Materialize',   token: 'materialize'  },
+  { name: 'Confluent',     token: 'confluent'    },
+  { name: 'Snowflake',     token: 'snowflake'    },
+  { name: 'Railway',       token: 'railway'      },
+  { name: 'Inngest',       token: 'inngest'      },
+  { name: 'Snyk',          token: 'snyk'         },
+  { name: 'Semgrep',       token: 'semgrep'      },
+  { name: '1Password',     token: '1password'    },
+  { name: 'Plaid',         token: 'plaid'        },
+  { name: 'Miro',          token: 'miro'         },
+  { name: 'Sentry',        token: 'sentry'       },
 ];
 
 // ── SALARY EXTRACTOR (same shape as leadExtractors.js extractFromAshby) ──────

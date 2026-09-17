@@ -287,6 +287,27 @@ const COMPANIES = [
   { name: 'JetBrains',           token: 'jetbrains'           },
   { name: 'MongoDB',             token: 'mongodb'             },
   { name: 'Cockroach Labs',      token: 'cockroachlabs'       },
+  // Batch 3 added and verified live
+  { name: 'Labelbox',            token: 'labelbox'            },
+  { name: 'Hightouch',           token: 'hightouch'           },
+  { name: 'Starburst',           token: 'starburst'           },
+  { name: 'Dremio',              token: 'dremio'              },
+  { name: 'Databricks',          token: 'databricks'          },
+  { name: 'StackBlitz',          token: 'stackblitz'          },
+  { name: 'Yugabyte',            token: 'yugabyte'            },
+  { name: 'Sendbird',            token: 'sendbird'            },
+  { name: 'Vonage',              token: 'vonage'              },
+  { name: 'Bandwidth',           token: 'bandwidth'           },
+  { name: 'Cybereason',          token: 'cybereason'          },
+  { name: 'Dashlane',            token: 'dashlane'            },
+  { name: 'Chime',               token: 'chime'               },
+  { name: 'Current',             token: 'current'             },
+  { name: 'Justworks',           token: 'justworks'           },
+  { name: 'Smartsheet',          token: 'smartsheet'          },
+  { name: 'ZoomInfo',            token: 'zoominfo'            },
+  { name: 'Buildkite',           token: 'buildkite'           },
+  { name: 'CircleCI',            token: 'circleci'            },
+  { name: 'JFrog',               token: 'jfrog'               },
 ];
 
 // ── SALARY EXTRACTOR ─────────────────────────────────────────────────────────
