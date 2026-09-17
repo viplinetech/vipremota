@@ -112,7 +112,10 @@ const BLOCKED_DOMAINS = [
   'stripe.com',
   'talents.studysmarter.co.uk',
   'toptal.com',
-  'uk.talent.com',
+  // Was 'uk.talent.com' only - broadened to the base domain per admin
+  // request so it also catches talent.com itself and every other regional
+  // subdomain (fr.talent.com, us.talent.com, etc.), not just the UK one.
+  'talent.com',
   'dailyremote.com',
   'monster.com',
   'remoterocketship.com',
