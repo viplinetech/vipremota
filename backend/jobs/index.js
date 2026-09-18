@@ -76,6 +76,11 @@ const { fetchRemoteIo } = require('./fetchers/remoteIo');
 // fetchers/ashby.js for the full "why auto-publish" reasoning and the
 // worldwide-location filter (only "global"/"worldwide" is trusted).
 const { fetchAshby } = require('./fetchers/ashby');
+// Tier 1 - Breezy HR ATS. 20four7VA (a real VA staffing agency, not a leads
+// aggregator) publishes a clean public JSON feed with a structured worldwide
+// flag on each posting - same trust level as Greenhouse/Ashby, so this
+// auto-publishes directly. See fetchers/breezy.js.
+const { fetchBreezy } = require('./fetchers/breezy');
 
 // ── FETCHER REGISTRY ──────────────────────────────────────────────────────────
 // Each entry: { name, fn, tier }
@@ -85,6 +90,7 @@ const FETCHERS = [
   { name: 'WorkingNomads',      fn: fetchWorkingNomads,      tier: 3 },
   { name: 'Greenhouse',         fn: fetchGreenhouse,         tier: 1 },
   { name: 'Ashby',              fn: fetchAshby,               tier: 1 },
+  { name: 'Breezy',             fn: fetchBreezy,              tier: 1 },
   { name: 'ScaleArmy',          fn: fetchScaleArmy,          tier: 1 },
   { name: 'TalentSafari',       fn: fetchTalentSafari,       tier: 1 },
   { name: 'TheGlobalTalentCo',  fn: fetchTheGlobalTalentCo,  tier: 1 },
