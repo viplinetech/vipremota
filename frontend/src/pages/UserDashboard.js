@@ -15,7 +15,7 @@ import { useTheme } from '../context/ThemeContext';
 import { isPushSupported, getPushPermission, enablePushNotifications, disablePushNotifications } from '../utils/pushNotifications';
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
-  PieChart, Pie, Cell, Legend,
+  PieChart, Pie, Cell,
   LineChart, Line, CartesianGrid,
 } from 'recharts';
 
@@ -1952,6 +1952,8 @@ export default function UserDashboard() {
           .dash-sidebar.open{display:flex!important;position:fixed;top:0;left:0;bottom:0;z-index:200;width:260px!important;}
           .dash-mobile-btn{display:flex!important;}
           .dash-charts-grid{grid-template-columns:1fr!important;}
+          .dash-piecard-row{flex-direction:column!important;align-items:stretch!important;}
+          .dash-piecard-row>div:first-child{margin:0 auto;}
           .dash-stats-grid{grid-template-columns:repeat(2,1fr)!important;}
           .dash-jobs-grid{grid-template-columns:1fr!important;}
           .dash-two-col{grid-template-columns:1fr!important;}
@@ -2433,15 +2435,35 @@ export default function UserDashboard() {
                   {jobCategoryChartData.length===0?(
                     <div style={{height:200,display:'flex',alignItems:'center',justifyContent:'center',color:t.textFaint,fontSize:13}}>Loading chart data…</div>
                   ):(
-                    <ResponsiveContainer width="100%" height={200}>
-                      <PieChart>
-                        <Pie data={jobCategoryChartData} cx="50%" cy="50%" innerRadius={55} outerRadius={80} paddingAngle={3} dataKey="value">
-                          {jobCategoryChartData.map((_,i)=><Cell key={i} fill={PIE_COLORS[i%PIE_COLORS.length]}/>)}
-                        </Pie>
-                        <Tooltip contentStyle={{background:t.bgCard,border:`1px solid ${t.border}`,borderRadius:'10px',color:t.text}} formatter={(v,name,props)=>[props.payload.name,'Category']}/>
-                        <Legend iconType="circle" iconSize={8} wrapperStyle={{fontSize:'12px',color:t.textMuted}}/>
-                      </PieChart>
-                    </ResponsiveContainer>
+                    // Custom side-by-side layout instead of recharts' built-in
+                    // <Legend> - that one shares the same fixed-height box as
+                    // the pie itself, so with no niche selected (every
+                    // category shows up, longer names and all) the legend
+                    // text wraps and crowds straight into the chart. This
+                    // gives the write-up its own column that can wrap/scroll
+                    // freely without ever touching the pie, however many
+                    // categories there are.
+                    <div className="dash-piecard-row" style={{display:'flex',alignItems:'center',gap:20}}>
+                      <div style={{width:150,height:150,flexShrink:0}}>
+                        <ResponsiveContainer width="100%" height="100%">
+                          <PieChart>
+                            <Pie data={jobCategoryChartData} cx="50%" cy="50%" innerRadius={45} outerRadius={70} paddingAngle={3} dataKey="value">
+                              {jobCategoryChartData.map((_,i)=><Cell key={i} fill={PIE_COLORS[i%PIE_COLORS.length]}/>)}
+                            </Pie>
+                            <Tooltip contentStyle={{background:t.bgCard,border:`1px solid ${t.border}`,borderRadius:'10px',color:t.text}} formatter={(v,name,props)=>[props.payload.name,'Category']}/>
+                          </PieChart>
+                        </ResponsiveContainer>
+                      </div>
+                      <div style={{flex:1,minWidth:0,display:'flex',flexDirection:'column',gap:10,maxHeight:200,overflowY:'auto'}}>
+                        {jobCategoryChartData.map((d,i)=>(
+                          <div key={d.name} style={{display:'flex',alignItems:'center',gap:8,fontSize:12.5}}>
+                            <span style={{width:9,height:9,borderRadius:'50%',background:PIE_COLORS[i%PIE_COLORS.length],flexShrink:0}}/>
+                            <span style={{color:t.text,fontWeight:600,flex:1,minWidth:0,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{d.name}</span>
+                            <span style={{color:t.textMuted,flexShrink:0}}>{d.value}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
                   )}
                 </div>
 
