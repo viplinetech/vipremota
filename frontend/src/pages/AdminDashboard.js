@@ -1,7 +1,7 @@
 // At the top with other imports:
 import BatchJobImporter from '../components/BatchJobImporter';
 import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import ReactQuill from 'react-quill-new';
 import 'react-quill-new/dist/quill.snow.css';
 import { LEGAL_TABS, legalSectionsToHtml } from './TermsPrivacyPage';
@@ -563,7 +563,7 @@ const ApproveModal = ({ application, onClose, onApprove, onReject, t, saving }) 
 
 // ─── NEW: USER EDIT MODAL ─────────────────────────────────────────────────────
 const UserEditModal = ({ user, onClose, onSaved, t }) => {
-  const [tab,        setTab]        = useState('plan');
+  const [tab,        setTab]        = useState('overview');
   const [plan,       setPlan]       = useState(user?.subscription_plan||'trial');
   const [expiry,     setExpiry]     = useState('');
   const [bonusAmt,   setBonusAmt]   = useState('');
@@ -573,6 +573,33 @@ const UserEditModal = ({ user, onClose, onSaved, t }) => {
   const [saving,     setSaving]     = useState(false);
   const [done,       setDone]       = useState('');
   const [editName,   setEditName]   = useState(user?.full_name||user?.name||'');
+
+  // Full professional profile - CVs generated, cover letters, applications,
+  // saved jobs, referrals, wallet balance - none of which lives on the
+  // plain user row, so it's a separate fetch per open rather than baked
+  // into the users list (which stays light for the table view).
+  const [details,        setDetails]        = useState(null);
+  const [detailsLoading, setDetailsLoading] = useState(false);
+  const [detailsError,   setDetailsError]   = useState('');
+
+  useEffect(() => {
+    if (!user?.id) return;
+    setTab('overview');
+    setDetails(null);
+    setDetailsError('');
+    setDetailsLoading(true);
+    (async () => {
+      try {
+        const res = await fetch(`${API}/admin/users/${user.id}/details`, { headers: authHeaders() });
+        if (!res.ok) throw new Error((await res.json()).message || 'Failed to load user details');
+        setDetails(await res.json());
+      } catch (e) {
+        setDetailsError(e.message);
+      } finally {
+        setDetailsLoading(false);
+      }
+    })();
+  }, [user?.id]);
 
   if (!user) return null;
 
@@ -590,10 +617,11 @@ const UserEditModal = ({ user, onClose, onSaved, t }) => {
   };
 
   const TABS = [
-    { id:'plan',    label:'📋 Plan & Subscription' },
-    { id:'bonus',   label:'🎁 Give Bonus Credit' },
-    { id:'message', label:'💬 Send Message' },
-    { id:'account', label:'🔒 Account Control' },
+    { id:'overview', label:'📊 Overview' },
+    { id:'plan',     label:'📋 Plan & Subscription' },
+    { id:'bonus',    label:'🎁 Give Bonus Credit' },
+    { id:'message',  label:'💬 Send Message' },
+    { id:'account',  label:'🔒 Account Control' },
   ];
 
   return (
@@ -627,6 +655,83 @@ const UserEditModal = ({ user, onClose, onSaved, t }) => {
       {done && (
         <div style={{ background:t.successBg, border:`1px solid ${t.success}`, borderRadius:10, padding:'10px 14px', marginBottom:16, color:t.success, fontSize:13, fontWeight:600 }}>
           ✅ {done==='upgrade-plan'?'Plan updated successfully!':done==='give-bonus'?'Bonus credit added!':done==='send-message'?'Message sent!':done==='toggle-suspend'?'Account status updated!':done==='edit-name'?'Name updated!':'Done!'}
+        </div>
+      )}
+
+      {/* ── TAB: Overview ── */}
+      {tab==='overview' && (
+        <div>
+          {detailsLoading && <div style={{ textAlign:'center', padding:'24px 0', color:t.textMuted, fontSize:13 }}>Loading full profile...</div>}
+          {detailsError && <div style={{ background:t.dangerBg, border:`1px solid ${t.danger}`, borderRadius:10, padding:'10px 14px', marginBottom:16, color:t.danger, fontSize:13 }}>⚠️ {detailsError}</div>}
+          {details && (() => {
+            const d = details.user;
+            const s = details.stats;
+            const expired = d.subscription_expires && new Date(d.subscription_expires) < new Date();
+            const StatBox = ({ label, value, icon }) => (
+              <div style={{ background:t.bg, border:`1px solid ${t.border}`, borderRadius:10, padding:'12px 14px' }}>
+                <div style={{ fontSize:11, color:t.textMuted, marginBottom:4 }}>{icon} {label}</div>
+                <div style={{ fontSize:20, fontWeight:800, color:t.text }}>{value}</div>
+              </div>
+            );
+            return (
+              <div>
+                {/* Subscription status */}
+                <div style={{ background: expired ? t.dangerBg : t.successBg, border:`1px solid ${expired ? t.danger : t.success}`, borderRadius:12, padding:16, marginBottom:16 }}>
+                  <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', gap:10, flexWrap:'wrap' }}>
+                    <div>
+                      <div style={{ fontSize:14, fontWeight:700, color: expired ? t.danger : t.success, marginBottom:4 }}>
+                        {expired ? '⚠️ Subscription Expired' : '✅ Subscription Active'}
+                      </div>
+                      <div style={{ fontSize:12, color:t.textMuted }}>
+                        {d.subscription_expires ? `${expired ? 'Expired' : 'Renews/expires'} ${fmtDate(d.subscription_expires)}` : 'No expiry date set (trial or lifetime)'}
+                      </div>
+                    </div>
+                    <PlanBadge plan={d.subscription_plan||'trial'} t={t} />
+                  </div>
+                </div>
+
+                {/* Activity stats grid */}
+                <div style={{ display:'grid', gridTemplateColumns:'repeat(3,1fr)', gap:10, marginBottom:16 }}>
+                  <StatBox label="CVs Generated"  icon="📄" value={s.cv_count} />
+                  <StatBox label="Cover Letters"  icon="✉️" value={s.cover_letter_count} />
+                  <StatBox label="Jobs Applied"   icon="💼" value={s.applications_count} />
+                  <StatBox label="Saved Jobs"     icon="🔖" value={s.saved_jobs_count} />
+                  <StatBox label="Referrals"      icon="👥" value={s.referrals_count} />
+                  <StatBox label="Wallet Balance" icon="💰" value={fmt(s.wallet_balance)} />
+                </div>
+
+                {/* Account meta */}
+                <div style={{ background:t.bg, border:`1px solid ${t.border}`, borderRadius:10, padding:'12px 14px', marginBottom:16, fontSize:12, color:t.textMuted, display:'grid', gridTemplateColumns:'1fr 1fr', gap:8 }}>
+                  <div>Joined: <span style={{ color:t.text, fontWeight:600 }}>{fmtDate(d.created_at)}</span></div>
+                  <div>Last seen: <span style={{ color:t.text, fontWeight:600 }}>{d.last_seen_at ? fmtDate(d.last_seen_at) : 'Never'}</span></div>
+                  <div>Onboarding: <span style={{ color:t.text, fontWeight:600 }}>{d.onboarding_complete ? 'Complete' : 'Incomplete'}</span></div>
+                  <div>Verified: <span style={{ color:t.text, fontWeight:600 }}>{d.is_verified ? 'Yes' : 'No'}</span></div>
+                  <div>Account: <span style={{ color: d.is_suspended ? t.danger : t.success, fontWeight:600 }}>{d.is_suspended ? 'Suspended' : 'Active'}</span></div>
+                  <div>Type: <span style={{ color:t.text, fontWeight:600, textTransform:'capitalize' }}>{d.user_type || (d.inf_application_status ? 'Influencer' : 'Job Seeker')}</span></div>
+                </div>
+
+                {/* Recent applications */}
+                <div>
+                  <div style={{ fontSize:13, fontWeight:700, color:t.text, marginBottom:8 }}>Recent Applications</div>
+                  {(details.recent_applications||[]).length === 0 ? (
+                    <div style={{ fontSize:12, color:t.textMuted, padding:'8px 0' }}>No applications yet.</div>
+                  ) : (
+                    <div style={{ display:'flex', flexDirection:'column', gap:6 }}>
+                      {details.recent_applications.map(a => (
+                        <div key={a.id} style={{ display:'flex', justifyContent:'space-between', alignItems:'center', padding:'8px 10px', background:t.bg, border:`1px solid ${t.border}`, borderRadius:8, fontSize:12 }}>
+                          <span style={{ color:t.text, fontWeight:600 }}>{a.jobs?.title || 'Untitled role'} {a.jobs?.company ? `@ ${a.jobs.company}` : ''}</span>
+                          <span style={{ display:'flex', alignItems:'center', gap:8 }}>
+                            <span style={{ color:t.textMuted, textTransform:'capitalize' }}>{a.status}</span>
+                            <span style={{ color:t.textFaint }}>{fmtDate(a.applied_at)}</span>
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })()}
         </div>
       )}
 
@@ -1241,7 +1346,7 @@ const OverviewSection = ({ t, onNavigate }) => {
         <StatCard label="Total Jobs"          value={stats.total_jobs||stats.totalJobs||0}                                  sub={`${stats.active_jobs||stats.activeJobs||0} active`}      icon="💼" color={t.accent} t={t} />
         <StatCard label="Influencers"         value={stats.total_influencers||stats.totalInfluencers||0}                     sub={`${stats.pending_applications||stats.pendingApplications||0} pending`} icon="⭐" color={t.purple} t={t} />
         <StatCard label="Pending Withdrawals" value={stats.pending_withdrawals||stats.pendingWithdrawals||0}                 sub={`${fmtShort(pendingAmount)} total`}                     icon="💸" color={t.danger} t={t} />
-        <div onClick={()=>onNavigate?.('jobs')} style={{ cursor:'pointer' }}>
+        <div onClick={()=>onNavigate?.('jobs?status=expired')} style={{ cursor:'pointer' }}>
           <StatCard label="Expired Jobs"      value={stats.expired_jobs||stats.expiredJobs||0}                              sub="Awaiting cleanup"                                       icon="⏰" color={t.textMuted} t={t} />
         </div>
         <div onClick={()=>onNavigate?.('job-leads')} style={{ cursor:'pointer' }}>
@@ -2922,11 +3027,15 @@ const KnowledgeBaseSection = ({ t }) => {
 
 // ─── JOBS SECTION ─────────────────────────────────────────────────────────────
 const JobsSection = ({ t }) => {
+  // The Overview page's "Expired Jobs" stat card links here as
+  // /admin/dashboard/jobs?status=expired so clicking it actually lands on
+  // the filtered view, not just the Jobs tab in general.
+  const initialStatus = new URLSearchParams(useLocation().search).get('status') || 'all';
   const [jobs,setJobs]=useState([]);
   const [loading,setLoading]=useState(true);
   const [error,setError]=useState('');
   const [search,setSearch]=useState('');
-  const [filterStatus,setFilterStatus]=useState('all');
+  const [filterStatus,setFilterStatus]=useState(initialStatus);
   const [actionLoading,setActionLoading]=useState({});
   const [selected,setSelected]=useState(new Set());
   const [bulkBusy,setBulkBusy]=useState(null);

@@ -179,6 +179,53 @@ router.get('/users', adminProtect, requirePermission('users'), async (req, res) 
   }
 });
 
+// GET /api/admin/users/:id/details — full professional profile for the
+// "Manage" modal: the plain user row plus every count an admin actually
+// needs to judge account health at a glance (CVs generated, cover letters,
+// applications, saved jobs, referrals, wallet balance) - none of this lives
+// on the user row itself, so it's pulled from cv_history/job_applications/
+// saved_jobs/referrals in parallel rather than one at a time.
+router.get('/users/:id/details', adminProtect, requirePermission('users'), async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const { data: user, error: userErr } = await supabase
+      .from('users')
+      .select('id, name, email, whatsapp, subscription_plan, subscription_expires, user_type, is_verified, is_suspended, onboarding_complete, created_at, last_seen_at, credits, my_referral_code, inf_application_status')
+      .eq('id', id)
+      .single();
+
+    if (userErr || !user) return res.status(404).json({ message: 'User not found' });
+
+    const [
+      cvCount, coverLetterCount, applicationsCount, savedJobsCount, referralsCount, recentApplications,
+    ] = await Promise.all([
+      supabase.from('cv_history').select('id', { count: 'exact', head: true }).eq('user_id', id).in('doc_type', ['cv', 'cvprompt']),
+      supabase.from('cv_history').select('id', { count: 'exact', head: true }).eq('user_id', id).eq('doc_type', 'coverletter'),
+      supabase.from('job_applications').select('id', { count: 'exact', head: true }).eq('user_id', id),
+      supabase.from('saved_jobs').select('id', { count: 'exact', head: true }).eq('user_id', id),
+      supabase.from('referrals').select('id', { count: 'exact', head: true }).eq('referrer_id', id),
+      supabase.from('job_applications').select('id, status, applied_at, jobs(title, company)').eq('user_id', id).order('applied_at', { ascending: false }).limit(5),
+    ]);
+
+    res.json({
+      message: 'User details retrieved',
+      user,
+      stats: {
+        cv_count:             cvCount.count || 0,
+        cover_letter_count:   coverLetterCount.count || 0,
+        applications_count:   applicationsCount.count || 0,
+        saved_jobs_count:     savedJobsCount.count || 0,
+        referrals_count:      referralsCount.count || 0,
+        wallet_balance:       user.credits || 0,
+      },
+      recent_applications: recentApplications.data || [],
+    });
+  } catch (err) {
+    res.status(500).json({ message: 'Server error fetching user details', error: err.message });
+  }
+});
+
 // GET /api/admin/influencers
 router.get('/influencers', adminProtect, requirePermission('influencers'), async (req, res) => {
   try {
