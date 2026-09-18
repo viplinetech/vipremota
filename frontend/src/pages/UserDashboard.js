@@ -1245,7 +1245,12 @@ export default function UserDashboard() {
       return;
     }
 
-    // Try sessionStorage pending job (came from landing page)
+    // sessionStorage pending job (came from the public teaser/share page) is
+    // deliberately stripped - title/category/description only, no company or
+    // apply_link (the teaser must never show those before signup). Use it only
+    // as an instant preview while the real record loads from the API below -
+    // never as the modal's final data, or Apply/company end up permanently
+    // blank for anyone who arrives via that flow.
     const raw = sessionStorage.getItem('vr-pending-job');
     if (raw) {
       try {
@@ -1254,7 +1259,6 @@ export default function UserDashboard() {
           setJobModal(pending);
           setCvChoice(null);
           setActiveNav('jobs');
-          return;
         }
       } catch(e) {}
     }
