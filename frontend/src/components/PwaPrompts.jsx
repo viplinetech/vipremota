@@ -30,7 +30,7 @@ const PromptCard = ({ variant, icon, title, message, mobileMessage, primaryLabel
         .vr-pwa-card {
           width: calc(100vw - 24px) !important; max-width: 300px !important;
           padding: 12px 14px !important; gap: 10px !important; border-radius: 14px !important;
-          ${variant === 'update' ? 'top: max(12px, env(safe-area-inset-top)) !important;' : 'bottom: max(12px, env(safe-area-inset-bottom)) !important;'}
+          ${variant === 'update' ? 'top: max(76px, calc(env(safe-area-inset-top) + 76px)) !important;' : 'bottom: max(12px, env(safe-area-inset-bottom)) !important;'}
         }
         .vr-pwa-icon { width: 30px !important; height: 30px !important; font-size: 15px !important; border-radius: 9px !important; }
         .vr-pwa-title { font-size: 13px !important; }
@@ -43,7 +43,9 @@ const PromptCard = ({ variant, icon, title, message, mobileMessage, primaryLabel
       className="vr-pwa-card"
       style={{
         position: 'fixed', left: '50%', transform: 'translateX(-50%)', zIndex: 1000,
-        [variant === 'update' ? 'top' : 'bottom']: '20px',
+        // "update" sits below the fixed dashboard header (64px tall) instead
+        // of overlapping it - "install" stays anchored to the bottom.
+        [variant === 'update' ? 'top' : 'bottom']: variant === 'update' ? '92px' : '20px',
         width: '360px', maxWidth: 'calc(100vw - 32px)',
         display: 'flex', flexDirection: 'column', gap: '12px',
         padding: '16px 18px', borderRadius: '16px',
