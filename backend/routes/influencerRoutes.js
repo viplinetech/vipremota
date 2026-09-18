@@ -133,9 +133,13 @@ router.post('/apply', protect, async (req, res) => {
     // Check if already applied
     const { data: existingUser } = await supabase
       .from('users')
-      .select('inf_application_status')
+      .select('inf_application_status, inf_banned')
       .eq('id', userId)
       .single();
+
+    if (existingUser?.inf_banned) {
+      return res.status(403).json({ message: 'Your account is not eligible to apply as an influencer. Contact support if you believe this is a mistake.' });
+    }
 
     if (existingUser && ['pending', 'approved'].includes(existingUser.inf_application_status)) {
       return res.status(400).json({ message: `You already have an application with status: ${existingUser.inf_application_status}` });

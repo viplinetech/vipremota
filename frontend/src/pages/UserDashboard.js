@@ -1136,6 +1136,17 @@ export default function UserDashboard() {
   const [showPwModal,setShowPwModal]       = useState(false);
   const [settingsTab,setSettingsTab]       = useState('profile');
   useEffect(() => { if (settingsTab === 'influencer' && isInfluencer) setSettingsTab('profile'); }, [settingsTab, isInfluencer]);
+  // Keeps the active settings tab scrolled into view - on a narrow screen
+  // the tab bar scrolls horizontally rather than wrapping/hiding, but the
+  // active tab (e.g. jumped to via the profile-completion checklist links)
+  // needs to actually be visible, not just technically in the scroll range.
+  const settingsTabBarRef = useRef(null);
+  useEffect(() => {
+    const bar = settingsTabBarRef.current;
+    if (!bar) return;
+    const activeBtn = bar.querySelector(`[data-tab="${settingsTab}"]`);
+    if (activeBtn) activeBtn.scrollIntoView({ behavior:'smooth', inline:'center', block:'nearest' });
+  }, [settingsTab]);
   const [profileChecklistCollapsed,setProfileChecklistCollapsed] = useState(false);
   const [pwForm,setPwForm]                 = useState({current:'',newPw:'',confirm:''});
   const [pwShowCurrent,setPwShowCurrent]   = useState(false);
@@ -1899,6 +1910,28 @@ export default function UserDashboard() {
           cursor:pointer;transition:all 0.2s;font-family:inherit;
         }
         .dash-btn-outline:hover{border-color:${t.accent};color:${t.accent};}
+        /* Settings sub-tab bar - scrolls horizontally rather than wrapping
+           or clipping, with a fade on each edge so a mobile screen doesn't
+           read as "the tabs just stop here" when there are more off-screen. */
+        .dash-settings-tabbar-wrap{position:relative;margin-bottom:24px;}
+        .dash-settings-tabbar{
+          display:flex;gap:6px;overflow-x:auto;scroll-behavior:smooth;
+          scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch;
+          padding:2px 2px 6px;
+        }
+        .dash-settings-tabbar::-webkit-scrollbar{display:none;}
+        .dash-settings-tabbar-wrap::before,.dash-settings-tabbar-wrap::after{
+          content:'';position:absolute;top:0;bottom:6px;width:28px;pointer-events:none;
+          z-index:1;transition:opacity 0.2s;
+        }
+        .dash-settings-tabbar-wrap::before{left:0;background:linear-gradient(90deg,${t.bg},transparent);}
+        .dash-settings-tabbar-wrap::after{right:0;background:linear-gradient(270deg,${t.bg},transparent);}
+        .dash-settings-tab{
+          display:flex;align-items:center;gap:7px;padding:9px 18px;
+          border-radius:24px;cursor:pointer;font-family:inherit;
+          font-size:13px;font-weight:600;white-space:nowrap;flex-shrink:0;
+          transition:all 0.15s;scroll-snap-align:start;
+        }
         ::-webkit-scrollbar{width:4px;}
         .vr-job-desc{font-size:14px;color:${t.textMuted};line-height:1.85;}
         .vr-job-desc h1,.vr-job-desc h2,.vr-job-desc h3,.vr-job-desc h4{color:${t.text};font-weight:700;margin:20px 0 8px;font-size:15px;}
@@ -1941,11 +1974,14 @@ export default function UserDashboard() {
           .dash-header{padding:0 12px!important;gap:8px!important;}
           .dash-header-right{gap:6px!important;}
           .dash-theme-toggle{padding:8px 10px!important;}
+          .dash-settings-tab{padding:8px 14px!important;font-size:12.5px!important;}
         }
         @media(max-width:400px){
           .dash-header{padding:0 8px!important;gap:6px!important;}
           .dash-header-right{gap:4px!important;}
           .dash-theme-toggle{padding:7px 9px!important;}
+          .dash-settings-tab{padding:7px 12px!important;font-size:12px!important;gap:5px!important;}
+          .dash-settings-tab span{font-size:13px!important;}
         }
         @media(min-width:769px){.dash-mobile-btn{display:none!important;}}
       `}</style>
@@ -3650,21 +3686,22 @@ export default function UserDashboard() {
                 </div>
               )}
 
-              {/* Tab bar */}
-              <div style={{display:'flex',gap:4,marginBottom:24,overflowX:'auto',paddingBottom:4,scrollbarWidth:'none',WebkitOverflowScrolling:'touch'}}>
-                {SETTING_TABS.map(tab=>(
-                  <button key={tab.id} onClick={()=>setSettingsTab(tab.id)} style={{
-                    display:'flex',alignItems:'center',gap:7,padding:'9px 18px',
-                    borderRadius:24,cursor:'pointer',fontFamily:'inherit',
-                    fontSize:13,fontWeight:600,whiteSpace:'nowrap',flexShrink:0,
-                    border:`1.5px solid ${settingsTab===tab.id?t.accent:t.border}`,
-                    background:settingsTab===tab.id?t.accent:'none',
-                    color:settingsTab===tab.id?'#fff':t.textMuted,
-                    transition:'all 0.15s',
-                  }}>
-                    <span style={{fontSize:15}}>{tab.icon}</span>{tab.label}
-                  </button>
-                ))}
+              {/* Tab bar - horizontally scrollable on narrow screens, with a
+                  fade on each edge as a visible hint that there's more to
+                  scroll to (a plain overflow:auto with no cue reads as "the
+                  list just ends here" on mobile). */}
+              <div className="dash-settings-tabbar-wrap">
+                <div ref={settingsTabBarRef} className="dash-settings-tabbar">
+                  {SETTING_TABS.map(tab=>(
+                    <button key={tab.id} data-tab={tab.id} onClick={()=>setSettingsTab(tab.id)} className="dash-settings-tab" style={{
+                      border:`1.5px solid ${settingsTab===tab.id?t.accent:t.border}`,
+                      background:settingsTab===tab.id?t.accent:'none',
+                      color:settingsTab===tab.id?'#fff':t.textMuted,
+                    }}>
+                      <span style={{fontSize:15}}>{tab.icon}</span>{tab.label}
+                    </button>
+                  ))}
+                </div>
               </div>
 
               {/* ── TAB: PROFILE ── */}

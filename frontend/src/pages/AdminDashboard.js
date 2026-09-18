@@ -189,7 +189,7 @@ const BulkActionBar = ({ t, count, total, onSelectAllTotal, onClear, actions, bu
 };
 
 const StatusDot = ({ status, t }) => {
-  const cfg = { active:t.success, trial:t.purple, expired:t.danger, inactive:t.textMuted, pending:t.gold, paid:t.success, approved:t.success, rejected:t.danger, suspended:t.danger };
+  const cfg = { active:t.success, trial:t.purple, expired:t.danger, inactive:t.textMuted, pending:t.gold, paid:t.success, approved:t.success, rejected:t.danger, suspended:t.danger, paused:t.gold, banned:t.danger };
   return (
     <span style={{ display:'inline-flex', alignItems:'center', gap:5 }}>
       <span style={{ width:7, height:7, borderRadius:'50%', background:cfg[status]||t.textMuted, flexShrink:0 }} />
@@ -908,6 +908,34 @@ const InfluencerViewModal = ({ influencer, onClose, onSaveCommission, onAddBonus
     finally { setSaving(false); }
   };
 
+  const isPaused = inf.status === 'paused';
+
+  const pauseOrResume = async () => {
+    const action = isPaused ? 'resume' : 'pause';
+    if (!isPaused && !window.confirm(`Temporarily pause ${name}'s influencer access?\n\nTheir coupon code will stop applying a discount and no new commissions will be tracked. Their commission rate, coupon code, and earnings history are all kept - this can be reversed anytime.`)) return;
+    setSaving(true);
+    try {
+      const res = await fetch(`${API}/admin/influencers/${influencer.id}/${action}`, { method:'POST', headers:authHeaders() });
+      if (!res.ok) { const d=await res.json(); throw new Error(d.message||'Failed'); }
+      onRevoke && onRevoke();
+      setDone(isPaused ? '✅ Influencer access resumed.' : '⏸ Influencer access paused.');
+    } catch(e) { alert(e.message); }
+    finally { setSaving(false); }
+  };
+
+  const ban = async () => {
+    if (!window.confirm(`Permanently BAN ${name} from being an influencer?\n\nThis deletes their commission rate, coupon code, and earnings record, unlocks their name field, AND blocks them from ever submitting a new influencer application again. This is more severe than Revoke and cannot be undone.`)) return;
+    setSaving(true);
+    try {
+      const res = await fetch(`${API}/admin/influencers/${influencer.id}/ban`, { method:'POST', headers:authHeaders() });
+      if (!res.ok) { const d=await res.json(); throw new Error(d.message||'Failed'); }
+      onRevoke && onRevoke();
+      setDone('⛔ Influencer permanently banned.');
+      setTimeout(onClose, 1400);
+    } catch(e) { alert(e.message); }
+    finally { setSaving(false); }
+  };
+
   return (
     <ModalWrap onClose={onClose} t={t} maxWidth={580}>
       <ModalHeader title={`Influencer: ${name}`} onClose={onClose} t={t} />
@@ -1047,21 +1075,53 @@ const InfluencerViewModal = ({ influencer, onClose, onSaveCommission, onAddBonus
         </div>
       )}
 
-      {/* ── Danger Zone: Revoke Influencer Status ── */}
+      {/* ── Danger Zone: Pause / Revoke / Ban ── */}
       {tab==='danger' && (
         <div>
-          <div style={{ background:t.dangerBg, border:`1px solid ${t.danger}`, borderRadius:12, padding:16, marginBottom:20 }}>
-            <div style={{ fontSize:14, fontWeight:700, color:t.danger, marginBottom:6 }}>⚠️ This permanently removes {name}'s influencer status</div>
+          {/* Reversible: Pause / Resume */}
+          <div style={{ background:isPaused?t.goldBg:t.bg, border:`1px solid ${isPaused?t.gold:t.border}`, borderRadius:12, padding:16, marginBottom:14 }}>
+            <div style={{ fontSize:14, fontWeight:700, color:isPaused?t.gold:t.text, marginBottom:6 }}>
+              {isPaused ? '⏸ Access is currently paused' : 'Temporarily pause access'}
+            </div>
+            <ul style={{ margin:0, paddingLeft:18, fontSize:12, color:t.textMuted, lineHeight:1.8 }}>
+              <li>Reversible - resume access anytime, nothing is deleted</li>
+              <li>Coupon code stops applying a discount while paused</li>
+              <li>No new referral commissions are tracked while paused</li>
+              <li>Commission rate, coupon code, and earnings history stay intact</li>
+            </ul>
+          </div>
+          <button onClick={pauseOrResume} disabled={saving}
+            style={{ width:'100%', padding:'12px', borderRadius:10, border:`1px solid ${isPaused?t.success:t.gold}`, background:isPaused?t.successBg:t.goldBg, color:isPaused?t.success:t.gold, cursor:saving?'wait':'pointer', fontSize:14, fontWeight:700, marginBottom:24 }}>
+            {saving?'⏳ Working...':isPaused?'✅ Resume Influencer Access':'⏸ Pause Influencer Access'}
+          </button>
+
+          {/* Revoke - permanent removal, but reapplication allowed */}
+          <div style={{ background:t.dangerBg, border:`1px solid ${t.danger}`, borderRadius:12, padding:16, marginBottom:14 }}>
+            <div style={{ fontSize:14, fontWeight:700, color:t.danger, marginBottom:6 }}>⚠️ Revoke: removes {name}'s influencer status</div>
             <ul style={{ margin:0, paddingLeft:18, fontSize:12, color:t.textMuted, lineHeight:1.8 }}>
               <li>Deletes their commission rate, coupon code, and earnings record</li>
               <li>Downgrades their account back to a plain jobseeker</li>
               <li>Unlocks their name field (was locked for payout-fraud protection)</li>
-              <li>They would need to submit a brand new application to become an influencer again</li>
+              <li>They may submit a brand new application to become an influencer again</li>
             </ul>
           </div>
           <button onClick={revoke} disabled={saving}
-            style={{ width:'100%', padding:'12px', borderRadius:10, border:`1px solid ${t.danger}`, background:t.dangerBg, color:t.danger, cursor:saving?'wait':'pointer', fontSize:14, fontWeight:700 }}>
-            {saving?'⏳ Revoking...':'🗑 Revoke Influencer Status'}
+            style={{ width:'100%', padding:'12px', borderRadius:10, border:`1px solid ${t.danger}`, background:t.dangerBg, color:t.danger, cursor:saving?'wait':'pointer', fontSize:14, fontWeight:700, marginBottom:24 }}>
+            {saving?'⏳ Working...':'🗑 Revoke Influencer Status'}
+          </button>
+
+          {/* Ban - permanent, blocks reapplication */}
+          <div style={{ background:t.dangerBg, border:`2px solid ${t.danger}`, borderRadius:12, padding:16, marginBottom:14 }}>
+            <div style={{ fontSize:14, fontWeight:800, color:t.danger, marginBottom:6 }}>⛔ Ban: everything Revoke does, permanently</div>
+            <ul style={{ margin:0, paddingLeft:18, fontSize:12, color:t.textMuted, lineHeight:1.8 }}>
+              <li>Same as Revoke, plus: they can never submit a new influencer application again</li>
+              <li>Use this for fraud, abuse, or policy violations - not routine offboarding</li>
+              <li>Cannot be undone</li>
+            </ul>
+          </div>
+          <button onClick={ban} disabled={saving}
+            style={{ width:'100%', padding:'12px', borderRadius:10, border:'none', background:t.danger, color:'#fff', cursor:saving?'wait':'pointer', fontSize:14, fontWeight:700 }}>
+            {saving?'⏳ Working...':'⛔ Permanently Ban Influencer'}
           </button>
         </div>
       )}

@@ -874,6 +874,21 @@ export default function InfluencerDashboard() {
         {/* MAIN CONTENT */}
         <main style={{flex:1,padding:'32px 28px',overflowX:'hidden',minWidth:0}}>
 
+          {/* Shown on every tab while an admin has temporarily paused this
+              account - reversible, so this is a plain informational notice
+              rather than an error state. Coupon/commission tracking is
+              already switched off server-side (influencer_profiles.status),
+              this banner just makes sure the reason is never a mystery. */}
+          {influencerProfile?.status==='paused' && (
+            <div style={{background:`${t.gold}12`,border:`1px solid ${t.gold}40`,borderRadius:14,padding:'14px 18px',marginBottom:24,display:'flex',alignItems:'flex-start',gap:12}}>
+              <span style={{fontSize:20,flexShrink:0}}>⏸</span>
+              <div>
+                <div style={{fontSize:14,fontWeight:700,color:t.gold,marginBottom:3}}>Your influencer access is temporarily paused</div>
+                <div style={{fontSize:13,color:t.textMuted,lineHeight:1.6}}>Your coupon code will not apply a discount and new referral commissions will not be tracked while this is in effect. Your commission rate, coupon code, and earnings history are all safely preserved, and everything will resume automatically once access is reinstated. If you have questions, please contact support.</div>
+              </div>
+            </div>
+          )}
+
           {/* OVERVIEW */}
           {activeNav==='overview'&&(
             <div className="inf-fade">

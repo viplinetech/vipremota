@@ -376,6 +376,88 @@ router.delete('/influencers/:id/revoke', adminProtect, requirePermission('influe
   }
 });
 
+// POST /api/admin/influencers/:id/pause — reversible, temporary hold. Their
+// coupon code and commission attribution both key off influencer_profiles.
+// status === 'active' already (see paymentController.js's coupon-validate,
+// initializePayment and walletSubscribe checks) - setting it to 'paused'
+// switches all of that off with no other code changes needed, while
+// keeping their commission rate, coupon code, and earnings history intact
+// for when they're resumed. Distinct from /revoke (which deletes their
+// profile entirely) and /ban (permanent, see below).
+router.post('/influencers/:id/pause', adminProtect, requirePermission('influencers'), async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { data: inf } = await supabase.from('influencer_profiles').select('user_id').eq('id', id).single();
+    if (!inf) return res.status(404).json({ message: 'Influencer not found' });
+
+    const { error } = await supabase.from('influencer_profiles').update({ status: 'paused' }).eq('id', id);
+    if (error) return res.status(500).json({ message: 'Error pausing influencer', error: error.message });
+
+    await insertNotification(inf.user_id, 'account', 'Your Influencer Access Has Been Paused',
+      'Your VipRemota influencer access has been temporarily paused by our team. Your coupon code will not apply a discount and new referral commissions will not be tracked while this is in effect. Your commission rate, coupon code, and earnings history are all safely preserved, and everything will resume normally once your access is reinstated. If you have questions, please contact support.',
+      { action: 'influencer_paused' });
+
+    res.json({ message: 'Influencer access paused' });
+  } catch (err) {
+    console.error('[pause influencer] error:', err.message);
+    res.status(500).json({ message: 'Server error pausing influencer' });
+  }
+});
+
+// POST /api/admin/influencers/:id/resume — reverses /pause.
+router.post('/influencers/:id/resume', adminProtect, requirePermission('influencers'), async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { data: inf } = await supabase.from('influencer_profiles').select('user_id').eq('id', id).single();
+    if (!inf) return res.status(404).json({ message: 'Influencer not found' });
+
+    const { error } = await supabase.from('influencer_profiles').update({ status: 'active' }).eq('id', id);
+    if (error) return res.status(500).json({ message: 'Error resuming influencer', error: error.message });
+
+    await insertNotification(inf.user_id, 'account', 'Your Influencer Access Has Been Restored',
+      'Good news - your VipRemota influencer access has been reinstated. Your coupon code is active again and new referral commissions will be tracked as usual.',
+      { action: 'influencer_resumed' });
+
+    res.json({ message: 'Influencer access resumed' });
+  } catch (err) {
+    console.error('[resume influencer] error:', err.message);
+    res.status(500).json({ message: 'Server error resuming influencer' });
+  }
+});
+
+// POST /api/admin/influencers/:id/ban — permanent. Does everything /revoke
+// does (deletes their influencer_profiles row, downgrades the user back to
+// a plain jobseeker) PLUS sets users.inf_banned so they can never submit a
+// new influencer application again (checked in influencerRoutes.js's
+// apply-to-become-an-influencer route) - unlike /revoke, which explicitly
+// allows a fresh application later.
+router.post('/influencers/:id/ban', adminProtect, requirePermission('influencers'), async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { data: inf } = await supabase.from('influencer_profiles').select('user_id').eq('id', id).single();
+    if (!inf) return res.status(404).json({ message: 'Influencer not found' });
+
+    const { error: delErr } = await supabase.from('influencer_profiles').delete().eq('id', id);
+    if (delErr) return res.status(500).json({ message: 'Error deleting influencer profile', error: delErr.message });
+
+    const { error: userErr } = await supabase.from('users').update({
+      user_type: 'jobseeker',
+      inf_application_status: null,
+      inf_banned: true,
+    }).eq('id', inf.user_id);
+    if (userErr) return res.status(500).json({ message: 'Influencer profile deleted, but error resetting user record', error: userErr.message });
+
+    await insertNotification(inf.user_id, 'account', 'Your Influencer Account Has Been Banned',
+      'Your VipRemota influencer status, commission rate, and coupon code have been permanently removed, and your account is no longer eligible to reapply as an influencer. You can still use VipRemota as a job seeker. If you believe this was a mistake, please contact support.',
+      { action: 'influencer_banned' });
+
+    res.json({ message: 'Influencer account permanently banned' });
+  } catch (err) {
+    console.error('[ban influencer] error:', err.message);
+    res.status(500).json({ message: 'Server error banning influencer' });
+  }
+});
+
 router.put('/influencers/:id/commission', adminProtect, requirePermission('influencers'), async (req, res) => {
   try {
     const { id } = req.params;
