@@ -308,6 +308,27 @@ const COMPANIES = [
   { name: 'Buildkite',           token: 'buildkite'           },
   { name: 'CircleCI',            token: 'circleci'            },
   { name: 'JFrog',               token: 'jfrog'               },
+  // Batch 4 added and verified live — consumer/marketplace employers, tend to run larger distributed CS/support teams
+  { name: 'Robinhood',           token: 'robinhood'           },
+  { name: 'Airbnb',              token: 'airbnb'              },
+  { name: 'TaskRabbit',          token: 'taskrabbit'          },
+  { name: 'Instacart',           token: 'instacart'           },
+  { name: 'Faire',               token: 'faire'               },
+  { name: 'Stitch Fix',          token: 'stitchfix'           },
+  { name: 'Calendly',            token: 'calendly'            },
+  { name: 'Attentive',           token: 'attentive'           },
+  { name: 'Klaviyo',             token: 'klaviyo'             },
+  { name: 'Postscript',          token: 'postscript'          },
+  { name: 'Dialpad',             token: 'dialpad'             },
+  { name: 'Nextiva',             token: 'nextiva'             },
+  { name: 'Flexport',            token: 'flexport'            },
+  { name: 'Samsara',             token: 'samsara'             },
+  { name: 'Motive',              token: 'motive'              },
+  { name: 'Narvar',              token: 'narvar'              },
+  { name: 'Forter',              token: 'forter'              },
+  { name: 'Riskified',           token: 'riskified'           },
+  { name: 'Trustpilot',          token: 'trustpilot'          },
+  { name: 'Upwork',              token: 'upwork'              },
 ];
 
 // ── SALARY EXTRACTOR ─────────────────────────────────────────────────────────

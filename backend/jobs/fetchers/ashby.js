@@ -181,6 +181,12 @@ const COMPANIES = [
   { name: 'Plaid',         token: 'plaid'        },
   { name: 'Miro',          token: 'miro'         },
   { name: 'Sentry',        token: 'sentry'       },
+  // Batch 4 added and verified live — consumer/marketplace employers, tend to run larger distributed CS/support teams
+  { name: 'Thumbtack',     token: 'thumbtack'    },
+  { name: 'Poshmark',      token: 'poshmark'     },
+  { name: 'Zapier',        token: 'zapier'       },
+  { name: 'Recharge',      token: 'recharge'     },
+  { name: 'Kustomer',      token: 'kustomer'     },
 ];
 
 // ── SALARY EXTRACTOR (same shape as leadExtractors.js extractFromAshby) ──────
