@@ -146,6 +146,11 @@ const BLOCKED_DOMAINS = [
   'dcg.co',
   'applyall.com',
   'kula.ai',
+  // Blocked per admin request
+  'himalayas.app',
+  'remotive.com',
+  'careerbuilder.com',
+  'tealhq.com',
 ];
 
 const matchesDomain = (applyLink, domainList) => {
