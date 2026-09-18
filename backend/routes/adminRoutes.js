@@ -161,7 +161,7 @@ router.get('/users', adminProtect, requirePermission('users'), async (req, res) 
 
     let query = supabase
       .from('users')
-      .select('id, name, email, whatsapp, subscription_plan, subscription_expires, user_type, is_verified, onboarding_complete, created_at, last_seen_at')
+      .select('id, name, email, whatsapp, subscription_plan, subscription_expires, user_type, is_verified, is_suspended, onboarding_complete, created_at, last_seen_at, credits')
       .order('created_at', { ascending: false })
       .range(Number(offset), Number(offset) + Number(limit) - 1);
 
@@ -365,6 +365,9 @@ router.delete('/influencers/:id/revoke', adminProtect, requirePermission('influe
       inf_application_status: null,
     }).eq('id', inf.user_id);
     if (userErr) return res.status(500).json({ message: 'Influencer profile deleted, but error resetting user record', error: userErr.message });
+
+    await insertNotification(inf.user_id, 'account', 'Your Influencer Status Has Been Revoked',
+      'Your VipRemota influencer status, commission rate, and coupon code have been removed. You can still use VipRemota as a job seeker, and may reapply to become an influencer in the future.', { action: 'influencer_revoked' });
 
     res.json({ message: 'Influencer status fully revoked' });
   } catch (err) {
@@ -1431,7 +1434,10 @@ router.post('/users/:id/toggle-suspend', adminProtect, requirePermission('users'
       updated_at: new Date(),
     }).eq('id', id);
     if (error) return res.status(500).json({ message: 'Error updating account', error: error.message });
-    if (!isSuspending) {
+    if (isSuspending) {
+      await insertNotification(id, 'account', 'Your Account Has Been Suspended',
+        'Your VipRemota account has been suspended by an administrator. Contact support if you believe this is a mistake.', { action: 'suspended' });
+    } else {
       await insertNotification(id, 'account', 'Your Account Has Been Restored',
         'Your VipRemota account has been reactivated. You now have full access.', { action: 'unsuspended' });
     }

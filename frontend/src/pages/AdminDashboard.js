@@ -585,6 +585,7 @@ const UserEditModal = ({ user, onClose, onSaved, t }) => {
   useEffect(() => {
     if (!user?.id) return;
     setTab('overview');
+    setSuspend(user.is_suspended||false);
     setDetails(null);
     setDetailsError('');
     setDetailsLoading(true);
@@ -610,6 +611,12 @@ const UserEditModal = ({ user, onClose, onSaved, t }) => {
         method:'POST', headers: authHeaders(), body: JSON.stringify(payload),
       });
       if (!res.ok) { const d=await res.json(); throw new Error(d.message||'Failed'); }
+      // Reflect the change immediately in this still-open modal - the parent
+      // list refresh below is real but arrives on its own schedule, and
+      // without this the Account Control tab kept showing the pre-action
+      // state (reading the stale `user` prop) until the modal was closed
+      // and reopened.
+      if (action === 'toggle-suspend') setSuspend(payload.suspend);
       setDone(action);
       setTimeout(()=>{ setDone(''); onSaved && onSaved(); }, 2000);
     } catch(e) { alert(e.message); }
@@ -654,7 +661,7 @@ const UserEditModal = ({ user, onClose, onSaved, t }) => {
       {/* Success flash */}
       {done && (
         <div style={{ background:t.successBg, border:`1px solid ${t.success}`, borderRadius:10, padding:'10px 14px', marginBottom:16, color:t.success, fontSize:13, fontWeight:600 }}>
-          ✅ {done==='upgrade-plan'?'Plan updated successfully!':done==='give-bonus'?'Bonus credit added!':done==='send-message'?'Message sent!':done==='toggle-suspend'?'Account status updated!':done==='edit-name'?'Name updated!':'Done!'}
+          ✅ {done==='upgrade-plan'?'Plan updated successfully!':done==='give-bonus'?'Bonus credit added!':done==='send-message'?'Message sent!':done==='toggle-suspend'?(suspend?'Account suspended.':'Account unsuspended - access restored.'):done==='edit-name'?'Name updated!':'Done!'}
         </div>
       )}
 
@@ -792,20 +799,20 @@ const UserEditModal = ({ user, onClose, onSaved, t }) => {
       {/* ── TAB: Account Control ── */}
       {tab==='account' && (
         <div>
-          <div style={{ background:user.is_suspended?t.dangerBg:t.successBg, border:`1px solid ${user.is_suspended?t.danger:t.success}`, borderRadius:12, padding:16, marginBottom:20 }}>
-            <div style={{ fontSize:14, fontWeight:700, color:user.is_suspended?t.danger:t.success, marginBottom:4 }}>
-              {user.is_suspended ? '🚫 Account Currently Suspended' : '✅ Account Currently Active'}
+          <div style={{ background:suspend?t.dangerBg:t.successBg, border:`1px solid ${suspend?t.danger:t.success}`, borderRadius:12, padding:16, marginBottom:20 }}>
+            <div style={{ fontSize:14, fontWeight:700, color:suspend?t.danger:t.success, marginBottom:4 }}>
+              {suspend ? '🚫 Account Currently Suspended' : '✅ Account Currently Active'}
             </div>
             <div style={{ fontSize:12, color:t.textMuted }}>
-              {user.is_suspended ? 'This user cannot log in or access the platform.' : 'This user has full access to the platform.'}
+              {suspend ? 'This user cannot log in or access the platform.' : 'This user has full access to the platform.'}
             </div>
           </div>
           <div style={{ display:'flex', gap:10 }}>
-            <button onClick={()=>save('toggle-suspend',{suspend:!user.is_suspended})} disabled={saving}
-              style={{ flex:1, padding:'12px', borderRadius:10, border:`1px solid ${user.is_suspended?t.success:t.danger}`,
-                background:user.is_suspended?t.successBg:t.dangerBg, color:user.is_suspended?t.success:t.danger,
+            <button onClick={()=>save('toggle-suspend',{suspend:!suspend})} disabled={saving}
+              style={{ flex:1, padding:'12px', borderRadius:10, border:`1px solid ${suspend?t.success:t.danger}`,
+                background:suspend?t.successBg:t.dangerBg, color:suspend?t.success:t.danger,
                 cursor:'pointer', fontSize:14, fontWeight:700 }}>
-              {saving?'⏳...':`${user.is_suspended?'✅ Unsuspend':'🚫 Suspend'} Account`}
+              {saving?'⏳...':`${suspend?'✅ Unsuspend':'🚫 Suspend'} Account`}
             </button>
           </div>
           <div style={{ marginTop:16, padding:'12px 14px', background:t.bg, border:`1px solid ${t.border}`, borderRadius:10, fontSize:12, color:t.textMuted }}>
@@ -892,7 +899,11 @@ const InfluencerViewModal = ({ influencer, onClose, onSaveCommission, onAddBonus
       const res = await fetch(`${API}/admin/influencers/${influencer.id}/revoke`, { method:'DELETE', headers:authHeaders() });
       if (!res.ok) { const d=await res.json(); throw new Error(d.message||'Failed'); }
       onRevoke && onRevoke();
-      onClose();
+      // Give the admin a visible confirmation before the modal disappears -
+      // it used to close instantly with no feedback at all that anything
+      // happened.
+      setDone('🚫 Influencer access revoked.');
+      setTimeout(onClose, 1400);
     } catch(e) { alert(e.message); }
     finally { setSaving(false); }
   };
@@ -1422,6 +1433,7 @@ const UsersSection = ({ t }) => {
   // doesn't exist. A user's raw subscription_plan never expires on its own,
   // so "active" vs "expired" has to be computed from subscription_expires.
   const deriveStatus = (u) => {
+    if (u.is_suspended) return 'suspended';
     const effective = getEffectivePlan(u.subscription_plan, u.subscription_expires);
     if (effective === 'trial') return 'trial';
     if (effective === 'free') return (u.subscription_plan && u.subscription_plan !== 'trial') ? 'expired' : 'inactive';
@@ -3039,66 +3051,70 @@ const JobsSection = ({ t }) => {
   const [actionLoading,setActionLoading]=useState({});
   const [selected,setSelected]=useState(new Set());
   const [bulkBusy,setBulkBusy]=useState(null);
-  const [copiedId,setCopiedId]=useState(null);
   const [copiedPostId,setCopiedPostId]=useState(null);
-
-  // Public teaser link for sharing a job outside the platform (LinkedIn,
-  // Twitter, etc.) - shows just the job title/category, no company or
-  // salary, with a "sign up to see full details" CTA. See
-  // frontend-next/src/app/jobs/share/[id]/page.js.
-  const copyShareLink = (id) => {
-    const url = `${SITE_URL}/jobs/share/${id}`;
-    navigator.clipboard.writeText(url).then(() => {
-      setCopiedId(id);
-      setTimeout(() => setCopiedId(null), 2000);
-    }).catch(() => alert('Could not copy link. Please copy it manually: ' + url));
-  };
 
   // LinkedIn requires paid promotion for job posts from accounts it
   // classifies as staffing/recruiting (confirmed live - changing the Page's
   // declared Industry didn't remove the requirement, so this is a
   // behavioral detection, not just the label). A regular Company Page post
   // (not the Jobs tool) stays free and unrestricted, so this builds a
-  // ready-to-paste post instead: a clean, plain-English hook built from the
-  // job title, then the public share link (whose own Open Graph tags give
-  // LinkedIn a real preview card once the link is in the post).
+  // ready-to-paste post instead: a personal, hopeful hook aimed straight at
+  // a Nigerian who is tired of searching, then a short summary of the real
+  // job description, then the public share link as the call to action.
+  // That link is the SAME /jobs/share/[id] teaser page already built for
+  // this - clicking it lets someone sign up or log in first, and either
+  // way lands them straight back on this exact job's full details ready to
+  // apply (see frontend-next/src/app/jobs/share/[id]/page.js and
+  // JobShareView.jsx's sessionStorage handoff). Never swap that link for
+  // anything else.
   //
   // Wording rules, per explicit request:
-  // - Professional, 100% human, plain English - no ambiguous phrasing, no
-  //   run-on sentences, no odd em-dash chains, no double punctuation, and
-  //   nothing that reads as a dry, generic template.
-  // - The job title is the centerpiece of the hook, never buried.
+  // - 3-4 lines max for the hook itself: personal and hopeful in tone,
+  //   speaks directly to the reader, creates real urgency, and ends by
+  //   pointing at the details below rather than trailing off.
+  // - No em dashes anywhere. No AI-sounding phrasing ("unlock", "elevate",
+  //   "seamless", "game-changer", etc). Reads like a real person typed it.
   // - Never says "Africa" or "Africa-friendly" anywhere.
-  // - The actual angle is specific: a Nigeria-based reader can do THIS
-  //   exact job for an employer abroad without relocating - the hook
-  //   names that directly (staying in Nigeria / working from Nigeria),
-  //   rather than a vague "open to applicants" line.
-  // - Closes by pointing at more opportunities coming, not just this one
-  //   job, since the goal is building a following, not a single click.
-  // Several hook phrasings (with/without a known employer country) rather
-  // than one fixed sentence - identical wording across several posts in a
-  // row reads as an obvious template. Picked by a stable hash of the job's
-  // own id, so re-copying the SAME job's post always gives the same hook
-  // (useful for double-checking it), but different jobs land on different
-  // phrasings.
+  // - Several distinct hook variants (with/without a known employer
+  //   country) rather than one fixed script - picked by a stable hash of
+  //   the job's own id, so re-copying the SAME job always gives the same
+  //   hook, but different jobs land on different phrasings.
   const HOOKS_WITH_COUNTRY = [
-    (title, country) => `Here is a ${title} role with a company in ${country}. You can do it while based in Nigeria, no relocation needed.`,
-    (title, country) => `A company in ${country} is hiring a ${title}. The role is fully remote, so you can take it on from right here in Nigeria.`,
-    (title, country) => `If you are in Nigeria and want to work as a ${title} for a company in ${country}, this role is open and fully remote.`,
-    (title, country) => `You do not have to leave Nigeria to work as a ${title} for a company in ${country}. This role is fully remote.`,
-    (title, country) => `This ${title} position is with a company in ${country}, and you can do the entire job from Nigeria.`,
+    (title, country) => `If you have been searching for a way to work abroad without leaving Nigeria, this might be it.\nA company in ${country} is hiring a ${title}, and the role is fully remote.\nYou get to work with an international team while staying right where you are.\nFull details are below.`,
+    (title, country) => `Still job hunting and starting to feel worn out? This one deserves your attention.\nA ${title} role just opened with a company in ${country}, fully remote, no relocation needed.\nIt could be exactly what you have been waiting for.\nTake a look below.`,
+    (title, country) => `Roles like this do not stay open for long, so do not scroll past it.\nA company in ${country} needs a ${title}, fully remote and open to someone in Nigeria right now.\nIf you have been waiting for the right opportunity, this could be it.\nSee the details below before it closes.`,
+    (title, country) => `To every Nigerian who keeps applying and hearing nothing back, this one is for you.\nA ${title} position just opened with a company in ${country}. It is fully remote, so you work from home in Nigeria.\nOpportunities like this do not last forever.\nCheck the details below.`,
+    (title, country) => `You do not need to relocate to build an international career.\nA company in ${country} is looking for a ${title}, fully remote and open to Nigerians right now.\nIf you are tired of searching, this is worth your time today.\nDetails are below.`,
   ];
   const HOOKS_GENERIC = [
-    (title) => `Here is a ${title} role you can take on while staying in Nigeria. It is fully remote, with no relocation required.`,
-    (title) => `If you are based in Nigeria and looking for a ${title} role, this one is fully remote and open now.`,
-    (title) => `You can build a career as a ${title} without leaving Nigeria. This role is fully remote.`,
-    (title) => `This ${title} position is fully remote, so you can do it from wherever you are in Nigeria.`,
-    (title) => `A ${title} role just opened, and it can be done entirely from Nigeria, no relocation needed.`,
+    (title) => `If you have been searching for a way to work internationally without leaving Nigeria, this might be it.\nA ${title} role just opened, and it is fully remote.\nYou get to build your career while staying right where you are.\nFull details are below.`,
+    (title) => `Still job hunting and starting to feel worn out? This one deserves your attention.\nA ${title} role just opened, fully remote, with no relocation needed.\nIt could be exactly what you have been waiting for.\nTake a look below.`,
+    (title) => `Roles like this do not stay open for long, so do not scroll past it.\nA ${title} role is fully remote and open to someone in Nigeria right now.\nIf you have been waiting for the right opportunity, this could be it.\nSee the details below before it closes.`,
+    (title) => `To every Nigerian who keeps applying and hearing nothing back, this one is for you.\nA ${title} role just opened. It is fully remote, so you work from home in Nigeria.\nOpportunities like this do not last forever.\nCheck the details below.`,
+    (title) => `You do not need to relocate to build an international career.\nA ${title} role is open right now, fully remote and open to Nigerians.\nIf you are tired of searching, this is worth your time today.\nDetails are below.`,
   ];
   const hashString = (s) => {
     let h = 0;
     for (let i = 0; i < s.length; i++) { h = (h * 31 + s.charCodeAt(i)) | 0; }
     return Math.abs(h);
+  };
+
+  // Short, plain-text summary pulled straight from the job's own
+  // description - strips HTML/markdown, collapses whitespace, and trims to
+  // roughly one or two sentences so the post stays readable rather than
+  // dumping the full listing into LinkedIn.
+  const summarizeDescription = (desc = '') => {
+    const plain = String(desc)
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/\*\*([^*]+)\*\*/g, '$1')
+      .replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (!plain) return '';
+    if (plain.length <= 220) return plain;
+    const cut = plain.slice(0, 220);
+    const lastStop = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '));
+    return (lastStop > 80 ? cut.slice(0, lastStop + 1) : cut.trim() + '...');
   };
 
   const buildLinkedInPost = (job) => {
@@ -3107,13 +3123,18 @@ const JobsSection = ({ t }) => {
     const variants = country ? HOOKS_WITH_COUNTRY : HOOKS_GENERIC;
     const pick = variants[hashString(String(job.id || title)) % variants.length];
     const hook = country ? pick(title, country) : pick(title);
+    const summary = summarizeDescription(job.description);
 
+    // Same public teaser link used everywhere else - signing up or logging
+    // in from here takes the reader straight back to this job's full
+    // details, ready to apply. Never change this to a different link.
     const shareUrl = `${SITE_URL}/jobs/share/${job.id}`;
     const categoryTag = job.category ? '#' + job.category.replace(/[^a-zA-Z0-9]/g, '') : '';
 
     return [
       hook,
-      `You can see the full details and apply for free on VipRemota. New remote roles are added regularly, so there will always be more opportunities like this one.`,
+      summary,
+      `Apply for free on VipRemota below. If you are not registered yet, you can sign up in under a minute, and it will bring you straight back to this job to apply.`,
       shareUrl,
       `#RemoteJobs #NigeriaJobs #WorkFromHome${categoryTag ? ' ' + categoryTag : ''}`,
     ].filter(Boolean).join('\n\n');
@@ -3290,12 +3311,6 @@ const JobsSection = ({ t }) => {
                           🔗 View
                         </a>
                       )}
-                      {/* Copy a public teaser link for sharing this job outside
-                          the platform (LinkedIn, etc.) - shows the job title
-                          only, no company/salary, with a sign-up CTA. */}
-                      <button onClick={()=>copyShareLink(j.id)} title="Copy a public share link (title only, no company) for LinkedIn or other social posts" style={{ padding:'9px 13px', borderRadius:7, border:`1px solid ${t.border}`, cursor:'pointer', fontSize:11, fontWeight:700, background:copiedId===j.id?t.successBg:'transparent', color:copiedId===j.id?t.success:t.textMuted, whiteSpace:'nowrap' }}>
-                        {copiedId===j.id?'✓ Copied!':'🔗 Share Link'}
-                      </button>
                       {/* Copy a ready-to-paste LinkedIn post (hook + short
                           summary + the share link above) - LinkedIn requires
                           paid promotion for job posts from accounts it
