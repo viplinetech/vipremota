@@ -50,6 +50,12 @@ const HEADERS = {
 // board_token = the subdomain used in https://{token}.breezy.hr/json
 const COMPANIES = [
   { name: '20four7VA', token: '20four7va' },
+  // Batch 2 found via web search + live-verified against the /json endpoint
+  { name: 'LauLau Offshore & Nearshore Staffing', token: 'laulau' },
+  { name: 'Veta Virtual',      token: 'veta-virtual-inc' },
+  { name: 'FreeUp',            token: 'freeeup' },
+  { name: 'Inside Out VA',     token: 'insideoutva' },      // 0 open worldwide roles at verification time, kept for future postings (confirmed real agency)
+  { name: 'Sirius Support',    token: 'sirius-support' },   // same as above
 ];
 
 // ── WORLDWIDE LOCATION CHECK ──────────────────────────────────────────────────
