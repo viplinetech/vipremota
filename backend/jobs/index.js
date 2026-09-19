@@ -18,7 +18,6 @@
 //   That's it — everything else is automatic.
 //
 // CURRENT SOURCES:
-//   ✅ Himalayas (Tier 3)
 //   ✅ Working Nomads (Tier 3)
 //   ✅ Greenhouse (Tier 1 — Global Anywhere filter)
 //   ✅ Ashby (Tier 1 — curated worldwide-hiring companies, Global/Worldwide filter)
@@ -39,7 +38,6 @@ const { loadExistingJobs, filterDuplicates, insertJobs, expireOldJobs, expireDur
 
 // ── FETCHER IMPORTS ───────────────────────────────────────────────────────────
 // Add new fetchers here as you build them
-//const { fetchHimalayas }     = require('./fetchers/himalayas');
 const { fetchWorkingNomads }     = require('./fetchers/workingNomads');
 const { fetchGreenhouse }        = require('./fetchers/greenhouse');
 const { fetchScaleArmy }         = require('./fetchers/scalearmy');
@@ -96,7 +94,6 @@ const { fetchBreezy } = require('./fetchers/breezy');
 // Each entry: { name, fn, tier }
 // tier: 1 = curated ATS, 2 = hand-curated, 3 = aggregator
 const FETCHERS = [
-  //{ name: 'Himalayas',     fn: fetchHimalayas,     tier: 3 },
   { name: 'WorkingNomads',      fn: fetchWorkingNomads,      tier: 3 },
   { name: 'Greenhouse',         fn: fetchGreenhouse,         tier: 1 },
   { name: 'Ashby',              fn: fetchAshby,               tier: 1 },

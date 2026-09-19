@@ -62,7 +62,13 @@ app.use('/api/faq',           require('./routes/faqRoutes'));
 app.use('/api/blog',          require('./routes/blogRoutes'));
 
 // ── Admin: Manual job fetch trigger ──────────────────────────────────────────
-const { runJobFetch } = require('./jobs/jobFetcher');
+// This used to import the old, pre-refactor jobFetcher.js (a completely
+// separate, stale pipeline that never got any of the sources added since -
+// Greenhouse, Ashby, Breezy, EU Remote Jobs, the dismiss-blocklist, none of
+// it) and still fetched from Himalayas, which was otherwise removed. The
+// scheduled cron (jobCron.js) already pointed at this same orchestrator;
+// this manual trigger had just been missed in that same refactor.
+const { runJobFetch } = require('./jobs/index');
 const { adminProtect } = require('./middleware/adminAuth');
 
 app.post('/api/admin/fetch-jobs', adminProtect, async (req, res) => {
