@@ -4,6 +4,10 @@ import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react'
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import ReactQuill from 'react-quill-new';
 import 'react-quill-new/dist/quill.snow.css';
+import {
+  BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
+  PieChart, Pie, Cell, CartesianGrid,
+} from 'recharts';
 import { LEGAL_TABS, legalSectionsToHtml } from './TermsPrivacyPage';
 import BrandLogo from '../components/BrandLogo';
 import { useTheme } from '../context/ThemeContext';
@@ -1246,6 +1250,7 @@ const BulkMessageModal = ({ onClose, t }) => {
 // ─── SIDEBAR ──────────────────────────────────────────────────────────────────
 const NAV_ITEMS = [
   { id:'overview',      label:'Overview',          icon:'📊' },
+  { id:'traffic',       label:'Traffic Analytics', icon:'🌐' },
   { id:'users',         label:'Users',             icon:'👥' },
   { id:'influencers',   label:'Influencers',       icon:'⭐' },
   { id:'applications',  label:'Applications',      icon:'📝' },
@@ -1461,6 +1466,219 @@ const OverviewSection = ({ t, onNavigate }) => {
           </div>
         </div>
       </div>
+    </div>
+  );
+};
+
+// ─── TRAFFIC ANALYTICS SECTION ─────────────────────────────────────────────────
+// Self-hosted, lightweight pageview tracking (see backend/routes/
+// trackingRoutes.js + frontend-next's TrafficTracker.jsx) - a Google-
+// Analytics-style overview built from VipRemota's own database instead of
+// a third-party script, so there's no external dependency or extra load
+// on the page for visitors. One API call returns everything already
+// aggregated server-side (see get_traffic_overview() in
+// migrations/VipRemota_TrafficAnalytics.sql).
+const TRAFFIC_PIE_COLORS = ['#3B82F6','#22C55E','#F59E0B','#8B5CF6','#EF4444','#06B6D4','#EC4899','#84CC16'];
+
+// Converts a 2-letter ISO country code into its flag emoji via Unicode
+// regional indicator symbols - no image assets/library needed.
+const countryFlag = (code) => {
+  if (!code || code.length !== 2) return '🌐';
+  return String.fromCodePoint(...[...code.toUpperCase()].map(c => 127397 + c.charCodeAt(0)));
+};
+
+const timeAgo = (iso) => {
+  if (!iso) return '-';
+  const diffMs = Date.now() - new Date(iso).getTime();
+  const mins = Math.floor(diffMs / 60000);
+  if (mins < 1) return 'just now';
+  if (mins < 60) return `${mins}m ago`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `${hrs}h ago`;
+  const days = Math.floor(hrs / 24);
+  return `${days}d ago`;
+};
+
+const DEVICE_ICONS = { Desktop: '🖥️', Mobile: '📱', Tablet: '📟' };
+
+const TrafficAnalyticsSection = ({ t }) => {
+  const [data,    setData]    = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error,   setError]   = useState('');
+  const [device,  setDevice]  = useState('all');
+  const [days,    setDays]    = useState(30);
+
+  const load = useCallback(async () => {
+    setLoading(true); setError('');
+    try {
+      const params = new URLSearchParams({ days: String(days) });
+      if (device !== 'all') params.set('device', device);
+      const res = await fetch(`${API}/admin/analytics/traffic?${params}`, { headers: authHeaders() });
+      if (!res.ok) throw new Error('Failed to load traffic analytics');
+      const d = await res.json();
+      setData(d.analytics);
+    } catch (e) { setError(e.message || 'Could not load traffic analytics'); }
+    finally { setLoading(false); }
+  }, [device, days]);
+  useEffect(() => { load(); }, [load]);
+
+  const card = { background:t.bgCard, border:`1px solid ${t.border}`, borderRadius:16, padding:20 };
+  const sectionLabel = { fontSize:14, fontWeight:700, color:t.text, marginBottom:14, display:'block' };
+
+  const StatBox = ({ label, value, icon, color }) => (
+    <div style={{ ...card, display:'flex', flexDirection:'column', gap:6 }}>
+      <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between' }}>
+        <span style={{ fontSize:13, color:t.textMuted, fontWeight:500 }}>{label}</span>
+        <span style={{ fontSize:20 }}>{icon}</span>
+      </div>
+      <span style={{ fontSize:26, fontWeight:800, color: color||t.text }}>{Number(value||0).toLocaleString()}</span>
+    </div>
+  );
+
+  return (
+    <div style={{ padding:28 }}>
+      <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', flexWrap:'wrap', gap:12, marginBottom:20 }}>
+        <div>
+          <h2 style={{ fontSize:20, fontWeight:800, color:t.text, margin:0 }}>🌐 Traffic Analytics</h2>
+          <p style={{ fontSize:13, color:t.textMuted, margin:'4px 0 0' }}>Real visitors to the public site - self-hosted, no third-party script.</p>
+        </div>
+        <div style={{ display:'flex', gap:8, flexWrap:'wrap' }}>
+          {/* Device filter - re-scopes every number on this screen, not just the visitor list */}
+          {['all','Desktop','Mobile','Tablet'].map(d=>(
+            <button key={d} onClick={()=>setDevice(d)} style={{
+              padding:'8px 14px', borderRadius:20, cursor:'pointer', fontSize:12.5, fontWeight:700, fontFamily:'inherit',
+              border:`1.5px solid ${device===d?t.accent:t.border}`,
+              background:device===d?t.accent:'none',
+              color:device===d?'#fff':t.textMuted,
+            }}>{d==='all'?'All Devices':`${DEVICE_ICONS[d]} ${d}`}</button>
+          ))}
+          <select value={days} onChange={e=>setDays(Number(e.target.value))} style={{ padding:'8px 12px', borderRadius:10, border:`1px solid ${t.border}`, background:t.bgCard, color:t.text, fontSize:12.5, fontWeight:600, outline:'none', cursor:'pointer' }}>
+            <option value={7}>Last 7 days</option>
+            <option value={30}>Last 30 days</option>
+            <option value={90}>Last 90 days</option>
+          </select>
+        </div>
+      </div>
+
+      {loading && !data ? (
+        <div style={{ textAlign:'center', padding:'60px 0', color:t.textMuted, fontSize:13 }}>Loading traffic data...</div>
+      ) : error ? (
+        <div style={{ background:t.dangerBg, border:`1px solid ${t.danger}`, borderRadius:12, padding:16, color:t.danger, fontSize:13 }}>⚠️ {error}</div>
+      ) : data && (
+        <>
+          <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(200px,1fr))', gap:16, marginBottom:20 }}>
+            <StatBox label="Unique Visitors Today" value={data.today_unique} icon="📅" color={t.success} />
+            <StatBox label="Unique Visitors This Week" value={data.week_unique} icon="📈" color={t.accent} />
+            <StatBox label="Unique Visitors This Month" value={data.month_unique} icon="🗓️" color={t.purple} />
+            <StatBox label={`Total Pageviews (${days}d)`} value={data.total_pageviews} icon="👁️" color={t.gold} />
+          </div>
+
+          <div style={{ display:'grid', gridTemplateColumns:'2fr 1fr', gap:16, marginBottom:20 }} className="dash-charts-grid">
+            <div style={card}>
+              <span style={sectionLabel}>Daily Unique Visitors</span>
+              {data.daily_series.length===0 ? (
+                <div style={{ height:220, display:'flex', alignItems:'center', justifyContent:'center', color:t.textFaint, fontSize:13 }}>No traffic recorded yet</div>
+              ) : (
+                <ResponsiveContainer width="100%" height={220}>
+                  <BarChart data={data.daily_series}>
+                    <CartesianGrid stroke={t.border} strokeDasharray="3 3" vertical={false} />
+                    <XAxis dataKey="day" tick={{ fill:t.textMuted, fontSize:11 }} axisLine={false} tickLine={false}
+                      tickFormatter={v => new Date(v).toLocaleDateString('en-NG',{day:'numeric',month:'short'})} />
+                    <YAxis tick={{ fill:t.textMuted, fontSize:11 }} axisLine={false} tickLine={false} allowDecimals={false} />
+                    <Tooltip contentStyle={{ background:t.bgCard, border:`1px solid ${t.border}`, borderRadius:10, color:t.text }}
+                      labelFormatter={v => new Date(v).toLocaleDateString('en-NG',{day:'numeric',month:'short',year:'numeric'})} />
+                    <Bar dataKey="unique_visitors" fill={t.accent} radius={[6,6,0,0]} name="Unique Visitors" />
+                  </BarChart>
+                </ResponsiveContainer>
+              )}
+            </div>
+
+            <div style={card}>
+              <span style={sectionLabel}>Top Countries</span>
+              {data.top_countries.length===0 ? (
+                <div style={{ height:220, display:'flex', alignItems:'center', justifyContent:'center', color:t.textFaint, fontSize:13 }}>No data yet</div>
+              ) : (
+                <div style={{ display:'flex', alignItems:'center', gap:16 }}>
+                  <div style={{ width:130, height:130, flexShrink:0 }}>
+                    <ResponsiveContainer width="100%" height="100%">
+                      <PieChart>
+                        <Pie data={data.top_countries} cx="50%" cy="50%" innerRadius={38} outerRadius={62} paddingAngle={2} dataKey="unique_visitors">
+                          {data.top_countries.map((_,i)=><Cell key={i} fill={TRAFFIC_PIE_COLORS[i%TRAFFIC_PIE_COLORS.length]} />)}
+                        </Pie>
+                        <Tooltip contentStyle={{ background:t.bgCard, border:`1px solid ${t.border}`, borderRadius:10, color:t.text }} formatter={(v,n,p)=>[v, p.payload.country]} />
+                      </PieChart>
+                    </ResponsiveContainer>
+                  </div>
+                  <div style={{ flex:1, minWidth:0, display:'flex', flexDirection:'column', gap:8, maxHeight:180, overflowY:'auto' }}>
+                    {data.top_countries.map((c,i)=>(
+                      <div key={c.country} style={{ display:'flex', alignItems:'center', gap:8, fontSize:12.5 }}>
+                        <span style={{ width:9, height:9, borderRadius:'50%', background:TRAFFIC_PIE_COLORS[i%TRAFFIC_PIE_COLORS.length], flexShrink:0 }} />
+                        <span style={{ flexShrink:0 }}>{countryFlag(c.country_code)}</span>
+                        <span style={{ color:t.text, fontWeight:600, flex:1, minWidth:0, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{c.country}</span>
+                        <span style={{ color:t.textMuted, flexShrink:0 }}>{c.unique_visitors}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Device breakdown - also acts as a shortcut to the filter above */}
+          <div style={{ ...card, marginBottom:20 }}>
+            <span style={sectionLabel}>Devices</span>
+            <div style={{ display:'flex', gap:12, flexWrap:'wrap' }}>
+              {data.device_breakdown.length===0 ? (
+                <span style={{ fontSize:13, color:t.textFaint }}>No data yet</span>
+              ) : data.device_breakdown.map(dv=>(
+                <button key={dv.device} onClick={()=>setDevice(dv.device)} style={{
+                  display:'flex', alignItems:'center', gap:10, padding:'12px 18px', borderRadius:12, cursor:'pointer', fontFamily:'inherit',
+                  border:`1.5px solid ${device===dv.device?t.accent:t.border}`,
+                  background:device===dv.device?t.accentBg:t.bg,
+                }}>
+                  <span style={{ fontSize:20 }}>{DEVICE_ICONS[dv.device]||'🌐'}</span>
+                  <div style={{ textAlign:'left' }}>
+                    <div style={{ fontSize:16, fontWeight:800, color:t.text }}>{Number(dv.unique_visitors).toLocaleString()}</div>
+                    <div style={{ fontSize:11.5, color:t.textMuted, fontWeight:600 }}>{dv.device}</div>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Latest 20 visitors */}
+          <div style={card}>
+            <span style={sectionLabel}>Latest Visitors</span>
+            {data.latest_visitors.length===0 ? (
+              <div style={{ textAlign:'center', padding:'24px 0', color:t.textFaint, fontSize:13 }}>No visitors recorded yet</div>
+            ) : (
+              <div style={{ overflowX:'auto' }}>
+                <table style={{ width:'100%', borderCollapse:'collapse', minWidth:640 }}>
+                  <thead>
+                    <tr style={{ borderBottom:`1px solid ${t.border}` }}>
+                      {['Country','IP Address','Device','Browser','Page Visited','When'].map(h=>(
+                        <th key={h} style={{ textAlign:'left', padding:'8px 10px', fontSize:11.5, fontWeight:700, color:t.textMuted, textTransform:'uppercase', letterSpacing:'0.02em' }}>{h}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {data.latest_visitors.map((v,i)=>(
+                      <tr key={i} style={{ borderBottom:`1px solid ${t.border}` }}>
+                        <td style={{ padding:'10px', fontSize:13, color:t.text, whiteSpace:'nowrap' }}>{countryFlag(v.country_code)} {v.country||'Unknown'}</td>
+                        <td style={{ padding:'10px', fontSize:12.5, color:t.textMuted, fontFamily:'monospace' }}>{v.ip||'-'}</td>
+                        <td style={{ padding:'10px', fontSize:13, color:t.text }}>{DEVICE_ICONS[v.device]||''} {v.device||'-'}</td>
+                        <td style={{ padding:'10px', fontSize:13, color:t.textMuted }}>{v.browser||'-'}</td>
+                        <td style={{ padding:'10px', fontSize:12.5, color:t.accent, maxWidth:220, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }} title={v.path}>{v.path||'-'}</td>
+                        <td style={{ padding:'10px', fontSize:12.5, color:t.textFaint, whiteSpace:'nowrap' }}>{timeAgo(v.created_at)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        </>
+      )}
     </div>
   );
 };
@@ -5548,6 +5766,7 @@ export default function AdminDashboard() {
   const renderSection=()=>{
     switch(section){
       case 'overview':      return <OverviewSection      t={t} onNavigate={setSection}/>;
+      case 'traffic':       return <TrafficAnalyticsSection t={t}/>;
       case 'users':         return <UsersSection         t={t}/>;
       case 'influencers':   return <InfluencersSection   t={t}/>;
       case 'applications':  return <ApplicationsSection  t={t}/>;

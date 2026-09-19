@@ -3,6 +3,7 @@ import { ThemeProvider } from '@/context/ThemeContext';
 import MaintenanceGate from '@/components/MaintenanceGate';
 import PwaRegister from '@/components/PwaRegister';
 import { UpdateToast, InstallPrompt } from '@/components/PwaPrompts';
+import TrafficTracker from '@/components/TrafficTracker';
 import { SITE_URL, getSiteSettings } from '@/lib/api';
 import './globals.css';
 
@@ -71,6 +72,7 @@ export default async function RootLayout({ children }) {
           <PwaRegister />
           <UpdateToast />
           <InstallPrompt />
+          <TrafficTracker />
         </ThemeProvider>
       </body>
     </html>

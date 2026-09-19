@@ -155,6 +155,26 @@ router.get('/stats', adminProtect, requirePermission('overview'), async (req, re
 });
 
 // GET /api/admin/users
+// GET /api/admin/analytics/traffic — everything the Traffic Analytics
+// screen needs in one call: today/week/month unique visitors, a daily
+// histogram series, top countries, device breakdown, and the latest 20
+// visitors. All aggregated in a single Postgres function (see
+// migrations/VipRemota_TrafficAnalytics.sql) rather than pulling raw rows
+// into Node, so this stays cheap even at high traffic.
+router.get('/analytics/traffic', adminProtect, async (req, res) => {
+  try {
+    const days = Math.min(Number(req.query.days) || 30, 90);
+    const device = ['Desktop', 'Mobile', 'Tablet'].includes(req.query.device) ? req.query.device : null;
+
+    const { data, error } = await supabase.rpc('get_traffic_overview', { days_back: days, p_device: device });
+    if (error) return res.status(500).json({ message: 'Error fetching traffic analytics', error: error.message });
+
+    res.json({ message: 'Traffic analytics retrieved', analytics: data });
+  } catch (err) {
+    res.status(500).json({ message: 'Server error fetching traffic analytics', error: err.message });
+  }
+});
+
 router.get('/users', adminProtect, requirePermission('users'), async (req, res) => {
   try {
     const { plan, status, search, limit = 50, offset = 0 } = req.query;

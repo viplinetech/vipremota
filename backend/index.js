@@ -58,6 +58,7 @@ app.use('/api/coupon',        require('./routes/influencerRoutes'));
 app.use('/api/admin/batch-import', batchImportRoute);
 app.use('/api/settings',      settingsRoutes);
 app.use('/api/testimonials',  require('./routes/testimonialRoutes'));
+app.use('/api/track',         require('./routes/trackingRoutes'));
 app.use('/api/faq',           require('./routes/faqRoutes'));
 app.use('/api/blog',          require('./routes/blogRoutes'));
 
