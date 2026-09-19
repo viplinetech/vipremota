@@ -62,6 +62,13 @@ const { fetchRealWorkFromAnywhere } = require('./fetchers/realWorkFromAnywhere')
 // admin looks at each one first, same bar every source here holds to. See
 // fetchers/remoteIo.js.
 const { fetchRemoteIo } = require('./fetchers/remoteIo');
+// Leads-only, headless-browser (needed only to mint a fresh search nonce
+// from the homepage - the actual paginated search + every job's own page
+// load fine via plain HTTP). Verified live that the site's own "Worldwide"
+// region tag is unreliable (found UK-only jobs tagged worldwide and vice
+// versa), so this independently re-checks each candidate's own Location
+// text before it's ever added as a lead. See fetchers/euRemoteJobs.js.
+const { fetchEuRemoteJobs } = require('./fetchers/euRemoteJobs');
 // const { fetchRemotive }   = require('./fetchers/remotive');
 // const { fetchRemoteOK }   = require('./fetchers/remoteok');
 // const { fetchJobicy }     = require('./fetchers/jobicy');
@@ -98,6 +105,7 @@ const FETCHERS = [
   { name: 'RemoteComLeads',      fn: fetchRemoteCom,          tier: 3 }, // leads-only, see remoteCom.js
   { name: 'RealWorkFromAnywhereLeads', fn: fetchRealWorkFromAnywhere, tier: 3 }, // leads-only, see realWorkFromAnywhere.js
   { name: 'RemoteIoLeads',       fn: fetchRemoteIo,           tier: 3 }, // leads-only (headless-browser), see remoteIo.js
+  { name: 'EuRemoteJobsLeads',   fn: fetchEuRemoteJobs,       tier: 3 }, // leads-only (headless-browser for nonce), see euRemoteJobs.js
   // { name: 'Remotive',      fn: fetchRemotive,      tier: 3 },
   // { name: 'RemoteOK',      fn: fetchRemoteOK,      tier: 3 },
   // { name: 'Jobicy',        fn: fetchJobicy,        tier: 3 },
