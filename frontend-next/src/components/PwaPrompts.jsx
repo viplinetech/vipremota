@@ -2,25 +2,25 @@
 
 import React, { useState, useEffect } from 'react';
 
-// Two small, self-contained UI pieces for the PWA - ported directly from the
-// CRA dashboard app's components/PwaPrompts.jsx (same look, same logic):
-// 1. An "update available" toast that appears when a new service worker
-//    has installed in the background, so users are never silently stuck
-//    running a stale cached page after a deploy.
-// 2. A branded "Add to Home Screen" prompt, covering every major browser
-//    family since only Chromium-based browsers (Chrome, Edge, Samsung
-//    Internet, desktop Opera) actually fire beforeinstallprompt. Firefox,
-//    Safari/iOS, and Opera Mini all need their own manual-instruction
-//    fallback, detected directly.
+// A branded "Add to Home Screen" prompt, covering every major browser
+// family since only Chromium-based browsers (Chrome, Edge, Samsung
+// Internet, desktop Opera) actually fire beforeinstallprompt. Firefox,
+// Safari/iOS, and Opera Mini all need their own manual-instruction
+// fallback, detected directly. Renders as a compact floating card, with a
+// short attention-grabbing line that stays visible even in the shrunk
+// mobile layout.
 //
-// Both render as a compact floating card, with a short attention-grabbing
-// line that stays visible even in the shrunk mobile layout.
+// New-version updates used to show a matching "Refresh now / Not now"
+// toast here, but that caused sudden full-page reload flashes and lost
+// in-progress context, reported live as feeling like a full-screen popup
+// on mobile. Updates are now fully silent instead: see notifyUpdateReady
+// below (mirrors the same fix in the CRA dashboard app's PwaPrompts.jsx).
 
 let waitingWorker = null;
 
 export const notifyUpdateReady = (registration) => {
   waitingWorker = registration.waiting;
-  window.dispatchEvent(new Event('vr-update-available'));
+  if (waitingWorker) waitingWorker.postMessage({ type: 'SKIP_WAITING' });
 };
 
 const PromptCard = ({ variant, icon, title, message, mobileMessage, primaryLabel, onPrimary, onDismiss }) => (
@@ -101,42 +101,6 @@ const PromptCard = ({ variant, icon, title, message, mobileMessage, primaryLabel
     </div>
   </>
 );
-
-export const UpdateToast = () => {
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    const onUpdate = () => setVisible(true);
-    window.addEventListener('vr-update-available', onUpdate);
-    return () => window.removeEventListener('vr-update-available', onUpdate);
-  }, []);
-
-  if (!visible) return null;
-
-  const reload = () => {
-    if (waitingWorker) {
-      waitingWorker.postMessage({ type: 'SKIP_WAITING' });
-      waitingWorker.addEventListener('statechange', (e) => {
-        if (e.target.state === 'activated') window.location.reload();
-      });
-    } else {
-      window.location.reload();
-    }
-  };
-
-  return (
-    <PromptCard
-      variant="update"
-      icon="🔄"
-      title="A new version of VipRemota is ready"
-      message="Refresh to get the latest features and fixes."
-      mobileMessage="Refresh for the latest updates"
-      primaryLabel="Refresh now"
-      onPrimary={reload}
-      onDismiss={() => setVisible(false)}
-    />
-  );
-};
 
 // Browser detection: only Chromium-based browsers (Chrome, Edge, Samsung
 // Internet, desktop/Android Opera) reliably fire beforeinstallprompt.

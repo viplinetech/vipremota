@@ -9,7 +9,7 @@ import AdminLoginPage from './pages/AdminLoginPage';
 import AICVBuilderPage from './pages/AICVBuilderPage';
 import ProtectedRoute from './components/ProtectedRoute';
 import AdminProtectedRoute from './components/AdminProtectedRoute';
-import { UpdateToast, InstallPrompt } from './components/PwaPrompts';
+import { InstallPrompt } from './components/PwaPrompts';
 import WhatsAppSupportButton from './components/WhatsAppSupportButton';
 import { applyBrandAssets } from './utils/applyBrandAssets';
 import { ThemeProvider } from './context/ThemeContext';
@@ -87,7 +87,6 @@ function AppContent() {
 
   return (
       <div className="min-h-screen bg-gray-50">
-        <UpdateToast />
         {!isAdminRoute && <InstallPrompt />}
         {!isAdminRoute && <WhatsAppSupportButton siteSettings={siteSettings} />}
         <Routes>

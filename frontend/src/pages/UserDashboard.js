@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef, Suspense, lazy } from 'react';
 import { Link, useNavigate, useLocation, useParams } from 'react-router-dom';
 import AdBanner from '../components/AdBanner';
-import { setJobModalOpen } from '../components/PwaPrompts';
 import FreePlanNotice from '../components/FreePlanNotice';
 import BrandLogo from '../components/BrandLogo';
 import { sanitizeWhatsapp } from '../utils/phone';
@@ -1121,11 +1120,6 @@ export default function UserDashboard() {
   const REFERRAL_BASE = process.env.REACT_APP_FRONTEND_URL || window.location.origin;
   const [selectedJob,  setSelectedJob]     = useState(null); // job pre-selected for CV/cover letter
   const [jobModal,     setJobModal]         = useState(null);
-  // Tells the PWA update toast to hold off while a job modal is open - its
-  // "Refresh now" reloads the page, which would otherwise drop whoever just
-  // arrived here mid-application (from the landing page's pending-job flow)
-  // right back to a bare dashboard with no context.
-  useEffect(() => { setJobModalOpen(!!jobModal); }, [jobModal]);
   const [showUpgradeGate, setShowUpgradeGate] = useState(false);
   const [cvChoice,     setCvChoice]         = useState(null);
   // ── INFLUENCER APPLICATION STATE ──

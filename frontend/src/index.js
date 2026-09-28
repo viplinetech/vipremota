@@ -50,22 +50,19 @@ if (!window.location.pathname.startsWith('/admin')) {
     }).catch(() => {});
   }
 
+  // Silent background updates: a new version installs and activates on its
+  // own, with no popup and no forced reload of whatever the user is
+  // currently doing. It simply becomes the version served the next time
+  // they naturally reload or reopen the app - no interruption, no lost
+  // context. See PwaPrompts.jsx's notifyUpdateReady for the activation
+  // itself; there used to also be a `controllerchange` listener here that
+  // force-reloaded the CURRENT tab (and, since a service worker's
+  // controller is shared across every open tab of the same origin, every
+  // OTHER open tab too) the instant any new version activated - completely
+  // bypassing the update toast's own "ask first" design and confirmed live
+  // as the cause of sudden full-page reload flashes (mistaken for a
+  // full-screen popup) and lost in-progress context. Removed entirely.
   serviceWorkerRegistration.register({ onUpdate: notifyUpdateReady });
-
-  // Reloads once the new, auto-activating service worker (see
-  // service-worker.js's install handler) actually takes control, so every
-  // open tab picks up a fix automatically instead of running a stale,
-  // possibly broken version until someone happens to notice and tap the
-  // update toast. Guarded against firing twice, since some browsers can
-  // fire 'controllerchange' more than once for the same activation.
-  if ('serviceWorker' in navigator) {
-    let reloaded = false;
-    navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (reloaded) return;
-      reloaded = true;
-      window.location.reload();
-    });
-  }
 } else {
   serviceWorkerRegistration.unregister();
 }

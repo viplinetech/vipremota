@@ -1,35 +1,35 @@
 import React, { useState, useEffect } from 'react';
 
-// Two small, self-contained UI pieces for the PWA:
-// 1. An "update available" toast that appears when a new service worker
-//    has installed in the background, so users are never silently stuck
-//    running stale cached JS after a deploy.
-// 2. A branded "Add to Home Screen" prompt, covering every major browser
-//    family since only Chromium-based browsers (Chrome, Edge, Samsung
-//    Internet, desktop Opera) actually fire beforeinstallprompt. Firefox,
-//    Safari/iOS, and Opera Mini all need their own manual-instruction
-//    fallback, detected directly.
+// A branded "Add to Home Screen" prompt, covering every major browser
+// family since only Chromium-based browsers (Chrome, Edge, Samsung
+// Internet, desktop Opera) actually fire beforeinstallprompt. Firefox,
+// Safari/iOS, and Opera Mini all need their own manual-instruction
+// fallback, detected directly. Renders as a compact floating card, with a
+// short attention-grabbing line that stays visible even in the shrunk
+// mobile layout.
 //
-// Both render as a compact floating card, with a short attention-grabbing
-// line that stays visible even in the shrunk mobile layout.
+// New-version updates used to show a matching "Refresh now / Not now"
+// toast here, but that (combined with a separate cross-tab auto-reload
+// listener that lived in index.js) caused sudden full-page reload flashes
+// and lost in-progress context - reported live as feeling like a full-
+// screen popup on mobile. Updates are now fully silent instead: see
+// notifyUpdateReady below.
 
 let waitingWorker = null;
 
+// Silent background update, per explicit request: no popup, no forced
+// reload of the tab someone is actively using - the new service worker is
+// told to activate immediately in the background (it was only ever sitting
+// in "waiting" to avoid disrupting the current page), and simply becomes
+// what's served the NEXT time the user naturally reloads or reopens the
+// app. Nothing currently on screen is touched. This replaces the old
+// "Refresh now / Not now" toast flow entirely, which (combined with a
+// separate cross-tab auto-reload listener removed from index.js) was
+// causing sudden full-page reload flashes and lost in-progress context -
+// exactly what this is meant to avoid now.
 export const notifyUpdateReady = (registration) => {
   waitingWorker = registration.waiting;
-  window.dispatchEvent(new Event('vr-update-available'));
-};
-
-// Set by UserDashboard.js whenever the job detail modal opens/closes. The
-// update toast's own "Refresh now" triggers a real page reload, which loses
-// whatever got someone into that modal in the first place (a pending job
-// from the landing page, mid-application) - so the toast simply doesn't
-// interrupt while that modal is open, and reveals itself the moment it
-// closes instead of being lost entirely.
-let jobModalOpen = false;
-export const setJobModalOpen = (open) => {
-  jobModalOpen = open;
-  if (!open) window.dispatchEvent(new Event('vr-job-modal-closed'));
+  if (waitingWorker) waitingWorker.postMessage({ type: 'SKIP_WAITING' });
 };
 
 const PromptCard = ({ variant, icon, title, message, mobileMessage, primaryLabel, onPrimary, onDismiss }) => (
@@ -109,48 +109,6 @@ const PromptCard = ({ variant, icon, title, message, mobileMessage, primaryLabel
     </div>
   </>
 );
-
-export const UpdateToast = () => {
-  const [visible, setVisible] = useState(false);
-  const [deferred, setDeferred] = useState(false);
-
-  useEffect(() => {
-    const reveal = () => { if (jobModalOpen) setDeferred(true); else setVisible(true); };
-    const onModalClosed = () => { if (deferred) { setDeferred(false); setVisible(true); } };
-    window.addEventListener('vr-update-available', reveal);
-    window.addEventListener('vr-job-modal-closed', onModalClosed);
-    return () => {
-      window.removeEventListener('vr-update-available', reveal);
-      window.removeEventListener('vr-job-modal-closed', onModalClosed);
-    };
-  }, [deferred]);
-
-  if (!visible) return null;
-
-  const reload = () => {
-    if (waitingWorker) {
-      waitingWorker.postMessage({ type: 'SKIP_WAITING' });
-      waitingWorker.addEventListener('statechange', (e) => {
-        if (e.target.state === 'activated') window.location.reload();
-      });
-    } else {
-      window.location.reload();
-    }
-  };
-
-  return (
-    <PromptCard
-      variant="update"
-      icon="🔄"
-      title="A new version of VipRemota is ready"
-      message="Refresh to get the latest features and fixes."
-      mobileMessage="Refresh for the latest updates"
-      primaryLabel="Refresh now"
-      onPrimary={reload}
-      onDismiss={() => setVisible(false)}
-    />
-  );
-};
 
 // Browser detection: only Chromium-based browsers (Chrome, Edge, Samsung
 // Internet, desktop/Android Opera) reliably fire beforeinstallprompt.
