@@ -3250,8 +3250,11 @@ export default function UserDashboard() {
               <h1 style={{fontSize:'22px',fontWeight:800,color:t.text,marginBottom:'6px'}}>Subscription</h1>
               <p style={{color:t.textMuted,fontSize:'14px',marginBottom:'16px'}}>Manage your plan and billing</p>
 
-              <div style={{padding:'11px 14px',background:`${t.danger}0D`,border:`1px solid ${t.danger}25`,borderRadius:10,marginBottom:'24px',fontSize:'12px',color:t.textMuted,lineHeight:1.6}}>
-                🏦 <strong style={{color:t.text}}>Note for UBA customers:</strong> United Bank for Africa is currently unable to complete transfers to our payment processor. If you bank with UBA, please use a different bank to complete this payment.
+              <div style={{display:'flex',gap:12,alignItems:'flex-start',padding:'14px 16px',background:`${t.danger}18`,border:`1.5px solid ${t.danger}`,borderRadius:12,marginBottom:'24px'}}>
+                <span style={{fontSize:20,flexShrink:0,lineHeight:1}}>🏦</span>
+                <p style={{fontSize:'13px',color:t.text,lineHeight:1.6,margin:0}}>
+                  <strong style={{color:t.danger}}>Note for UBA customers:</strong> United Bank for Africa is currently unable to complete transfers to our payment processor. If you bank with UBA, please use a different bank to complete this payment.
+                </p>
               </div>
 
               {/* Payment status (success + failed) now renders as a floating
@@ -4811,9 +4814,12 @@ export default function UserDashboard() {
                         </span>
                       )}
                     </p>
-                    <p style={{fontSize:11,color:t.textMuted,lineHeight:1.6,padding:'10px 12px',background:`${t.danger}0D`,border:`1px solid ${t.danger}25`,borderRadius:8,marginBottom:4}}>
-                      🏦 <strong style={{color:t.text}}>Note for UBA customers:</strong> United Bank for Africa is currently unable to complete transfers to our payment processor. If you bank with UBA, please use a different bank to complete this payment.
-                    </p>
+                    <div style={{display:'flex',gap:10,alignItems:'flex-start',padding:'11px 13px',background:`${t.danger}18`,border:`1.5px solid ${t.danger}`,borderRadius:10,marginBottom:4}}>
+                      <span style={{fontSize:16,flexShrink:0,lineHeight:1.3}}>🏦</span>
+                      <p style={{fontSize:11.5,color:t.text,lineHeight:1.6,margin:0}}>
+                        <strong style={{color:t.danger}}>Note for UBA customers:</strong> United Bank for Africa is currently unable to complete transfers to our payment processor. If you bank with UBA, please use a different bank to complete this payment.
+                      </p>
+                    </div>
                     </>
                   )}
                   </>
@@ -4924,9 +4930,12 @@ export default function UserDashboard() {
                     <p style={{fontSize:'11px',color:t.textFaint,marginBottom:'10px',lineHeight:1.5}}>
                       ⚠️ Your bank app may show a slightly different beneficiary name, trust the <strong style={{color:t.textMuted}}>account number and bank</strong> above.
                     </p>
-                    <p style={{fontSize:'11px',color:t.textFaint,marginBottom:'10px',lineHeight:1.5,padding:'8px 10px',background:`${t.danger}0D`,border:`1px solid ${t.danger}22`,borderRadius:'8px'}}>
-                      🏦 <strong style={{color:t.textMuted}}>UBA users:</strong> United Bank for Africa is currently unable to complete transfers to our payment processor. Please use a different bank to complete this payment.
-                    </p>
+                    <div style={{display:'flex',gap:8,alignItems:'flex-start',marginBottom:'10px',padding:'9px 11px',background:`${t.danger}18`,border:`1.5px solid ${t.danger}`,borderRadius:'8px'}}>
+                      <span style={{fontSize:14,flexShrink:0,lineHeight:1.3}}>🏦</span>
+                      <p style={{fontSize:'11px',color:t.text,lineHeight:1.5,margin:0}}>
+                        <strong style={{color:t.danger}}>UBA users:</strong> United Bank for Africa is currently unable to complete transfers to our payment processor. Please use a different bank to complete this payment.
+                      </p>
+                    </div>
                     <div style={{display:'flex',alignItems:'center',justifyContent:'center',gap:'8px',padding:'10px',background:`${t.accent}0c`,border:`1px solid ${t.accent}30`,borderRadius:'10px',marginBottom:'10px'}}>
                       <div style={{width:'14px',height:'14px',border:`2px solid ${t.accent}40`,borderTopColor:t.accent,borderRadius:'50%',animation:'spin 0.8s linear infinite',flexShrink:0}}/>
                       <span style={{fontSize:'11px',color:t.accent,fontWeight:600}}>Waiting for your transfer…</span>
