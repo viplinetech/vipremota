@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef, Suspense, lazy } from 'react';
 import { Link, useNavigate, useLocation, useParams } from 'react-router-dom';
 import AdBanner from '../components/AdBanner';
+import { setJobModalOpen } from '../components/PwaPrompts';
 import FreePlanNotice from '../components/FreePlanNotice';
 import BrandLogo from '../components/BrandLogo';
 import { sanitizeWhatsapp } from '../utils/phone';
@@ -1120,6 +1121,11 @@ export default function UserDashboard() {
   const REFERRAL_BASE = process.env.REACT_APP_FRONTEND_URL || window.location.origin;
   const [selectedJob,  setSelectedJob]     = useState(null); // job pre-selected for CV/cover letter
   const [jobModal,     setJobModal]         = useState(null);
+  // Tells the PWA update toast to hold off while a job modal is open - its
+  // "Refresh now" reloads the page, which would otherwise drop whoever just
+  // arrived here mid-application (from the landing page's pending-job flow)
+  // right back to a bare dashboard with no context.
+  useEffect(() => { setJobModalOpen(!!jobModal); }, [jobModal]);
   const [showUpgradeGate, setShowUpgradeGate] = useState(false);
   const [cvChoice,     setCvChoice]         = useState(null);
   // ── INFLUENCER APPLICATION STATE ──
@@ -3242,7 +3248,11 @@ export default function UserDashboard() {
             return (
             <div>
               <h1 style={{fontSize:'22px',fontWeight:800,color:t.text,marginBottom:'6px'}}>Subscription</h1>
-              <p style={{color:t.textMuted,fontSize:'14px',marginBottom:'24px'}}>Manage your plan and billing</p>
+              <p style={{color:t.textMuted,fontSize:'14px',marginBottom:'16px'}}>Manage your plan and billing</p>
+
+              <div style={{padding:'11px 14px',background:`${t.danger}0D`,border:`1px solid ${t.danger}25`,borderRadius:10,marginBottom:'24px',fontSize:'12px',color:t.textMuted,lineHeight:1.6}}>
+                🏦 <strong style={{color:t.text}}>Note for UBA customers:</strong> United Bank for Africa is currently experiencing intermittent connection issues when verifying bank transfers through our payment processor. If you bank with UBA, we recommend paying from a different bank where possible, or using USSD or internet banking rather than the mobile app.
+              </div>
 
               {/* Payment status (success + failed) now renders as a floating
                   toast near the top of this component, regardless of which
@@ -4792,6 +4802,7 @@ export default function UserDashboard() {
                       </p>
                     </div>
                   ) : (
+                    <>
                     <p style={{fontSize:11,color:t.textMuted,lineHeight:1.6,padding:'10px 12px',background:`${t.gold}10`,border:`1px solid ${t.gold}25`,borderRadius:8,marginBottom:4}}>
                       ⚠️ You'll get a <strong style={{color:t.text}}>bank transfer account</strong> to pay into, secured via Flutterwave. Plan activates immediately after payment.
                       {creditApplied > 0 && (
@@ -4800,6 +4811,10 @@ export default function UserDashboard() {
                         </span>
                       )}
                     </p>
+                    <p style={{fontSize:11,color:t.textMuted,lineHeight:1.6,padding:'10px 12px',background:`${t.danger}0D`,border:`1px solid ${t.danger}25`,borderRadius:8,marginBottom:4}}>
+                      🏦 <strong style={{color:t.text}}>Note for UBA customers:</strong> United Bank for Africa is currently experiencing intermittent connection issues when verifying transfers through our payment processor. If you bank with UBA, we recommend using a different bank where possible. If UBA is your only option, please try USSD or internet banking instead of the mobile app, and retry after a few minutes if the first attempt fails.
+                    </p>
+                    </>
                   )}
                   </>
                   )}
@@ -4908,6 +4923,9 @@ export default function UserDashboard() {
                     </div>
                     <p style={{fontSize:'11px',color:t.textFaint,marginBottom:'10px',lineHeight:1.5}}>
                       ⚠️ Your bank app may show a slightly different beneficiary name, trust the <strong style={{color:t.textMuted}}>account number and bank</strong> above.
+                    </p>
+                    <p style={{fontSize:'11px',color:t.textFaint,marginBottom:'10px',lineHeight:1.5,padding:'8px 10px',background:`${t.danger}0D`,border:`1px solid ${t.danger}22`,borderRadius:'8px'}}>
+                      🏦 <strong style={{color:t.textMuted}}>UBA users:</strong> some transfers from United Bank for Africa are currently failing account verification due to a connection issue between UBA and our payment processor. If this happens to you, please try again from USSD or internet banking, or use a different bank if one is available to you.
                     </p>
                     <div style={{display:'flex',alignItems:'center',justifyContent:'center',gap:'8px',padding:'10px',background:`${t.accent}0c`,border:`1px solid ${t.accent}30`,borderRadius:'10px',marginBottom:'10px'}}>
                       <div style={{width:'14px',height:'14px',border:`2px solid ${t.accent}40`,borderTopColor:t.accent,borderRadius:'50%',animation:'spin 0.8s linear infinite',flexShrink:0}}/>

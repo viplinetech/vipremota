@@ -85,7 +85,14 @@ const ALERT_FREQUENCY = [
   {val:'instant',label:'Instant',sub:'As soon as jobs drop',emoji:'⚡'},
   {val:'weekly',label:'Weekly',sub:'Monday morning digest',emoji:'📋'},
 ];
-const BLANK_EXP = {title:'',company:'',start_date:'',end_date:'',is_current:false,description:''};
+// `description` is the one textarea onboarding actually shows (the
+// achievements list) - `responsibilities`/`tools_used` are captured
+// silently from the AI's response (see generateExpAchievements below) so
+// they aren't lost when the user later opens Settings -> Career, which has
+// dedicated fields for all three. Previously only `description` existed
+// here and got saved as the record's `responsibilities` column, which is
+// why Achievements and Tools Used showed up empty in Settings afterward.
+const BLANK_EXP = {title:'',company:'',start_date:'',end_date:'',is_current:false,description:'',responsibilities:'',tools_used:''};
 const BLANK_EDU = {degree:'',institution:'',field_of_study:'',year:'',is_ongoing:false};
 const TOTAL_STEPS = 7;
 const API = process.env.REACT_APP_API_URL || 'http://localhost:5000';
@@ -457,7 +464,13 @@ export default function OnboardingPage() {
               start_date:       e.start_date  || null,
               end_date:         e.is_current  ? null : (e.end_date || null),
               is_current:       e.is_current  || false,
-              responsibilities: e.description || null,
+              // `description` is the achievements list shown in onboarding's
+              // one textarea - `responsibilities`/`tools_used` come from the
+              // AI auto-fill response captured above, silently, so they're
+              // not empty when the user later opens Settings -> Career.
+              achievements:     e.description || null,
+              responsibilities: e.responsibilities || null,
+              tools_used:       e.tools_used || null,
             })),
           }),
         });
@@ -569,7 +582,12 @@ export default function OnboardingPage() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || 'Failed to generate');
-      updExp(i, 'description', data.achievements_text);
+      setExperiences(p => p.map((e, x) => x === i ? {
+        ...e,
+        description: data.achievements_text,
+        responsibilities: data.responsibilities || e.responsibilities,
+        tools_used: data.tools_used || e.tools_used,
+      } : e));
     } catch (e) { alert(e.message || 'Could not generate achievements right now.'); }
     finally { setAiExpLoading(prev => ({...prev, [i]: false})); }
   };
@@ -635,7 +653,13 @@ export default function OnboardingPage() {
               start_date:       e.start_date  || null,
               end_date:         e.is_current  ? null : (e.end_date || null),
               is_current:       e.is_current  || false,
-              responsibilities: e.description || null,
+              // `description` is the achievements list shown in onboarding's
+              // one textarea - `responsibilities`/`tools_used` come from the
+              // AI auto-fill response captured above, silently, so they're
+              // not empty when the user later opens Settings -> Career.
+              achievements:     e.description || null,
+              responsibilities: e.responsibilities || null,
+              tools_used:       e.tools_used || null,
             })),
           }),
         });

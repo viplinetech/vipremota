@@ -49,7 +49,11 @@ const GeneratingProgress = ({ t, messages, label }) => {
 
 const currentYearMonth = () => new Date().toISOString().slice(0, 7);
 
-const DAILY_REGEN_LIMITS = { pro: 2, elite: 4 };
+// Must mirror backend/controllers/contentCalendarController.js's own
+// DAILY_REGEN_LIMITS exactly - this copy was missing 'basic' entirely, so
+// Basic-plan users silently fell through to the `|| 2` default below and
+// were shown "1 of 2 remaining" instead of the correct 1-per-day limit.
+const DAILY_REGEN_LIMITS = { basic: 1, pro: 2, elite: 4 };
 
 // Module-level cache, same pattern as LinkedIn/Upwork Optimizer - persists
 // across tab switches for the page's lifetime so revisiting Post Calendar

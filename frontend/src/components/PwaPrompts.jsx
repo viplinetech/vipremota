@@ -20,6 +20,18 @@ export const notifyUpdateReady = (registration) => {
   window.dispatchEvent(new Event('vr-update-available'));
 };
 
+// Set by UserDashboard.js whenever the job detail modal opens/closes. The
+// update toast's own "Refresh now" triggers a real page reload, which loses
+// whatever got someone into that modal in the first place (a pending job
+// from the landing page, mid-application) - so the toast simply doesn't
+// interrupt while that modal is open, and reveals itself the moment it
+// closes instead of being lost entirely.
+let jobModalOpen = false;
+export const setJobModalOpen = (open) => {
+  jobModalOpen = open;
+  if (!open) window.dispatchEvent(new Event('vr-job-modal-closed'));
+};
+
 const PromptCard = ({ variant, icon, title, message, mobileMessage, primaryLabel, onPrimary, onDismiss }) => (
   <>
     <style>{`
@@ -100,12 +112,18 @@ const PromptCard = ({ variant, icon, title, message, mobileMessage, primaryLabel
 
 export const UpdateToast = () => {
   const [visible, setVisible] = useState(false);
+  const [deferred, setDeferred] = useState(false);
 
   useEffect(() => {
-    const onUpdate = () => setVisible(true);
-    window.addEventListener('vr-update-available', onUpdate);
-    return () => window.removeEventListener('vr-update-available', onUpdate);
-  }, []);
+    const reveal = () => { if (jobModalOpen) setDeferred(true); else setVisible(true); };
+    const onModalClosed = () => { if (deferred) { setDeferred(false); setVisible(true); } };
+    window.addEventListener('vr-update-available', reveal);
+    window.addEventListener('vr-job-modal-closed', onModalClosed);
+    return () => {
+      window.removeEventListener('vr-update-available', reveal);
+      window.removeEventListener('vr-job-modal-closed', onModalClosed);
+    };
+  }, [deferred]);
 
   if (!visible) return null;
 

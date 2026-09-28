@@ -66,7 +66,7 @@ const FEATURES = [
   {icon:'✉️',tag:'Personal',   title:'Cover Letter Writer',      desc:'A dedicated cover letter for every application, written for that exact company and role, every time.'},
   {icon:'📧',tag:'Real-time',  title:'Email Job Alerts',         desc:'The moment a matching role appears, it lands in your inbox. No app to install, no dashboard to babysit.'},
   {icon:'🌍',tag:'Verified',   title:'Worldwide Remote Only',    desc:'Every listing is filtered for roles Nigerians can genuinely apply to and get hired for, with no visa traps.'},
-  {icon:'📢',tag:'Daily',      title:'LinkedIn Content Engine',  desc:'A unique, niche-tailored LinkedIn post crafted for you every day of the month to keep you visible to recruiters on autopilot.'},
+  {icon:'📢',tag:'Daily',      title:'LinkedIn Content Engine',  desc:'A unique, niche-tailored LinkedIn post crafted for you every day of the month, so you stay consistently visible to the recruiters searching for someone like you.'},
   {icon:'💼',tag:'Optimized',  title:'Profile Optimization Suite', desc:'A professional-grade optimization system for your LinkedIn and Upwork profiles, tuned to rank higher and convert views into interviews.'},
   {icon:'🎥',tag:'Practice',   title:'AI Interview Studio',      desc:'Realistic voice, audio, and video mock interviews with AI feedback, backed by face-detection proctoring that keeps every session honest.'},
 ];
