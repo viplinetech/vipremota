@@ -3251,7 +3251,7 @@ export default function UserDashboard() {
               <p style={{color:t.textMuted,fontSize:'14px',marginBottom:'16px'}}>Manage your plan and billing</p>
 
               <div style={{padding:'11px 14px',background:`${t.danger}0D`,border:`1px solid ${t.danger}25`,borderRadius:10,marginBottom:'24px',fontSize:'12px',color:t.textMuted,lineHeight:1.6}}>
-                🏦 <strong style={{color:t.text}}>Note for UBA customers:</strong> United Bank for Africa is currently experiencing intermittent connection issues when verifying bank transfers through our payment processor. If you bank with UBA, we recommend paying from a different bank where possible, or using USSD or internet banking rather than the mobile app.
+                🏦 <strong style={{color:t.text}}>Note for UBA customers:</strong> United Bank for Africa is currently unable to verify bank transfers through our payment processor, whether by app, USSD, or internet banking. If you bank with UBA, please use a different bank to complete this payment.
               </div>
 
               {/* Payment status (success + failed) now renders as a floating
@@ -4812,7 +4812,7 @@ export default function UserDashboard() {
                       )}
                     </p>
                     <p style={{fontSize:11,color:t.textMuted,lineHeight:1.6,padding:'10px 12px',background:`${t.danger}0D`,border:`1px solid ${t.danger}25`,borderRadius:8,marginBottom:4}}>
-                      🏦 <strong style={{color:t.text}}>Note for UBA customers:</strong> United Bank for Africa is currently experiencing intermittent connection issues when verifying transfers through our payment processor. If you bank with UBA, we recommend using a different bank where possible. If UBA is your only option, please try USSD or internet banking instead of the mobile app, and retry after a few minutes if the first attempt fails.
+                      🏦 <strong style={{color:t.text}}>Note for UBA customers:</strong> United Bank for Africa is currently unable to verify bank transfers through our payment processor, whether by app, USSD, or internet banking. If you bank with UBA, please use a different bank to complete this payment.
                     </p>
                     </>
                   )}
@@ -4925,7 +4925,7 @@ export default function UserDashboard() {
                       ⚠️ Your bank app may show a slightly different beneficiary name, trust the <strong style={{color:t.textMuted}}>account number and bank</strong> above.
                     </p>
                     <p style={{fontSize:'11px',color:t.textFaint,marginBottom:'10px',lineHeight:1.5,padding:'8px 10px',background:`${t.danger}0D`,border:`1px solid ${t.danger}22`,borderRadius:'8px'}}>
-                      🏦 <strong style={{color:t.textMuted}}>UBA users:</strong> some transfers from United Bank for Africa are currently failing account verification due to a connection issue between UBA and our payment processor. If this happens to you, please try again from USSD or internet banking, or use a different bank if one is available to you.
+                      🏦 <strong style={{color:t.textMuted}}>UBA users:</strong> United Bank for Africa is currently unable to verify transfers through our payment processor, whether by app, USSD, or internet banking. Please use a different bank to complete this payment.
                     </p>
                     <div style={{display:'flex',alignItems:'center',justifyContent:'center',gap:'8px',padding:'10px',background:`${t.accent}0c`,border:`1px solid ${t.accent}30`,borderRadius:'10px',marginBottom:'10px'}}>
                       <div style={{width:'14px',height:'14px',border:`2px solid ${t.accent}40`,borderTopColor:t.accent,borderRadius:'50%',animation:'spin 0.8s linear infinite',flexShrink:0}}/>
