@@ -346,6 +346,86 @@ export default function OnboardingPage() {
   const [experiences, setExperiences] = useState([{...BLANK_EXP}]);
   const [educations,  setEducations]  = useState([{...BLANK_EDU}]);
 
+  // ── Influencer-only onboarding branch ──
+  // New "What brings you to VipRemota?" step sits between Welcome (step 0)
+  // and Background (step 1) without renumbering the existing 6-step wizard:
+  // it's a separate full-page overlay controlled by showIntentStep/
+  // showInfluencerForm rather than another value of `step`, so step===1..6
+  // and everything keyed off them (canProceed, STEP_META, goStep) is
+  // untouched. "Influencer" skips straight to the application form;
+  // "Job Seeker"/"Both" continue into goStep(1) as before; "Both" also
+  // revisits the form once more after handleComplete (see intentChoice
+  // check there).
+  const [showIntentStep, setShowIntentStep]   = useState(false);
+  const [intentChoice,   setIntentChoice]     = useState(null); // 'job' | 'influencer' | 'both'
+  const [showInfluencerForm, setShowInfluencerForm] = useState(false);
+  const [inflForm, setInflForm] = useState({
+    handle:'', platform:'', audience:'', niche:'', communityDesc:'',
+    whatsapp: localStorage.getItem('vr-whatsapp') || '',
+  });
+  const [inflAgree,      setInflAgree]      = useState(false);
+  const [inflSubmitting, setInflSubmitting] = useState(false);
+  const [inflError,      setInflError]      = useState('');
+
+  const handleIntentContinue = () => {
+    if (!intentChoice) return;
+    if (intentChoice === 'influencer') {
+      setShowIntentStep(false);
+      setShowInfluencerForm(true);
+    } else {
+      setShowIntentStep(false);
+      goStep(1);
+    }
+  };
+
+  const inflIsValid = !!(
+    inflForm.handle.trim() && inflForm.platform && inflForm.audience &&
+    inflForm.niche && inflForm.whatsapp.trim() && inflForm.communityDesc.length >= 50 && inflAgree
+  );
+
+  // Reuses the exact same POST /api/influencer/apply endpoint and payload
+  // shape as the existing "Apply for Influencer" flow in UserDashboard.js
+  // Settings -> Influencer tab, so the backend, admin review queue and
+  // resulting inf_application_status/'pending' behavior are identical
+  // regardless of which flow the application came from.
+  const submitInfluencerApplication = async () => {
+    if (!inflIsValid) return;
+    setInflSubmitting(true);
+    setInflError('');
+    const token = localStorage.getItem('vr-token');
+    try {
+      const res = await authFetch(`${API}/api/influencer/apply`, token, {
+        method: 'POST',
+        body: JSON.stringify({
+          handle:         inflForm.handle.trim(),
+          platform:       inflForm.platform,
+          audience_size:  inflForm.audience,
+          niche:          inflForm.niche,
+          community_desc: inflForm.communityDesc,
+          whatsapp:       inflForm.whatsapp.trim(),
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || 'Failed to submit application');
+
+      // Influencer-only path never ran the job-seeker handleComplete (which
+      // normally sets onboarding_complete), so do it here too; harmless
+      // no-op to also send it again for the "Both" path.
+      await authFetch(`${API}/api/profile`, token, {
+        method: 'PUT',
+        body: JSON.stringify({ onboarding_complete: true }),
+      }).catch(() => {});
+
+      localStorage.setItem('vr-onboarding-complete', 'true');
+      navigate(returnTo);
+    } catch (err) {
+      console.error('[Onboarding] submitInfluencerApplication error:', err.message);
+      setInflError(err.message || 'Could not submit application. Please check your connection and try again.');
+    } finally {
+      setInflSubmitting(false);
+    }
+  };
+
   // ── Load existing profile on mount ──
   useEffect(() => {
     const token = localStorage.getItem('vr-token');
@@ -695,7 +775,14 @@ export default function OnboardingPage() {
 
       localStorage.setItem('vr-onboarding-complete', 'true');
       localStorage.setItem('vr-profile-complete', 'true');
-      navigate(returnTo);
+      // "Both": job-seeker onboarding just finished - now show the same
+      // Influencer Application form as one final step before leaving
+      // onboarding, per the product decision for the combined flow.
+      if (intentChoice === 'both') {
+        setShowInfluencerForm(true);
+      } else {
+        navigate(returnTo);
+      }
     } catch (err) {
       console.error('[Onboarding] handleComplete error:', err.message);
       setError('Could not save. Please check your connection and try again.');
@@ -803,7 +890,7 @@ export default function OnboardingPage() {
               </div>
             ))}
           </div>
-          <button onClick={()=>goStep(1)} className="ob-btn" style={{width:'100%',padding:'16px',background:c.accent,color:'#fff',fontSize:16,fontWeight:800,boxShadow:`0 8px 28px ${c.accent}45`,letterSpacing:'0.2px'}}>
+          <button onClick={()=>setShowIntentStep(true)} className="ob-btn" style={{width:'100%',padding:'16px',background:c.accent,color:'#fff',fontSize:16,fontWeight:800,boxShadow:`0 8px 28px ${c.accent}45`,letterSpacing:'0.2px'}}>
             Set Up My Profile →
           </button>
           <p style={{fontSize:12,color:c.faint,textAlign:'center',marginTop:10}}>Takes about 5 minutes · Free · Skip anytime</p>
@@ -1166,6 +1253,143 @@ export default function OnboardingPage() {
       <div style={{height:32}}/>
     </div>
   );
+
+  // ══ INTENT STEP: "What brings you to VipRemota?" ══
+  // Shown right after Welcome, before Background - its own full-page
+  // overlay (not part of the numeric `step` wizard) so the existing 6-step
+  // flow below is completely untouched.
+  if (showIntentStep) {
+    const intentOptions = [
+      { id:'job',        emoji:'💼', title:'Job Seeker', desc:'Find remote jobs that actually accept Nigerians and pay in USD, GBP or EUR.' },
+      { id:'influencer', emoji:'👑', title:'Influencer', desc:'Partner with VipRemota and earn real cash commissions promoting the platform.' },
+      { id:'both',       emoji:'🚀', title:'Both',       desc:'Set up a job seeker profile, then apply as an influencer too.' },
+    ];
+    return (
+      <div style={{minHeight:'100vh',background:c.bg,color:c.text,fontFamily:"'Inter',-apple-system,BlinkMacSystemFont,sans-serif"}}>
+        <style>{`
+          @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+          *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+          .ob-intent-opt:hover{transform:translateY(-1px);}
+          .ob-intent-opt:active{transform:scale(0.99);}
+        `}</style>
+        <header style={{position:'fixed',top:0,left:0,right:0,zIndex:300,height:'64px',background:c.nav,backdropFilter:'blur(16px)',WebkitBackdropFilter:'blur(16px)',borderBottom:`1px solid ${c.border}`,display:'flex',alignItems:'center',padding:'0 24px',gap:'16px'}}>
+          <div style={{display:'flex',alignItems:'center',gap:'8px',flexShrink:0}}>
+            <BrandLogo siteSettings={siteSettings} mode={resolved} accentColor={c.accent} height={28} mobileHeight={22} />
+          </div>
+          <div style={{flex:1}}/>
+          <button onClick={toggle} style={{padding:'8px 14px',borderRadius:10,border:`1px solid ${c.border}`,background:'none',color:c.text,cursor:'pointer',fontSize:16}}>
+            {resolved==='dark'?'☀️':'🌙'}
+          </button>
+        </header>
+        <div style={{maxWidth:640,margin:'0 auto',padding:'104px 16px 56px'}}>
+          <p style={{fontSize:11,fontWeight:700,color:c.accent,textTransform:'uppercase',letterSpacing:'2px',marginBottom:6,textAlign:'center'}}>Getting Started</p>
+          <h2 style={{fontSize:28,fontWeight:900,letterSpacing:'-0.8px',color:c.text,marginBottom:4,textAlign:'center'}}>What brings you to VipRemota?</h2>
+          <p style={{fontSize:14,color:c.muted,lineHeight:1.6,marginBottom:28,textAlign:'center'}}>Pick whatever fits, we'll tailor your setup to match.</p>
+          <div style={{display:'flex',flexDirection:'column',gap:12,marginBottom:28}}>
+            {intentOptions.map(o=>(
+              <button key={o.id} onClick={()=>setIntentChoice(o.id)} className="ob-intent-opt" style={{display:'flex',alignItems:'center',gap:16,padding:'18px 20px',borderRadius:16,border:`2px solid ${intentChoice===o.id?c.accent:c.border}`,background:intentChoice===o.id?`${c.accent}12`:c.card,cursor:'pointer',fontFamily:'inherit',textAlign:'left',transition:'all 0.18s'}}>
+                <span style={{fontSize:28,flexShrink:0}}>{o.emoji}</span>
+                <div style={{flex:1}}>
+                  <div style={{fontSize:16,fontWeight:800,color:intentChoice===o.id?c.accent:c.text,marginBottom:3}}>{o.title}</div>
+                  <div style={{fontSize:13,color:c.muted,lineHeight:1.5}}>{o.desc}</div>
+                </div>
+                {intentChoice===o.id && <span style={{fontSize:18,color:c.accent,flexShrink:0}}>✓</span>}
+              </button>
+            ))}
+          </div>
+          <button onClick={handleIntentContinue} disabled={!intentChoice} className="ob-btn" style={{width:'100%',padding:'16px',borderRadius:14,border:'none',background:intentChoice?c.accent:'#2A3A55',color:intentChoice?'#fff':'#4A5A75',fontSize:16,fontWeight:800,cursor:intentChoice?'pointer':'not-allowed',fontFamily:'inherit',boxShadow:intentChoice?`0 8px 28px ${c.accent}45`:'none'}}>
+            Continue →
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // ══ INFLUENCER APPLICATION (onboarding branch) ══
+  // Same field set and endpoint as the existing "Apply for Influencer" form
+  // in UserDashboard.js Settings -> Influencer tab. Reached either directly
+  // (intentChoice === 'influencer', skipping the whole job-seeker wizard)
+  // or as an extra final step after the normal 6-step wizard completes
+  // (intentChoice === 'both', triggered from handleComplete above).
+  if (showInfluencerForm) {
+    return (
+      <div style={{minHeight:'100vh',background:c.bg,color:c.text,fontFamily:"'Inter',-apple-system,BlinkMacSystemFont,sans-serif"}}>
+        <style>{`
+          @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+          *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+          @media(max-width:600px){ .ob-grid-2{grid-template-columns:1fr!important;} }
+        `}</style>
+        <header style={{position:'fixed',top:0,left:0,right:0,zIndex:300,height:'64px',background:c.nav,backdropFilter:'blur(16px)',WebkitBackdropFilter:'blur(16px)',borderBottom:`1px solid ${c.border}`,display:'flex',alignItems:'center',padding:'0 24px',gap:'16px'}}>
+          <div style={{display:'flex',alignItems:'center',gap:'8px',flexShrink:0}}>
+            <BrandLogo siteSettings={siteSettings} mode={resolved} accentColor={c.accent} height={28} mobileHeight={22} />
+          </div>
+          <div style={{flex:1}}/>
+          <button onClick={toggle} style={{padding:'8px 14px',borderRadius:10,border:`1px solid ${c.border}`,background:'none',color:c.text,cursor:'pointer',fontSize:16}}>
+            {resolved==='dark'?'☀️':'🌙'}
+          </button>
+        </header>
+        <div style={{maxWidth:640,margin:'0 auto',padding:'104px 16px 56px'}}>
+          <p style={{fontSize:11,fontWeight:700,color:c.gold,textTransform:'uppercase',letterSpacing:'2px',marginBottom:6}}>{intentChoice==='both' ? 'Final Step' : 'Influencer Application'}</p>
+          <h2 style={{fontSize:28,fontWeight:900,letterSpacing:'-0.8px',color:c.text,marginBottom:4}}>👑 Become a VipRemota Influencer</h2>
+          <p style={{fontSize:14,color:c.muted,lineHeight:1.6,marginBottom:24}}>Partner with VipRemota and earn real cash commissions for every active subscriber you refer.</p>
+
+          <div style={{marginBottom:18}}>
+            <label style={lbl}>Social Media Handle or URL <span style={{color:c.danger}}>*</span></label>
+            <input value={inflForm.handle} onChange={e=>setInflForm(p=>({...p,handle:e.target.value}))} placeholder="e.g. @YourHandle or channel/page URL" style={inp}/>
+          </div>
+          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12,marginBottom:18}} className="ob-grid-2">
+            <div>
+              <label style={lbl}>Platform <span style={{color:c.danger}}>*</span></label>
+              <select value={inflForm.platform} onChange={e=>setInflForm(p=>({...p,platform:e.target.value}))} style={{...inp,cursor:'pointer'}}>
+                <option value="">Select...</option>
+                {['Instagram','TikTok','YouTube','Twitter / X','Facebook','LinkedIn','Telegram','WhatsApp Community','Blog / Website','Podcast','Other'].map(p=><option key={p} value={p}>{p}</option>)}
+              </select>
+            </div>
+            <div>
+              <label style={lbl}>Audience Size <span style={{color:c.danger}}>*</span></label>
+              <select value={inflForm.audience} onChange={e=>setInflForm(p=>({...p,audience:e.target.value}))} style={{...inp,cursor:'pointer'}}>
+                <option value="">Select...</option>
+                {['Under 1,000','1,000 – 5,000','5,000 – 10,000','10,000 – 50,000','50,000 – 100,000','100,000+'].map(a=><option key={a} value={a}>{a}</option>)}
+              </select>
+            </div>
+          </div>
+          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12,marginBottom:18}} className="ob-grid-2">
+            <div>
+              <label style={lbl}>Your Niche <span style={{color:c.danger}}>*</span></label>
+              <select value={inflForm.niche} onChange={e=>setInflForm(p=>({...p,niche:e.target.value}))} style={{...inp,cursor:'pointer'}}>
+                <option value="">Select...</option>
+                {['Career & Jobs','Tech & Coding','Finance & Money','Business & Entrepreneurship','Students & Graduates','Remote Work','General Lifestyle','Other'].map(n=><option key={n} value={n}>{n}</option>)}
+              </select>
+            </div>
+            <div>
+              <label style={lbl}>WhatsApp (for contact) <span style={{color:c.danger}}>*</span></label>
+              <input type="tel" value={inflForm.whatsapp} onChange={e=>setInflForm(p=>({...p,whatsapp:e.target.value}))} placeholder="+234 800 000 0000" style={inp}/>
+            </div>
+          </div>
+          <div style={{marginBottom:18}}>
+            <label style={lbl}>About your community <span style={{color:c.danger}}>*</span></label>
+            <textarea value={inflForm.communityDesc} onChange={e=>setInflForm(p=>({...p,communityDesc:e.target.value}))} rows={4} placeholder="Describe your audience: who they are, what you create, why they'd benefit from VipRemota..." style={{...inp,resize:'vertical',lineHeight:1.6}}/>
+            <p style={{fontSize:12,color:inflForm.communityDesc.length>0&&inflForm.communityDesc.length<50?c.danger:c.faint,marginTop:5}}>{inflForm.communityDesc.length} characters {inflForm.communityDesc.length<50?'(minimum 50 required)':''}</p>
+          </div>
+          <div onClick={()=>setInflAgree(p=>!p)} style={{display:'flex',gap:12,alignItems:'flex-start',background:inflAgree?`${c.gold}10`:c.card,border:`1px solid ${inflAgree?c.gold:c.border}`,borderRadius:12,padding:'14px 16px',marginBottom:20,cursor:'pointer'}}>
+            <div style={{width:20,height:20,borderRadius:5,flexShrink:0,marginTop:1,background:inflAgree?c.gold:c.cardSub,border:`2px solid ${inflAgree?c.gold:c.border}`,display:'flex',alignItems:'center',justifyContent:'center'}}>
+              {inflAgree && <span style={{fontSize:12,color:'#fff',fontWeight:700}}>✓</span>}
+            </div>
+            <p style={{fontSize:13,color:c.muted,lineHeight:1.6}}>I confirm the information is accurate and agree to the <a href="/terms" target="_blank" rel="noopener noreferrer" onClick={e=>e.stopPropagation()} style={{color:c.gold,fontWeight:600,textDecoration:'underline'}}>Partner Terms & Conditions</a>.</p>
+          </div>
+
+          {inflError && (
+            <p style={{fontSize:13,color:c.danger,marginBottom:16,background:`${c.danger}10`,border:`1px solid ${c.danger}25`,borderRadius:10,padding:'10px 14px'}}>{inflError}</p>
+          )}
+
+          <button onClick={submitInfluencerApplication} disabled={!inflIsValid || inflSubmitting} className="ob-btn" style={{width:'100%',padding:'16px',borderRadius:14,border:'none',background:inflIsValid?`linear-gradient(135deg,${c.gold},#FBBF24)`:'#2A3A55',color:inflIsValid?'#fff':'#4A5A75',fontSize:16,fontWeight:800,cursor:inflIsValid&&!inflSubmitting?'pointer':'not-allowed',fontFamily:'inherit',opacity:inflSubmitting?0.8:1}}>
+            {inflSubmitting ? 'Submitting…' : 'Submit Application 👑'}
+          </button>
+          <p style={{fontSize:12,color:c.faint,textAlign:'center',marginTop:12,lineHeight:1.6}}>⏱ Review takes 2–5 business days · 📲 We'll reach out via WhatsApp · ✅ Approval not guaranteed</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div style={{minHeight:'100vh',background:c.bg,color:c.text,fontFamily:"'Inter',-apple-system,BlinkMacSystemFont,sans-serif"}}>
