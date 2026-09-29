@@ -347,16 +347,13 @@ export default function OnboardingPage() {
   const [educations,  setEducations]  = useState([{...BLANK_EDU}]);
 
   // ── Influencer-only onboarding branch ──
-  // New "What brings you to VipRemota?" step sits between Welcome (step 0)
-  // and Background (step 1) without renumbering the existing 6-step wizard:
-  // it's a separate full-page overlay controlled by showIntentStep/
-  // showInfluencerForm rather than another value of `step`, so step===1..6
-  // and everything keyed off them (canProceed, STEP_META, goStep) is
-  // untouched. "Influencer" skips straight to the application form;
-  // "Job Seeker"/"Both" continue into goStep(1) as before; "Both" also
-  // revisits the form once more after handleComplete (see intentChoice
-  // check there).
-  const [showIntentStep, setShowIntentStep]   = useState(false);
+  // The "What brings you to VipRemota?" choice is inline on Step 0
+  // (Welcome), right above its CTA button, so it's the very first thing a
+  // user picks, not a separate screen. "Influencer" skips straight to the
+  // application form (showInfluencerForm); "Job Seeker"/"Both" continue
+  // into goStep(1) as before; "Both" also revisits the form once more
+  // after handleComplete (see intentChoice check there). step===1..6 and
+  // everything keyed off them (canProceed, STEP_META, goStep) is untouched.
   const [intentChoice,   setIntentChoice]     = useState(null); // 'job' | 'influencer' | 'both'
   const [showInfluencerForm, setShowInfluencerForm] = useState(false);
   const [inflForm, setInflForm] = useState({
@@ -370,10 +367,8 @@ export default function OnboardingPage() {
   const handleIntentContinue = () => {
     if (!intentChoice) return;
     if (intentChoice === 'influencer') {
-      setShowIntentStep(false);
       setShowInfluencerForm(true);
     } else {
-      setShowIntentStep(false);
       goStep(1);
     }
   };
@@ -890,8 +885,27 @@ export default function OnboardingPage() {
               </div>
             ))}
           </div>
-          <button onClick={()=>setShowIntentStep(true)} className="ob-btn" style={{width:'100%',padding:'16px',background:c.accent,color:'#fff',fontSize:16,fontWeight:800,boxShadow:`0 8px 28px ${c.accent}45`,letterSpacing:'0.2px'}}>
-            Set Up My Profile →
+          <div style={{marginBottom:24}}>
+            <p style={{fontSize:11,fontWeight:700,color:c.accent,textTransform:'uppercase',letterSpacing:'1.5px',marginBottom:12,textAlign:'center'}}>What brings you to VipRemota?</p>
+            <div style={{display:'flex',flexDirection:'column',gap:10}}>
+              {[
+                { id:'job',        emoji:'💼', title:'Job Seeker', desc:'Find remote jobs that actually accept Nigerians and pay in USD, GBP or EUR.' },
+                { id:'influencer', emoji:'👑', title:'Influencer', desc:'Partner with VipRemota and earn real cash commissions promoting the platform.' },
+                { id:'both',       emoji:'🚀', title:'Both',       desc:'Set up a job seeker profile, then apply as an influencer too.' },
+              ].map(o=>(
+                <button key={o.id} onClick={()=>setIntentChoice(o.id)} className="ob-intent-opt" style={{display:'flex',alignItems:'center',gap:14,padding:'14px 16px',borderRadius:14,border:`2px solid ${intentChoice===o.id?c.accent:c.border}`,background:intentChoice===o.id?`${c.accent}12`:c.card,cursor:'pointer',fontFamily:'inherit',textAlign:'left',transition:'all 0.18s'}}>
+                  <span style={{fontSize:24,flexShrink:0}}>{o.emoji}</span>
+                  <div style={{flex:1}}>
+                    <div style={{fontSize:14,fontWeight:800,color:intentChoice===o.id?c.accent:c.text,marginBottom:2}}>{o.title}</div>
+                    <div style={{fontSize:12,color:c.muted,lineHeight:1.45}}>{o.desc}</div>
+                  </div>
+                  {intentChoice===o.id && <span style={{fontSize:16,color:c.accent,flexShrink:0}}>✓</span>}
+                </button>
+              ))}
+            </div>
+          </div>
+          <button onClick={handleIntentContinue} disabled={!intentChoice} className="ob-btn" style={{width:'100%',padding:'16px',background:intentChoice?c.accent:'#2A3A55',color:intentChoice?'#fff':'#4A5A75',fontSize:16,fontWeight:800,boxShadow:intentChoice?`0 8px 28px ${c.accent}45`:'none',letterSpacing:'0.2px',cursor:intentChoice?'pointer':'not-allowed'}}>
+            {intentChoice==='influencer' ? 'Apply as Influencer →' : 'Set Up My Profile →'}
           </button>
           <p style={{fontSize:12,color:c.faint,textAlign:'center',marginTop:10}}>Takes about 5 minutes · Free · Skip anytime</p>
         </div>
@@ -1253,57 +1267,6 @@ export default function OnboardingPage() {
       <div style={{height:32}}/>
     </div>
   );
-
-  // ══ INTENT STEP: "What brings you to VipRemota?" ══
-  // Shown right after Welcome, before Background - its own full-page
-  // overlay (not part of the numeric `step` wizard) so the existing 6-step
-  // flow below is completely untouched.
-  if (showIntentStep) {
-    const intentOptions = [
-      { id:'job',        emoji:'💼', title:'Job Seeker', desc:'Find remote jobs that actually accept Nigerians and pay in USD, GBP or EUR.' },
-      { id:'influencer', emoji:'👑', title:'Influencer', desc:'Partner with VipRemota and earn real cash commissions promoting the platform.' },
-      { id:'both',       emoji:'🚀', title:'Both',       desc:'Set up a job seeker profile, then apply as an influencer too.' },
-    ];
-    return (
-      <div style={{minHeight:'100vh',background:c.bg,color:c.text,fontFamily:"'Inter',-apple-system,BlinkMacSystemFont,sans-serif"}}>
-        <style>{`
-          @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
-          *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
-          .ob-intent-opt:hover{transform:translateY(-1px);}
-          .ob-intent-opt:active{transform:scale(0.99);}
-        `}</style>
-        <header style={{position:'fixed',top:0,left:0,right:0,zIndex:300,height:'64px',background:c.nav,backdropFilter:'blur(16px)',WebkitBackdropFilter:'blur(16px)',borderBottom:`1px solid ${c.border}`,display:'flex',alignItems:'center',padding:'0 24px',gap:'16px'}}>
-          <div style={{display:'flex',alignItems:'center',gap:'8px',flexShrink:0}}>
-            <BrandLogo siteSettings={siteSettings} mode={resolved} accentColor={c.accent} height={28} mobileHeight={22} />
-          </div>
-          <div style={{flex:1}}/>
-          <button onClick={toggle} style={{padding:'8px 14px',borderRadius:10,border:`1px solid ${c.border}`,background:'none',color:c.text,cursor:'pointer',fontSize:16}}>
-            {resolved==='dark'?'☀️':'🌙'}
-          </button>
-        </header>
-        <div style={{maxWidth:640,margin:'0 auto',padding:'104px 16px 56px'}}>
-          <p style={{fontSize:11,fontWeight:700,color:c.accent,textTransform:'uppercase',letterSpacing:'2px',marginBottom:6,textAlign:'center'}}>Getting Started</p>
-          <h2 style={{fontSize:28,fontWeight:900,letterSpacing:'-0.8px',color:c.text,marginBottom:4,textAlign:'center'}}>What brings you to VipRemota?</h2>
-          <p style={{fontSize:14,color:c.muted,lineHeight:1.6,marginBottom:28,textAlign:'center'}}>Pick whatever fits, we'll tailor your setup to match.</p>
-          <div style={{display:'flex',flexDirection:'column',gap:12,marginBottom:28}}>
-            {intentOptions.map(o=>(
-              <button key={o.id} onClick={()=>setIntentChoice(o.id)} className="ob-intent-opt" style={{display:'flex',alignItems:'center',gap:16,padding:'18px 20px',borderRadius:16,border:`2px solid ${intentChoice===o.id?c.accent:c.border}`,background:intentChoice===o.id?`${c.accent}12`:c.card,cursor:'pointer',fontFamily:'inherit',textAlign:'left',transition:'all 0.18s'}}>
-                <span style={{fontSize:28,flexShrink:0}}>{o.emoji}</span>
-                <div style={{flex:1}}>
-                  <div style={{fontSize:16,fontWeight:800,color:intentChoice===o.id?c.accent:c.text,marginBottom:3}}>{o.title}</div>
-                  <div style={{fontSize:13,color:c.muted,lineHeight:1.5}}>{o.desc}</div>
-                </div>
-                {intentChoice===o.id && <span style={{fontSize:18,color:c.accent,flexShrink:0}}>✓</span>}
-              </button>
-            ))}
-          </div>
-          <button onClick={handleIntentContinue} disabled={!intentChoice} className="ob-btn" style={{width:'100%',padding:'16px',borderRadius:14,border:'none',background:intentChoice?c.accent:'#2A3A55',color:intentChoice?'#fff':'#4A5A75',fontSize:16,fontWeight:800,cursor:intentChoice?'pointer':'not-allowed',fontFamily:'inherit',boxShadow:intentChoice?`0 8px 28px ${c.accent}45`:'none'}}>
-            Continue →
-          </button>
-        </div>
-      </div>
-    );
-  }
 
   // ══ INFLUENCER APPLICATION (onboarding branch) ══
   // Same field set and endpoint as the existing "Apply for Influencer" form
