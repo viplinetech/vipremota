@@ -1010,6 +1010,11 @@ export default function UserDashboard() {
   const activeNav    = urlSection || 'dashboard';
   const setActiveNav = (id) => navigate(id === 'dashboard' ? '/dashboard' : `/dashboard/${id}`);
   const [sidebarOpen,setSidebarOpen]       = useState(false);
+  // Mobile "More" sheet - replaces the old hamburger-triggered full-screen
+  // sidebar with a proper bottom nav bar (4 primary destinations + More),
+  // the native-app pattern this was explicitly asked for instead of a
+  // desktop-style sidebar squeezed onto a phone.
+  const [moreOpen,setMoreOpen]             = useState(false);
   const [savedJobs,setSavedJobs]           = useState([]);
   const [appliedJobIds,setAppliedJobIds]   = useState([]);
   const [applications,setApplications]     = useState([]);
@@ -1949,8 +1954,8 @@ export default function UserDashboard() {
         ::-webkit-scrollbar-thumb{background:${t.border};border-radius:4px;}
         @media(max-width:768px){
           .dash-sidebar{display:none!important;}
-          .dash-sidebar.open{display:flex!important;position:fixed;top:0;left:0;bottom:0;z-index:200;width:260px!important;}
-          .dash-mobile-btn{display:flex!important;}
+          .dash-bottom-nav{display:flex!important;}
+          .dash-main-content{padding-bottom:78px!important;}
           .dash-charts-grid{grid-template-columns:1fr!important;}
           .dash-piecard-row{flex-direction:column!important;align-items:stretch!important;}
           .dash-piecard-row>div:first-child{margin:0 auto;}
@@ -1984,8 +1989,10 @@ export default function UserDashboard() {
           .dash-theme-toggle{padding:7px 9px!important;}
           .dash-settings-tab{padding:7px 12px!important;font-size:12px!important;gap:5px!important;}
           .dash-settings-tab span{font-size:13px!important;}
+          .dash-bnav-btn{padding-left:0!important;padding-right:0!important;}
+          .dash-bnav-icon{font-size:16px!important;width:30px!important;height:24px!important;}
+          .dash-bnav-label{font-size:9.5px!important;}
         }
-        @media(min-width:769px){.dash-mobile-btn{display:none!important;}}
       `}</style>
 
       {/* ── TOP NAVBAR ── */}
@@ -1995,16 +2002,6 @@ export default function UserDashboard() {
         borderBottom:`1px solid ${t.border}`,
         display:'flex',alignItems:'center',padding:'0 24px',gap:'16px',
       }}>
-        <button className="dash-mobile-btn" onClick={()=>setSidebarOpen(o=>!o)} style={{
-          display:'none',background:'none',border:`1px solid ${t.border}`,
-          borderRadius:'8px',padding:'8px',cursor:'pointer',
-          flexDirection:'column',gap:'4px',alignItems:'center',justifyContent:'center',
-        }}>
-          {[0,1,2].map(i=>(
-            <div key={i} style={{width:'14px',height:'1.5px',background:t.textMuted,borderRadius:'2px'}}/>
-          ))}
-        </button>
-
         <div style={{flexShrink:0}}>
           <BrandLogo siteSettings={siteSettings} mode={resolved} accentColor={t.accent} height={28} mobileHeight={22} />
         </div>
@@ -2200,6 +2197,111 @@ export default function UserDashboard() {
         </div>
       </header>
 
+      {/* ── MOBILE BOTTOM NAV ── replaces the old hamburger-triggered
+          full-screen sidebar with a native-app-style bar: the 4 most-used
+          destinations always visible, everything else one tap away behind
+          "More". Desktop keeps the existing left sidebar untouched. */}
+      {(() => {
+        const BOTTOM_NAV_PRIMARY = ['dashboard','jobs','applications','cv'];
+        const primaryItems = BOTTOM_NAV_PRIMARY.map(id=>NAV_ITEMS.find(n=>n.id===id)).filter(Boolean);
+        const moreItems    = NAV_ITEMS.filter(n=>!BOTTOM_NAV_PRIMARY.includes(n.id));
+        const moreHasBadge = moreItems.some(n=> (n.id==='activity'?unreadCount:n.badge) > 0);
+
+        return (
+          <>
+            <nav className="dash-bottom-nav" style={{
+              display:'none', position:'fixed', left:0, right:0, bottom:0, zIndex:170,
+              background:t.navBg, backdropFilter:'blur(16px)', borderTop:`1px solid ${t.border}`,
+              paddingBottom:'env(safe-area-inset-bottom)',
+            }}>
+              {primaryItems.map(item=>{
+                const dynamicBadge = item.id==='activity'?unreadCount:item.badge;
+                const active = activeNav===item.id;
+                return (
+                  <button key={item.id} onClick={()=>{ setActiveNav(item.id); setMoreOpen(false); }}
+                    className="dash-bnav-btn"
+                    style={{
+                      flex:1, display:'flex', flexDirection:'column', alignItems:'center', gap:'3px',
+                      padding:'7px 2px 6px', background:'none', border:'none', cursor:'pointer',
+                      fontFamily:'inherit', color:active?t.accent:t.textMuted, position:'relative', minWidth:0,
+                    }}>
+                    <span className="dash-bnav-icon" style={{
+                      fontSize:'18px', lineHeight:1, width:'34px', height:'26px',
+                      display:'flex', alignItems:'center', justifyContent:'center', borderRadius:'12px',
+                      background:active?`${t.accent}18`:'transparent', transition:'background 0.2s',
+                    }}>{item.icon}</span>
+                    <span className="dash-bnav-label" style={{fontSize:'10.5px',fontWeight:active?700:500,lineHeight:1.2,whiteSpace:'nowrap'}}>{item.label.split(' ')[0]}</span>
+                    {dynamicBadge>0&&(
+                      <span style={{position:'absolute',top:1,right:'18%',background:t.danger,color:'#fff',fontSize:'9px',fontWeight:700,padding:'1px 5px',borderRadius:20,minWidth:'15px',textAlign:'center'}}>{dynamicBadge}</span>
+                    )}
+                  </button>
+                );
+              })}
+              <button onClick={()=>setMoreOpen(true)} className="dash-bnav-btn" style={{
+                flex:1, display:'flex', flexDirection:'column', alignItems:'center', gap:'3px',
+                padding:'7px 2px 6px', background:'none', border:'none', cursor:'pointer',
+                fontFamily:'inherit', color:moreOpen?t.accent:t.textMuted, position:'relative', minWidth:0,
+              }}>
+                <span className="dash-bnav-icon" style={{
+                  fontSize:'18px', lineHeight:1, width:'34px', height:'26px',
+                  display:'flex', alignItems:'center', justifyContent:'center', borderRadius:'12px',
+                  background:moreOpen?`${t.accent}18`:'transparent', transition:'background 0.2s',
+                }}>☰</span>
+                <span className="dash-bnav-label" style={{fontSize:'10.5px',fontWeight:moreOpen?700:500,lineHeight:1.2,whiteSpace:'nowrap'}}>More</span>
+                {moreHasBadge&&(
+                  <span style={{position:'absolute',top:1,right:'18%',width:8,height:8,borderRadius:'50%',background:t.danger}}/>
+                )}
+              </button>
+            </nav>
+
+            {/* ── MORE SHEET ── */}
+            {moreOpen&&(
+              <div onClick={()=>setMoreOpen(false)} style={{
+                position:'fixed',inset:0,zIndex:180,background:'rgba(0,0,0,0.5)',backdropFilter:'blur(4px)',
+                display:'flex',alignItems:'flex-end',
+              }}>
+                <div onClick={e=>e.stopPropagation()} style={{
+                  width:'100%', maxHeight:'75vh', overflowY:'auto', background:t.sidebar,
+                  borderTopLeftRadius:'20px', borderTopRightRadius:'20px', padding:'10px 12px 20px',
+                  paddingBottom:'calc(20px + env(safe-area-inset-bottom))',
+                }}>
+                  <div style={{width:'36px',height:'4px',borderRadius:'3px',background:t.border,margin:'4px auto 14px'}}/>
+                  <span style={{...sectionLabel,paddingLeft:'8px'}}>MORE</span>
+                  <div style={{display:'flex',flexDirection:'column',gap:'2px',marginBottom:'8px'}}>
+                    {moreItems.map(item=>{
+                      const dynamicBadge = item.id==='activity'?unreadCount:item.badge;
+                      return (
+                        <button key={item.id} onClick={()=>{ setActiveNav(item.id); setMoreOpen(false); }}
+                          className={`dash-sidebar-link${activeNav===item.id?' active':''}`}>
+                          <span style={{fontSize:'16px',flexShrink:0}}>{item.icon}</span>
+                          <span style={{flex:1,textAlign:'left'}}>{item.label}</span>
+                          {dynamicBadge>0&&(
+                            <span style={{background:activeNav===item.id?t.accent:t.danger,color:'#fff',fontSize:'11px',fontWeight:700,padding:'2px 7px',borderRadius:'20px',minWidth:'20px',textAlign:'center'}}>{dynamicBadge}</span>
+                          )}
+                        </button>
+                      );
+                    })}
+                    {isDualRole && (
+                      <button onClick={()=>{ setMoreOpen(false); navigate('/influencer-dashboard'); }}
+                        className="dash-sidebar-link" style={{marginTop:'8px',borderTop:`1px solid ${t.border}`,paddingTop:'12px'}}>
+                        <span style={{fontSize:'16px',flexShrink:0}}>📣</span>
+                        <span style={{flex:1,textAlign:'left'}}>Influencer Mode</span>
+                        <span style={{fontSize:11,background:'linear-gradient(135deg,#F59E0B,#EF4444)',color:'#fff',padding:'2px 7px',borderRadius:20,fontWeight:700}}>LIVE</span>
+                      </button>
+                    )}
+                    <button className="dash-sidebar-link" style={{color:t.danger,marginTop:'4px'}}
+                      onClick={()=>performLogout()}>
+                      <span style={{fontSize:'16px'}}>🚪</span>
+                      <span>Logout</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </>
+        );
+      })()}
+
       <div style={{display:'flex',paddingTop:'64px',minHeight:'100vh'}}>
 
         {sidebarOpen&&(
@@ -2257,7 +2359,7 @@ export default function UserDashboard() {
         </aside>
 
         {/* ── MAIN CONTENT ── */}
-        <main style={{flex:1,padding:'32px 28px',overflowX:'hidden',minWidth:0}}>
+        <main className="dash-main-content" style={{flex:1,padding:'32px 28px',overflowX:'hidden',minWidth:0}}>
           {!profileLoading && getEffectivePlan(profile?.subscription_plan, profile?.subscription_expires)==='free' && (
             <FreePlanNotice t={t} isLoggedIn={true} />
           )}
