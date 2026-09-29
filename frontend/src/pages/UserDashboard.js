@@ -4150,9 +4150,6 @@ export default function UserDashboard() {
                                 {aiExpLoading[i] ? '✨ Crafting…' : '✨ Auto-fill with VipRemota AI'}
                               </button>
                             </div>
-                            <textarea value={row.responsibilities} onChange={e=>updateWorkExpRow(i,'responsibilities',e.target.value)}
-                              placeholder="One-line summary of what you owned in this role"
-                              rows={2} style={{...inputStyle,resize:'vertical',lineHeight:1.6,marginBottom:8}}/>
                             <textarea value={row.achievements} onChange={e=>updateWorkExpRow(i,'achievements',e.target.value)}
                               placeholder={'• Reduced average response time by 40% across a 12-person support team\n• Processed $500K in monthly transactions with 99.9% accuracy\n• Built a knowledge base that cut repeat tickets by 25%'}
                               rows={6} style={{...inputStyle,resize:'vertical',lineHeight:1.65,marginBottom:8}}/>
