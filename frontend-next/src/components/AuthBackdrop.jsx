@@ -38,7 +38,7 @@ const AuthBackdrop = ({ resolved = 'dark', accent = '#3B82F6', gold = '#F59E0B' 
            full animated version is a desktop-only flourish; on a small
            screen it read as cluttered rather than premium. */
         @media (max-width:820px){
-          .auth-bg-chip { display:none; }
+          .auth-bg-chip { display:none !important; }
           .auth-bg-dots { display:none; }
           .auth-bg-blobs { background:${`linear-gradient(160deg, ${accent}${dark?'1c':'0f'} 0%, transparent 45%, ${gold}${dark?'14':'0a'} 100%)`} !important; }
         }
