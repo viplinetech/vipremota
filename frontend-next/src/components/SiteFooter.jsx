@@ -40,15 +40,7 @@ const SiteFooter = ({ siteSettings, t, resolved, contactInfo = { whatsapp: '', e
             <div style={{marginBottom:14}}>
               <BrandLogo siteSettings={siteSettings} mode={resolved} accentColor={t.accent} height={28} />
             </div>
-            <p style={{fontSize:13,color:t.textMuted,lineHeight:1.75,maxWidth:240,marginBottom:8}}>{siteSettings?.footer_description || "Africa's verified remote job platform. Helping Nigerians find legitimate remote work that pays in foreign currency."}</p>
-            <p style={{fontSize:12,color:t.textFaint,lineHeight:1.6,maxWidth:240}}>
-              VipRemota is a product of{' '}
-              <a href="https://viplinetech.com" target="_blank" rel="noopener noreferrer" style={{color:'inherit',textDecoration:'none'}}
-                onMouseEnter={e=>e.target.style.textDecoration='underline'}
-                onMouseLeave={e=>e.target.style.textDecoration='none'}>
-                Vipline Technologies Limited
-              </a>.
-            </p>
+            <p style={{fontSize:13,color:t.textMuted,lineHeight:1.75,maxWidth:240}}>{siteSettings?.footer_description || "Africa's verified remote job platform. Helping Nigerians find legitimate remote work that pays in foreign currency."}</p>
           </div>
           {columns.map(col=>(
             <div key={col.title}>
