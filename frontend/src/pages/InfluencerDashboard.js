@@ -252,6 +252,14 @@ export default function InfluencerDashboard() {
   // UserDashboard.js, replacing the old hamburger-triggered full-screen
   // sidebar.
   const [moreOpen,setMoreOpen] = useState(false);
+  // Bottom nav shows 4 primary tabs + More on a normal phone, but only 3 +
+  // More on a genuinely narrow one - re-checked on resize/orientation change.
+  const [bottomNavSlots,setBottomNavSlots] = useState(() => (typeof window!=='undefined' && window.innerWidth<=360) ? 3 : 4);
+  useEffect(() => {
+    const onResize = () => setBottomNavSlots(window.innerWidth<=360 ? 3 : 4);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
   const [filter,setFilter]           = useState('All');
   const [reportMonth,setReportMonth] = useState(()=>new Date().toLocaleString('default',{month:'short'}));
 
@@ -702,6 +710,11 @@ export default function InfluencerDashboard() {
           .inf-sidebar{display:none!important;}
           .inf-bottom-nav{display:flex!important;}
           .inf-main-content{padding-bottom:78px!important;}
+          /* The global WhatsApp bubble (App.js) is fixed bottom:20/right:20
+             sitewide - directly under the new bottom nav's "More" button on
+             these dashboards specifically, so it's lifted clear of the bar
+             only while one of these pages is mounted. */
+          .vr-whatsapp-btn{bottom:88px!important;}
           .inf-stats-grid{grid-template-columns:repeat(2,1fr)!important;}
           .inf-charts-grid{grid-template-columns:1fr!important;}
           .inf-two-col{grid-template-columns:1fr!important;}
@@ -846,8 +859,13 @@ export default function InfluencerDashboard() {
           "More". Desktop keeps the existing left sidebar untouched. */}
       {(() => {
         const BOTTOM_NAV_PRIMARY = ['overview','referrals','earnings','withdrawals'];
-        const primaryItems = BOTTOM_NAV_PRIMARY.map(id=>NAV_ITEMS.find(n=>n.id===id)).filter(Boolean);
-        const moreItems    = NAV_ITEMS.filter(n=>!BOTTOM_NAV_PRIMARY.includes(n.id) && (n.id!=='switch'||isDualRole));
+        // Explicit labels - naively taking the first word of the full label
+        // ("My Referrals" -> "My") read as broken/truncated, not intentional.
+        // Priority-ordered - on a genuinely narrow screen (bottomNavSlots===3)
+        // only the first 3 stay in the bar, the 4th falls back into More.
+        const visiblePrimaryIds = BOTTOM_NAV_PRIMARY.slice(0, bottomNavSlots);
+        const primaryItems = visiblePrimaryIds.map(id=>NAV_ITEMS.find(n=>n.id===id)).filter(Boolean);
+        const moreItems    = NAV_ITEMS.filter(n=>!visiblePrimaryIds.includes(n.id) && (n.id!=='switch'||isDualRole));
 
         return (
           <>
@@ -871,7 +889,7 @@ export default function InfluencerDashboard() {
                       display:'flex', alignItems:'center', justifyContent:'center', borderRadius:'12px',
                       background:active?`${t.gold}18`:'transparent', transition:'background 0.2s',
                     }}>{item.icon}</span>
-                    <span className="inf-bnav-label" style={{fontSize:'10.5px',fontWeight:active?700:500,lineHeight:1.2,whiteSpace:'nowrap'}}>{item.label.split(' ')[0]}</span>
+                    <span className="inf-bnav-label" style={{fontSize:'10.5px',fontWeight:active?700:500,lineHeight:1.2,textAlign:'center'}}>{item.label}</span>
                   </button>
                 );
               })}
@@ -905,20 +923,33 @@ export default function InfluencerDashboard() {
                 }}>
                   <div style={{width:'36px',height:'4px',borderRadius:'3px',background:t.border,margin:'4px auto 14px'}}/>
                   <span style={{...sLbl,paddingLeft:'8px'}}>MORE</span>
-                  <div style={{display:'flex',flexDirection:'column',gap:'2px',marginBottom:'8px'}}>
-                    {moreItems.map(item=>(
-                      <button key={item.id} onClick={()=>{
-                        if(item.id==='switch'){ setMoreOpen(false); navigate('/dashboard'); }
-                        else{ setActiveNav(item.id); setMoreOpen(false); }
-                      }} className={`inf-sidebar-link${activeNav===item.id?' active':''}`}>
-                        <span style={{fontSize:'16px',flexShrink:0}}>{item.icon}</span>
-                        <span style={{flex:1,textAlign:'left'}}>{item.label}</span>
-                      </button>
-                    ))}
-                    <button className="inf-sidebar-link" style={{color:t.danger,marginTop:'4px'}}
-                      onClick={handleLogout}>
-                      <span style={{fontSize:'16px'}}>🚪</span>
-                      <span>Logout</span>
+                  <div style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:'10px',marginTop:'12px',marginBottom:'8px'}}>
+                    {moreItems.map(item=>{
+                      const active = activeNav===item.id;
+                      const isSwitch = item.id==='switch';
+                      return (
+                        <button key={item.id} onClick={()=>{
+                          if(isSwitch){ setMoreOpen(false); navigate('/dashboard'); }
+                          else{ setActiveNav(item.id); setMoreOpen(false); }
+                        }} style={{
+                          display:'flex', flexDirection:'column', alignItems:'center', gap:'8px',
+                          padding:'14px 6px', borderRadius:'14px', cursor:'pointer', fontFamily:'inherit',
+                          border:`1px solid ${isSwitch?'rgba(59,130,246,0.35)':active?t.gold:t.border}`,
+                          background:isSwitch?'rgba(59,130,246,0.08)':active?`${t.gold}12`:t.bgCard,
+                        }}>
+                          <span style={{fontSize:'22px',lineHeight:1}}>{item.icon}</span>
+                          <span style={{fontSize:'11px',fontWeight:(active||isSwitch)?700:600,color:isSwitch?t.accent:active?t.gold:t.text,textAlign:'center',lineHeight:1.3}}>{item.label}</span>
+                        </button>
+                      );
+                    })}
+                    <button onClick={handleLogout}
+                      style={{
+                        display:'flex', flexDirection:'column', alignItems:'center', gap:'8px',
+                        padding:'14px 6px', borderRadius:'14px', cursor:'pointer', fontFamily:'inherit',
+                        border:`1px solid ${t.danger}30`, background:`${t.danger}0D`,
+                      }}>
+                      <span style={{fontSize:'22px',lineHeight:1}}>🚪</span>
+                      <span style={{fontSize:'11px',fontWeight:700,color:t.danger,textAlign:'center',lineHeight:1.3}}>Logout</span>
                     </button>
                   </div>
                 </div>

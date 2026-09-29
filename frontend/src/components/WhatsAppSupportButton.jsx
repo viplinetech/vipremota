@@ -24,6 +24,7 @@ export default function WhatsAppSupportButton({ siteSettings }) {
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       aria-label="Chat with us on WhatsApp"
+      className="vr-whatsapp-btn"
       style={{
         position: 'fixed',
         bottom: 20,

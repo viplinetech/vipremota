@@ -1015,6 +1015,15 @@ export default function UserDashboard() {
   // the native-app pattern this was explicitly asked for instead of a
   // desktop-style sidebar squeezed onto a phone.
   const [moreOpen,setMoreOpen]             = useState(false);
+  // Bottom nav shows 4 primary tabs + More on a normal phone, but only 3 +
+  // More on a genuinely narrow one (small older phones, or a split-screen
+  // view) so nothing gets cramped - re-checked on resize/orientation change.
+  const [bottomNavSlots,setBottomNavSlots] = useState(() => (typeof window!=='undefined' && window.innerWidth<=360) ? 3 : 4);
+  useEffect(() => {
+    const onResize = () => setBottomNavSlots(window.innerWidth<=360 ? 3 : 4);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
   const [savedJobs,setSavedJobs]           = useState([]);
   const [appliedJobIds,setAppliedJobIds]   = useState([]);
   const [applications,setApplications]     = useState([]);
@@ -1956,6 +1965,11 @@ export default function UserDashboard() {
           .dash-sidebar{display:none!important;}
           .dash-bottom-nav{display:flex!important;}
           .dash-main-content{padding-bottom:78px!important;}
+          /* The global WhatsApp bubble (App.js) is fixed bottom:20/right:20
+             sitewide - directly under the new bottom nav's "More" button on
+             these dashboards specifically, so it's lifted clear of the bar
+             only while one of these pages is mounted. */
+          .vr-whatsapp-btn{bottom:88px!important;}
           .dash-charts-grid{grid-template-columns:1fr!important;}
           .dash-piecard-row{flex-direction:column!important;align-items:stretch!important;}
           .dash-piecard-row>div:first-child{margin:0 auto;}
@@ -2203,8 +2217,16 @@ export default function UserDashboard() {
           "More". Desktop keeps the existing left sidebar untouched. */}
       {(() => {
         const BOTTOM_NAV_PRIMARY = ['dashboard','jobs','applications','cv'];
-        const primaryItems = BOTTOM_NAV_PRIMARY.map(id=>NAV_ITEMS.find(n=>n.id===id)).filter(Boolean);
-        const moreItems    = NAV_ITEMS.filter(n=>!BOTTOM_NAV_PRIMARY.includes(n.id));
+        // Full, correct short labels for the bottom nav - naively taking
+        // the first word of the full label ("Job Matches" -> "Job", "My
+        // Applications" -> "My", "CV Builder" -> "CV") read as broken/
+        // truncated rather than intentional.
+        // Priority-ordered - on a genuinely narrow screen (bottomNavSlots===3)
+        // only the first 3 stay in the bar, the 4th falls back into More
+        // rather than everything getting cramped.
+        const visiblePrimaryIds = BOTTOM_NAV_PRIMARY.slice(0, bottomNavSlots);
+        const primaryItems = visiblePrimaryIds.map(id=>NAV_ITEMS.find(n=>n.id===id)).filter(Boolean);
+        const moreItems    = NAV_ITEMS.filter(n=>!visiblePrimaryIds.includes(n.id));
         const moreHasBadge = moreItems.some(n=> (n.id==='activity'?unreadCount:n.badge) > 0);
 
         return (
@@ -2230,7 +2252,7 @@ export default function UserDashboard() {
                       display:'flex', alignItems:'center', justifyContent:'center', borderRadius:'12px',
                       background:active?`${t.accent}18`:'transparent', transition:'background 0.2s',
                     }}>{item.icon}</span>
-                    <span className="dash-bnav-label" style={{fontSize:'10.5px',fontWeight:active?700:500,lineHeight:1.2,whiteSpace:'nowrap'}}>{item.label.split(' ')[0]}</span>
+                    <span className="dash-bnav-label" style={{fontSize:'10.5px',fontWeight:active?700:500,lineHeight:1.2,textAlign:'center'}}>{item.label}</span>
                     {dynamicBadge>0&&(
                       <span style={{position:'absolute',top:1,right:'18%',background:t.danger,color:'#fff',fontSize:'9px',fontWeight:700,padding:'1px 5px',borderRadius:20,minWidth:'15px',textAlign:'center'}}>{dynamicBadge}</span>
                     )}
@@ -2267,32 +2289,45 @@ export default function UserDashboard() {
                 }}>
                   <div style={{width:'36px',height:'4px',borderRadius:'3px',background:t.border,margin:'4px auto 14px'}}/>
                   <span style={{...sectionLabel,paddingLeft:'8px'}}>MORE</span>
-                  <div style={{display:'flex',flexDirection:'column',gap:'2px',marginBottom:'8px'}}>
+                  <div style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:'10px',marginTop:'12px',marginBottom:'8px'}}>
                     {moreItems.map(item=>{
                       const dynamicBadge = item.id==='activity'?unreadCount:item.badge;
+                      const active = activeNav===item.id;
                       return (
                         <button key={item.id} onClick={()=>{ setActiveNav(item.id); setMoreOpen(false); }}
-                          className={`dash-sidebar-link${activeNav===item.id?' active':''}`}>
-                          <span style={{fontSize:'16px',flexShrink:0}}>{item.icon}</span>
-                          <span style={{flex:1,textAlign:'left'}}>{item.label}</span>
+                          style={{
+                            display:'flex', flexDirection:'column', alignItems:'center', gap:'8px',
+                            padding:'14px 6px', borderRadius:'14px', cursor:'pointer', fontFamily:'inherit',
+                            border:`1px solid ${active?t.accent:t.border}`, background:active?`${t.accent}12`:t.bgCard,
+                            position:'relative',
+                          }}>
+                          <span style={{fontSize:'22px',lineHeight:1}}>{item.icon}</span>
+                          <span style={{fontSize:'11px',fontWeight:active?700:600,color:active?t.accent:t.text,textAlign:'center',lineHeight:1.3}}>{item.label}</span>
                           {dynamicBadge>0&&(
-                            <span style={{background:activeNav===item.id?t.accent:t.danger,color:'#fff',fontSize:'11px',fontWeight:700,padding:'2px 7px',borderRadius:'20px',minWidth:'20px',textAlign:'center'}}>{dynamicBadge}</span>
+                            <span style={{position:'absolute',top:6,right:6,background:t.danger,color:'#fff',fontSize:'10px',fontWeight:700,padding:'1px 6px',borderRadius:'20px',minWidth:'17px',textAlign:'center'}}>{dynamicBadge}</span>
                           )}
                         </button>
                       );
                     })}
                     {isDualRole && (
                       <button onClick={()=>{ setMoreOpen(false); navigate('/influencer-dashboard'); }}
-                        className="dash-sidebar-link" style={{marginTop:'8px',borderTop:`1px solid ${t.border}`,paddingTop:'12px'}}>
-                        <span style={{fontSize:'16px',flexShrink:0}}>📣</span>
-                        <span style={{flex:1,textAlign:'left'}}>Influencer Mode</span>
-                        <span style={{fontSize:11,background:'linear-gradient(135deg,#F59E0B,#EF4444)',color:'#fff',padding:'2px 7px',borderRadius:20,fontWeight:700}}>LIVE</span>
+                        style={{
+                          display:'flex', flexDirection:'column', alignItems:'center', gap:'8px',
+                          padding:'14px 6px', borderRadius:'14px', cursor:'pointer', fontFamily:'inherit',
+                          border:'1px solid rgba(245,158,11,0.35)', background:'rgba(245,158,11,0.08)',
+                        }}>
+                        <span style={{fontSize:'22px',lineHeight:1}}>📣</span>
+                        <span style={{fontSize:'11px',fontWeight:700,color:t.gold,textAlign:'center',lineHeight:1.3}}>Influencer Mode</span>
                       </button>
                     )}
-                    <button className="dash-sidebar-link" style={{color:t.danger,marginTop:'4px'}}
-                      onClick={()=>performLogout()}>
-                      <span style={{fontSize:'16px'}}>🚪</span>
-                      <span>Logout</span>
+                    <button onClick={()=>performLogout()}
+                      style={{
+                        display:'flex', flexDirection:'column', alignItems:'center', gap:'8px',
+                        padding:'14px 6px', borderRadius:'14px', cursor:'pointer', fontFamily:'inherit',
+                        border:`1px solid ${t.danger}30`, background:`${t.danger}0D`,
+                      }}>
+                      <span style={{fontSize:'22px',lineHeight:1}}>🚪</span>
+                      <span style={{fontSize:'11px',fontWeight:700,color:t.danger,textAlign:'center',lineHeight:1.3}}>Logout</span>
                     </button>
                   </div>
                 </div>
