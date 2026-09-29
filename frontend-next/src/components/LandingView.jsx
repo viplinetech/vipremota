@@ -1170,7 +1170,6 @@ export default function LandingView({ initialSettings }) {
           <div style={{borderTop:`1px solid ${t.border}`,paddingTop:20,display:'flex',justifyContent:'space-between',alignItems:'center',flexWrap:'wrap',gap:10}}>
             <CompanyCopyright
               text={siteSettings?.footer_copyright || ('© ' + new Date().getFullYear() + ' ' + (siteSettings?.company_name || 'Vipline Technologies Limited') + '. All rights reserved.')}
-              companyName={siteSettings?.company_name || 'Vipline Technologies Limited'}
               style={{fontSize:12,color:t.textFaint}}
             />
             <span style={{fontSize:12,color:t.textFaint}}>Africa&apos;s Verified Remote Job Platform</span>

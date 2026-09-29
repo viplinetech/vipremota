@@ -312,7 +312,6 @@ export default function ForgotPasswordView({ initialSettings }) {
         <p style={{fontSize:'13px',color:t.textFaint,margin:0}}>
           <CompanyCopyright
             text={siteSettings?.footer_copyright || ('© ' + new Date().getFullYear() + ' ' + (siteSettings?.company_name || 'Vipline Technologies Limited'))}
-            companyName={siteSettings?.company_name || 'Vipline Technologies Limited'}
           /> &nbsp;·&nbsp;
           <Link href="/privacy" style={{color:t.textFaint,textDecoration:'none'}}>Privacy</Link> &nbsp;·&nbsp;
           <Link href="/terms" style={{color:t.textFaint,textDecoration:'none'}}>Terms</Link> &nbsp;·&nbsp;
