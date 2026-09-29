@@ -4588,6 +4588,14 @@ const SettingsSection = ({ t, isSuperAdmin, initialTab }) => {
         if(s.og_image_url)setOgImageUrl(s.og_image_url);
         if(s.email_logo_url)setEmailLogoUrl(s.email_logo_url);
         if(s.app_icon_url)setAppIconUrl(s.app_icon_url);
+        if(s.company_name)setCompanyName(s.company_name);
+        if(s.company_tagline)setCompanyTagline(s.company_tagline);
+        if(s.footer_description)setFooterDescription(s.footer_description);
+        if(s.footer_copyright)setFooterCopyright(s.footer_copyright);
+        if(s.social_twitter)setSocialTwitter(s.social_twitter);
+        if(s.social_linkedin)setSocialLinkedin(s.social_linkedin);
+        if(s.social_instagram)setSocialInstagram(s.social_instagram);
+        if(s.social_facebook)setSocialFacebook(s.social_facebook);
         if(s.plans_json){try{
           const p=JSON.parse(s.plans_json);
           // Backfill cv_per_month/coverletter_per_month for plans saved
