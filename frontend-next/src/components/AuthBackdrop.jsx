@@ -32,17 +32,26 @@ const AuthBackdrop = ({ resolved = 'dark', accent = '#3B82F6', gold = '#F59E0B' 
       <style>{`
         @keyframes authFloat { 0%,100%{ transform:translateY(0px); } 50%{ transform:translateY(-12px); } }
         .auth-bg-chip { animation: authFloat 7s ease-in-out infinite; }
-        @media (max-width:820px){ .auth-bg-chip { display:none; } }
+        /* Below 820px (phones and most tablets): drop the floating icon
+           chips, the dotted grid, and the busy multi-blob gradient entirely,
+           replacing it with one plain, subtle glossy gradient instead - the
+           full animated version is a desktop-only flourish; on a small
+           screen it read as cluttered rather than premium. */
+        @media (max-width:820px){
+          .auth-bg-chip { display:none; }
+          .auth-bg-dots { display:none; }
+          .auth-bg-blobs { background:${`linear-gradient(160deg, ${accent}${dark?'1c':'0f'} 0%, transparent 45%, ${gold}${dark?'14':'0a'} 100%)`} !important; }
+        }
       `}</style>
 
-      <div style={{
+      <div className="auth-bg-blobs" style={{
         position:'absolute', inset:0,
         background:`radial-gradient(ellipse 900px 600px at 12% -6%, ${accent}${dark?'26':'14'}, transparent 60%),
                     radial-gradient(ellipse 760px 560px at 94% 6%, ${gold}${dark?'20':'10'}, transparent 55%),
                     radial-gradient(ellipse 700px 500px at 50% 108%, ${accent}${dark?'18':'0c'}, transparent 60%)`,
       }}/>
 
-      <div style={{
+      <div className="auth-bg-dots" style={{
         position:'absolute', inset:0,
         backgroundImage:`radial-gradient(${dotColor} 1.4px, transparent 1.4px)`,
         backgroundSize:'26px 26px',
