@@ -38,7 +38,7 @@ const SiteFooter = ({ siteSettings, t, resolved, contactInfo = { whatsapp: '', e
         <div style={{display:'grid',gridTemplateColumns:'2fr 1fr 1fr 1fr',gap:36,marginBottom:36}} className="vr-footer-grid">
           <div>
             <div style={{marginBottom:14}}>
-              <BrandLogo siteSettings={siteSettings} mode={resolved} accentColor={t.accent} height={28} to="https://viplinetech.com" />
+              <BrandLogo siteSettings={siteSettings} mode={resolved} accentColor={t.accent} height={28} />
             </div>
             <p style={{fontSize:13,color:t.textMuted,lineHeight:1.75,maxWidth:240,marginBottom:8}}>{siteSettings?.footer_description || "Africa's verified remote job platform. Helping Nigerians find legitimate remote work that pays in foreign currency."}</p>
             <p style={{fontSize:12,color:t.textFaint,lineHeight:1.6,maxWidth:240}}>
