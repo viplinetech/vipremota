@@ -259,6 +259,12 @@ export default function OnboardingPage() {
   const jumpStep = jumpStepParam !== null && !isNaN(Number(jumpStepParam))
     ? Math.min(Math.max(Number(jumpStepParam), 0), TOTAL_STEPS - 1)
     : null;
+  // Lets the dashboard's "finish setting up" banner send someone straight
+  // into the right onboarding branch instead of back through the Welcome/
+  // intent-choice screen they already dismissed once - 'influencer' opens
+  // only the application form, 'job'/'both' skip straight to step 1.
+  const intentParam = params.get('intent');
+  const validIntent  = ['job', 'influencer', 'both'].includes(intentParam) ? intentParam : null;
 
   // ── Theme system (shared site-wide) ──
   const { resolved, toggle } = useTheme();
@@ -281,7 +287,7 @@ export default function OnboardingPage() {
     nav:'rgba(255,255,255,0.95)', card2:'#FFFFFF', inputBdr:'#E2E8F0',
   };
 
-  const [step,      setStep]      = useState(jumpStep !== null ? jumpStep : 0);
+  const [step,      setStep]      = useState(jumpStep !== null ? jumpStep : ((validIntent==='job'||validIntent==='both') ? 1 : 0));
   const [saving,    setSaving]    = useState(false);
   const [showSkipConfirm, setShowSkipConfirm] = useState(false);
   const [error,     setError]     = useState('');
@@ -354,8 +360,8 @@ export default function OnboardingPage() {
   // into goStep(1) as before; "Both" also revisits the form once more
   // after handleComplete (see intentChoice check there). step===1..6 and
   // everything keyed off them (canProceed, STEP_META, goStep) is untouched.
-  const [intentChoice,   setIntentChoice]     = useState(null); // 'job' | 'influencer' | 'both'
-  const [showInfluencerForm, setShowInfluencerForm] = useState(false);
+  const [intentChoice,   setIntentChoice]     = useState(validIntent); // 'job' | 'influencer' | 'both'
+  const [showInfluencerForm, setShowInfluencerForm] = useState(validIntent === 'influencer');
   const [inflForm, setInflForm] = useState({
     handle:'', platform:'', audience:'', niche:'', communityDesc:'',
     whatsapp: localStorage.getItem('vr-whatsapp') || '',

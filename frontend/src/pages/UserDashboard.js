@@ -2443,9 +2443,9 @@ export default function UserDashboard() {
                     <p style={{fontSize:'14px',fontWeight:800,color:t.text,marginBottom:'3px'}}>👋 Finish setting up your account</p>
                     <p style={{fontSize:'12px',color:t.textMuted,marginBottom:'12px',lineHeight:1.5}}>You skipped this during signup. Choose how you'd like to use VipRemota, it only takes a minute.</p>
                     <div style={{display:'flex',flexWrap:'wrap',gap:'8px'}}>
-                      <button onClick={()=>navigate('/onboarding?step=1&returnTo=/dashboard')} style={{fontSize:'12px',fontWeight:700,color:'#fff',background:t.accent,border:'none',borderRadius:'20px',padding:'8px 16px',cursor:'pointer',fontFamily:'inherit'}}>💼 Job Seeker</button>
-                      <button onClick={()=>{setSettingsTab('influencer');setActiveNav('settings');}} style={{fontSize:'12px',fontWeight:700,color:t.accent,background:`${t.accent}12`,border:`1px solid ${t.accent}30`,borderRadius:'20px',padding:'8px 16px',cursor:'pointer',fontFamily:'inherit'}}>👑 Influencer</button>
-                      <button onClick={()=>navigate('/onboarding?returnTo=/dashboard')} style={{fontSize:'12px',fontWeight:700,color:t.accent,background:`${t.accent}12`,border:`1px solid ${t.accent}30`,borderRadius:'20px',padding:'8px 16px',cursor:'pointer',fontFamily:'inherit'}}>🚀 Both</button>
+                      <button onClick={()=>navigate('/onboarding?intent=job&returnTo=/dashboard')} style={{fontSize:'12px',fontWeight:700,color:'#fff',background:t.accent,border:'none',borderRadius:'20px',padding:'8px 16px',cursor:'pointer',fontFamily:'inherit'}}>💼 Job Seeker</button>
+                      <button onClick={()=>navigate('/onboarding?intent=influencer&returnTo=/dashboard')} style={{fontSize:'12px',fontWeight:700,color:t.accent,background:`${t.accent}12`,border:`1px solid ${t.accent}30`,borderRadius:'20px',padding:'8px 16px',cursor:'pointer',fontFamily:'inherit'}}>👑 Influencer</button>
+                      <button onClick={()=>navigate('/onboarding?intent=both&returnTo=/dashboard')} style={{fontSize:'12px',fontWeight:700,color:t.accent,background:`${t.accent}12`,border:`1px solid ${t.accent}30`,borderRadius:'20px',padding:'8px 16px',cursor:'pointer',fontFamily:'inherit'}}>🚀 Both</button>
                     </div>
                   </div>
                 );
