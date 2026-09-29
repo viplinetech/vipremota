@@ -1167,7 +1167,7 @@ export default function LandingView({ initialSettings }) {
               </div>
             ))}
           </div>
-          <div style={{borderTop:`1px solid ${t.border}`,paddingTop:20,display:'flex',justifyContent:'space-between',alignItems:'center',flexWrap:'wrap',gap:10}}>
+          <div className="vr-footer-bottom" style={{borderTop:`1px solid ${t.border}`,paddingTop:20,display:'flex',justifyContent:'space-between',alignItems:'center',flexWrap:'wrap',gap:10}}>
             <CompanyCopyright
               text={siteSettings?.footer_copyright || ('© ' + new Date().getFullYear() + ' ' + (siteSettings?.company_name || 'Vipline Technologies Limited') + '. All rights reserved.')}
               style={{fontSize:12,color:t.textFaint}}

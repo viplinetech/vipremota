@@ -40,6 +40,14 @@ body {
   .vr-footer-grid { grid-template-columns: 1fr !important; }
 }
 
+/* Footer's bottom copyright bar - stacks and centers on mobile instead of
+   the desktop side-by-side layout, since the full copyright line
+   ("© 2026 VipRemota, a product of Vipline Technologies Limited. All
+   rights reserved.") is too long to sit next to the tagline on one row. */
+@media (max-width: 640px) {
+  .vr-footer-bottom { flex-direction: column !important; text-align: center !important; gap: 8px !important; }
+}
+
 body {
   min-height: 100%;
   display: flex;
