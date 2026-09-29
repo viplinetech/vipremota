@@ -847,7 +847,7 @@ export default function OnboardingPage() {
           <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10,marginBottom:24}}>
             {[
               {icon:'🎯',title:'Matched Jobs Daily',desc:'Only worldwide-eligible jobs, no US-only surprises'},
-              {icon:'📄',title:'ATS CV in 1 Click',desc:'AI builds a tailored CV for each job you apply to'},
+              {icon:'📄',title:'ATS-Optimized CV & Cover Letters',desc:'AI builds a tailored CV and cover letter for each job you apply to'},
               {icon:'📧',title:'Email Job Alerts',desc:'New matches sent straight to your inbox, every day'},
               {icon:'🌍',title:'Paid in Foreign Currency',desc:'USD, GBP or EUR, hedge against naira devaluation'},
             ].map((f,i)=>(
