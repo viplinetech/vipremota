@@ -343,6 +343,51 @@ router.put('/influencer-applications/:userId/reject', adminProtect, requirePermi
   }
 });
 
+// GET /api/admin/influencers/:id/subscribers — per-subscriber revenue/commission
+// breakdown for one influencer, so admin can see exactly what each referred
+// customer paid (already after any first-time coupon discount) and what
+// commission that produced at her current rate, not just the aggregate
+// total_earnings figure. Mirrors GET /api/influencer/subscribers, just
+// scoped by influencer_profiles.id directly instead of the logged-in user.
+router.get('/influencers/:id/subscribers', adminProtect, requirePermission('influencers'), async (req, res) => {
+  try {
+    const { data: inf } = await supabase
+      .from('influencer_profiles')
+      .select('id, commission_rate')
+      .eq('id', req.params.id)
+      .single();
+    if (!inf) return res.status(404).json({ message: 'Influencer not found' });
+
+    const { data: subs, error } = await supabase
+      .from('subscriptions')
+      .select('id, plan, amount_paid, status, created_at, users:user_id(name, email)')
+      .eq('influencer_id', inf.id)
+      .order('created_at', { ascending: false });
+    if (error) throw error;
+
+    const commissionRate = Number(inf.commission_rate || 0);
+    const subscribers = (subs || []).map(s => {
+      const isActive = s.status === 'active';
+      const revenue = Number(s.amount_paid || 0);
+      return {
+        id: s.id,
+        name: s.users?.name || 'VipRemota User',
+        email: s.users?.email || '',
+        plan: s.plan,
+        status: isActive ? 'Active' : 'Trial',
+        joined: s.created_at ? s.created_at.split('T')[0] : '-',
+        amountPaid: revenue,
+        commission: isActive ? Math.round(revenue * commissionRate / 100) : 0,
+      };
+    });
+
+    res.json({ subscribers, commissionRate });
+  } catch (err) {
+    console.error('[admin/influencers/:id/subscribers] error:', err.message);
+    res.status(500).json({ message: 'Server error fetching subscribers' });
+  }
+});
+
 // PUT /api/admin/influencers/:id/commission  — update commission rate and/or her personal discount %
 // PUT /api/admin/influencers/bulk-action — bulk Activate / Suspend for the Influencers table
 router.put('/influencers/bulk-action', adminProtect, requirePermission('influencers'), async (req, res) => {

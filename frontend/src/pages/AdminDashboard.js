@@ -849,9 +849,21 @@ const InfluencerViewModal = ({ influencer, onClose, onSaveCommission, onAddBonus
   const [editName,   setEditName]= useState(influencer?.user?.name||influencer?.full_name||'');
   const [saving,     setSaving]  = useState(false);
   const [done,       setDone]    = useState('');
+  const [subscribers, setSubscribers] = useState([]);
+  const [subsLoading, setSubsLoading] = useState(false);
   if (!influencer) return null;
 
   const flash = (msg) => { setDone(msg); setTimeout(()=>setDone(''),2500); };
+
+  useEffect(() => {
+    if (tab !== 'subscribers' || !influencer?.id) return;
+    setSubsLoading(true);
+    fetch(`${API}/admin/influencers/${influencer.id}/subscribers`, { headers: authHeaders() })
+      .then(r => r.json())
+      .then(d => setSubscribers(d.subscribers || []))
+      .catch(() => {})
+      .finally(() => setSubsLoading(false));
+  }, [tab, influencer?.id]);
 
   const saveCommission = async () => {
     setSaving(true);
@@ -881,7 +893,7 @@ const InfluencerViewModal = ({ influencer, onClose, onSaveCommission, onAddBonus
 
   const inf = influencer;
   const name = inf.user?.name || inf.full_name || inf.handle || 'Influencer';
-  const TABS = [{id:'overview',label:'📊 Overview'},{id:'commission',label:'💰 Commission'},{id:'coupon',label:'🏷️ Coupon Code'},{id:'bonus',label:'🎁 Add Bonus'},{id:'identity',label:'✏️ Edit Name'},{id:'danger',label:'⚠️ Revoke Status'}];
+  const TABS = [{id:'overview',label:'📊 Overview'},{id:'subscribers',label:'🧾 Subscribers'},{id:'commission',label:'💰 Commission'},{id:'coupon',label:'🏷️ Coupon Code'},{id:'bonus',label:'🎁 Add Bonus'},{id:'identity',label:'✏️ Edit Name'},{id:'danger',label:'⚠️ Revoke Status'}];
 
   const saveName = async () => {
     if (!editName.trim()) return;
@@ -992,6 +1004,42 @@ const InfluencerViewModal = ({ influencer, onClose, onSaveCommission, onAddBonus
               <span style={{ fontSize:13, fontWeight:600, color:t.text }}>{v}</span>
             </div>
           ))}
+        </div>
+      )}
+
+      {/* ── Subscribers: what each referred customer paid and the commission it produced ── */}
+      {tab==='subscribers' && (
+        <div>
+          <p style={{ fontSize:12, color:t.textMuted, marginBottom:14, lineHeight:1.6 }}>
+            "Amount Paid" is what the customer was actually charged, after any first-time coupon discount — commission is {inf.commission_rate||0}% of that figure, not of the plan's full price.
+          </p>
+          {subsLoading ? (
+            <div style={{ textAlign:'center', padding:30, color:t.textMuted, fontSize:13 }}>Loading…</div>
+          ) : subscribers.length===0 ? (
+            <div style={{ textAlign:'center', padding:30, color:t.textMuted, fontSize:13 }}>No subscribers from this influencer yet.</div>
+          ) : (
+            <div style={{ overflowX:'auto' }}>
+              <table style={{ width:'100%', borderCollapse:'collapse', minWidth:480 }}>
+                <thead>
+                  <tr>{['Customer','Plan','Status','Amount Paid','Rate','Commission'].map(h=>(
+                    <th key={h} style={{ fontSize:10, fontWeight:700, color:t.textFaint, textTransform:'uppercase', letterSpacing:0.5, padding:'8px 10px', textAlign:'left', borderBottom:`2px solid ${t.border}` }}>{h}</th>
+                  ))}</tr>
+                </thead>
+                <tbody>
+                  {subscribers.map(s=>(
+                    <tr key={s.id} style={{ borderBottom:`1px solid ${t.border}` }}>
+                      <td style={{ padding:'9px 10px', fontSize:12, color:t.text }}>{s.name}<br/><span style={{fontSize:10,color:t.textFaint}}>{s.email}</span></td>
+                      <td style={{ padding:'9px 10px', fontSize:12, color:t.textMuted }}>{s.plan||'-'}</td>
+                      <td style={{ padding:'9px 10px', fontSize:11, fontWeight:700, color:s.status==='Active'?t.success:t.textFaint }}>{s.status}</td>
+                      <td style={{ padding:'9px 10px', fontSize:12, color:t.text }}>₦{(s.amountPaid||0).toLocaleString()}</td>
+                      <td style={{ padding:'9px 10px', fontSize:12, color:t.textMuted }}>{inf.commission_rate||0}%</td>
+                      <td style={{ padding:'9px 10px', fontSize:12, fontWeight:700, color:t.gold }}>₦{(s.commission||0).toLocaleString()}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       )}
 
