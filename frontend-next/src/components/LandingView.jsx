@@ -265,8 +265,8 @@ export default function LandingView({ initialSettings }) {
     if(s.trial_days)setTrialDays(String(s.trial_days));
     if(s.announcement_active==='true'&&s.announcement_text)setAnnouncement({text:s.announcement_text,type:s.announcement_type||'info'});
     if(s.support_whatsapp||s.support_email)setContactInfo({whatsapp:s.support_whatsapp||'',email:s.support_email||''});
-    if(s.faqs_json)try{const f=(Array.isArray(s.faqs_json)?s.faqs_json:JSON.parse(s.faqs_json)).filter(x=>x.active!==false);if(f.length)setDynamicFaqs(f);}catch(e){}
-    if(s.testimonials_json)try{const tm=(Array.isArray(s.testimonials_json)?s.testimonials_json:JSON.parse(s.testimonials_json)).filter(x=>x.active!==false);if(tm.length)setTestimonials(tm);}catch(e){}
+    if(s.faqs_json)try{const f=(Array.isArray(s.faqs_json)?s.faqs_json:JSON.parse(s.faqs_json)).filter(x=>x.active!==false);setDynamicFaqs(f);}catch(e){}
+    if(s.testimonials_json)try{const tm=(Array.isArray(s.testimonials_json)?s.testimonials_json:JSON.parse(s.testimonials_json)).filter(x=>x.active!==false);setTestimonials(tm);}catch(e){}
     if(s.plans_json)try{
       const parsedPlans=typeof s.plans_json==='string'?JSON.parse(s.plans_json):s.plans_json;
       // 'trial' isn't a paid tier - it drives the Free Trial banner below,
