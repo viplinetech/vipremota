@@ -248,6 +248,10 @@ export default function InfluencerDashboard() {
   const activeNav    = urlSection || 'overview';
   const setActiveNav = (id) => navigate(id === 'overview' ? '/influencer-dashboard' : `/influencer-dashboard/${id}`);
   const [sidebarOpen,setSidebarOpen] = useState(false);
+  // Mobile "More" sheet - same native-app bottom nav pattern as
+  // UserDashboard.js, replacing the old hamburger-triggered full-screen
+  // sidebar.
+  const [moreOpen,setMoreOpen] = useState(false);
   const [filter,setFilter]           = useState('All');
   const [reportMonth,setReportMonth] = useState(()=>new Date().toLocaleString('default',{month:'short'}));
 
@@ -696,8 +700,8 @@ export default function InfluencerDashboard() {
         }
         @media(max-width:768px){
           .inf-sidebar{display:none!important;}
-          .inf-sidebar.open{display:flex!important;position:fixed;top:0;left:0;bottom:0;z-index:200;width:260px!important;}
-          .inf-mobile-btn{display:flex!important;}
+          .inf-bottom-nav{display:flex!important;}
+          .inf-main-content{padding-bottom:78px!important;}
           .inf-stats-grid{grid-template-columns:repeat(2,1fr)!important;}
           .inf-charts-grid{grid-template-columns:1fr!important;}
           .inf-two-col{grid-template-columns:1fr!important;}
@@ -720,15 +724,14 @@ export default function InfluencerDashboard() {
         @media(max-width:400px){
           .inf-header{padding:0 8px!important;gap:6px!important;}
           .inf-header-right{gap:4px!important;}
+          .inf-bnav-btn{padding-left:0!important;padding-right:0!important;}
+          .inf-bnav-icon{font-size:16px!important;width:30px!important;height:24px!important;}
+          .inf-bnav-label{font-size:9.5px!important;}
         }
-        @media(min-width:769px){.inf-mobile-btn{display:none!important;}}
       `}</style>
 
       {/* NAVBAR */}
       <header className="inf-no-print inf-header" style={{position:'fixed',top:0,left:0,right:0,zIndex:100,height:'64px',background:t.navBg,backdropFilter:'blur(16px)',borderBottom:`1px solid ${t.border}`,display:'flex',alignItems:'center',padding:'0 24px',gap:'16px'}}>
-        <button className="inf-mobile-btn" onClick={()=>setSidebarOpen(o=>!o)} style={{display:'none',width:'40px',height:'40px',background:'none',border:`1px solid ${t.border}`,borderRadius:'8px',padding:0,cursor:'pointer',flexDirection:'column',gap:'4px',alignItems:'center',justifyContent:'center'}}>
-          {[0,1,2].map(i=><div key={i} style={{width:'14px',height:'1.5px',background:t.textMuted,borderRadius:'2px'}}/>)}
-        </button>
         <div style={{flexShrink:0}}>
           <BrandLogo siteSettings={siteSettings} mode={resolved} accentColor={t.gold} height={28} mobileHeight={22} />
         </div>
@@ -838,6 +841,93 @@ export default function InfluencerDashboard() {
         </div>
       </header>
 
+      {/* ── MOBILE BOTTOM NAV ── same native-app pattern as UserDashboard.js:
+          4 most-used destinations always visible, everything else behind
+          "More". Desktop keeps the existing left sidebar untouched. */}
+      {(() => {
+        const BOTTOM_NAV_PRIMARY = ['overview','referrals','earnings','withdrawals'];
+        const primaryItems = BOTTOM_NAV_PRIMARY.map(id=>NAV_ITEMS.find(n=>n.id===id)).filter(Boolean);
+        const moreItems    = NAV_ITEMS.filter(n=>!BOTTOM_NAV_PRIMARY.includes(n.id) && (n.id!=='switch'||isDualRole));
+
+        return (
+          <>
+            <nav className="inf-bottom-nav inf-no-print" style={{
+              display:'none', position:'fixed', left:0, right:0, bottom:0, zIndex:170,
+              background:t.navBg, backdropFilter:'blur(16px)', borderTop:`1px solid ${t.border}`,
+              paddingBottom:'env(safe-area-inset-bottom)',
+            }}>
+              {primaryItems.map(item=>{
+                const active = activeNav===item.id;
+                return (
+                  <button key={item.id} onClick={()=>{ setActiveNav(item.id); setMoreOpen(false); }}
+                    className="inf-bnav-btn"
+                    style={{
+                      flex:1, display:'flex', flexDirection:'column', alignItems:'center', gap:'3px',
+                      padding:'7px 2px 6px', background:'none', border:'none', cursor:'pointer',
+                      fontFamily:'inherit', color:active?t.gold:t.textMuted, minWidth:0,
+                    }}>
+                    <span className="inf-bnav-icon" style={{
+                      fontSize:'18px', lineHeight:1, width:'34px', height:'26px',
+                      display:'flex', alignItems:'center', justifyContent:'center', borderRadius:'12px',
+                      background:active?`${t.gold}18`:'transparent', transition:'background 0.2s',
+                    }}>{item.icon}</span>
+                    <span className="inf-bnav-label" style={{fontSize:'10.5px',fontWeight:active?700:500,lineHeight:1.2,whiteSpace:'nowrap'}}>{item.label.split(' ')[0]}</span>
+                  </button>
+                );
+              })}
+              <button onClick={()=>setMoreOpen(true)} className="inf-bnav-btn" style={{
+                flex:1, display:'flex', flexDirection:'column', alignItems:'center', gap:'3px',
+                padding:'7px 2px 6px', background:'none', border:'none', cursor:'pointer',
+                fontFamily:'inherit', color:moreOpen?t.gold:t.textMuted, position:'relative', minWidth:0,
+              }}>
+                <span className="inf-bnav-icon" style={{
+                  fontSize:'18px', lineHeight:1, width:'34px', height:'26px',
+                  display:'flex', alignItems:'center', justifyContent:'center', borderRadius:'12px',
+                  background:moreOpen?`${t.gold}18`:'transparent', transition:'background 0.2s',
+                }}>☰</span>
+                <span className="inf-bnav-label" style={{fontSize:'10.5px',fontWeight:moreOpen?700:500,lineHeight:1.2,whiteSpace:'nowrap'}}>More</span>
+                {unreadCount>0&&(
+                  <span style={{position:'absolute',top:1,right:'18%',width:8,height:8,borderRadius:'50%',background:t.danger}}/>
+                )}
+              </button>
+            </nav>
+
+            {/* ── MORE SHEET ── */}
+            {moreOpen&&(
+              <div onClick={()=>setMoreOpen(false)} style={{
+                position:'fixed',inset:0,zIndex:180,background:'rgba(0,0,0,0.5)',backdropFilter:'blur(4px)',
+                display:'flex',alignItems:'flex-end',
+              }}>
+                <div onClick={e=>e.stopPropagation()} style={{
+                  width:'100%', maxHeight:'75vh', overflowY:'auto', background:t.sidebar,
+                  borderTopLeftRadius:'20px', borderTopRightRadius:'20px', padding:'10px 12px 20px',
+                  paddingBottom:'calc(20px + env(safe-area-inset-bottom))',
+                }}>
+                  <div style={{width:'36px',height:'4px',borderRadius:'3px',background:t.border,margin:'4px auto 14px'}}/>
+                  <span style={{...sLbl,paddingLeft:'8px'}}>MORE</span>
+                  <div style={{display:'flex',flexDirection:'column',gap:'2px',marginBottom:'8px'}}>
+                    {moreItems.map(item=>(
+                      <button key={item.id} onClick={()=>{
+                        if(item.id==='switch'){ setMoreOpen(false); navigate('/dashboard'); }
+                        else{ setActiveNav(item.id); setMoreOpen(false); }
+                      }} className={`inf-sidebar-link${activeNav===item.id?' active':''}`}>
+                        <span style={{fontSize:'16px',flexShrink:0}}>{item.icon}</span>
+                        <span style={{flex:1,textAlign:'left'}}>{item.label}</span>
+                      </button>
+                    ))}
+                    <button className="inf-sidebar-link" style={{color:t.danger,marginTop:'4px'}}
+                      onClick={handleLogout}>
+                      <span style={{fontSize:'16px'}}>🚪</span>
+                      <span>Logout</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </>
+        );
+      })()}
+
       <div style={{display:'flex',paddingTop:'64px',minHeight:'100vh'}}>
         {sidebarOpen&&<div onClick={()=>setSidebarOpen(false)} style={{position:'fixed',inset:0,zIndex:150,background:'rgba(0,0,0,0.5)',backdropFilter:'blur(4px)'}}/>}
 
@@ -872,7 +962,7 @@ export default function InfluencerDashboard() {
         </aside>
 
         {/* MAIN CONTENT */}
-        <main style={{flex:1,padding:'32px 28px',overflowX:'hidden',minWidth:0}}>
+        <main className="inf-main-content" style={{flex:1,padding:'32px 28px',overflowX:'hidden',minWidth:0}}>
 
           {/* Shown on every tab while an admin has temporarily paused this
               account - reversible, so this is a plain informational notice
