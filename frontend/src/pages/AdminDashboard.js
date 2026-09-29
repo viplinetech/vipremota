@@ -4499,7 +4499,7 @@ const SettingsSection = ({ t, isSuperAdmin, initialTab }) => {
 
   const [defaultCommission, setDefaultCommission] = useState('10');
   // ── Footer & Company state ──
-  const [companyName,       setCompanyName]       = useState('Vipline Technologies Limited');
+  const [companyName,       setCompanyName]       = useState('VipRemota');
   const [companyTagline,    setCompanyTagline]    = useState("Africa's Verified Remote Job Platform");
   const [footerDescription, setFooterDescription] = useState('Helping Nigerians and Africans find legitimate remote jobs that pay in foreign currency.');
   const [footerCopyright,   setFooterCopyright]   = useState('');
@@ -4928,7 +4928,7 @@ const SettingsSection = ({ t, isSuperAdmin, initialTab }) => {
             <div style={{fontSize:15,fontWeight:700,color:t.text,marginBottom:4}}>Company & Footer</div>
             <div style={{fontSize:12,color:t.textMuted,marginBottom:16}}>Appears in the footer across all pages: Landing, Pricing, Login, Register</div>
             <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:16,marginBottom:14}}>
-              <div><FL label="Company Name" t={t}/><input value={companyName} onChange={e=>setCompanyName(e.target.value)} style={iStyle()} placeholder="Vipline Technologies Limited"/></div>
+              <div><FL label="Company Name" t={t}/><input value={companyName} onChange={e=>setCompanyName(e.target.value)} style={iStyle()} placeholder="VipRemota"/></div>
               <div><FL label="Company Tagline" t={t}/><input value={companyTagline} onChange={e=>setCompanyTagline(e.target.value)} style={iStyle()} placeholder="Africa's Verified Remote Job Platform"/></div>
             </div>
             <div style={{marginBottom:14}}>
