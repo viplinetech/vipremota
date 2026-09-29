@@ -851,9 +851,6 @@ const InfluencerViewModal = ({ influencer, onClose, onSaveCommission, onAddBonus
   const [done,       setDone]    = useState('');
   const [subscribers, setSubscribers] = useState([]);
   const [subsLoading, setSubsLoading] = useState(false);
-  if (!influencer) return null;
-
-  const flash = (msg) => { setDone(msg); setTimeout(()=>setDone(''),2500); };
 
   useEffect(() => {
     if (tab !== 'subscribers' || !influencer?.id) return;
@@ -864,6 +861,10 @@ const InfluencerViewModal = ({ influencer, onClose, onSaveCommission, onAddBonus
       .catch(() => {})
       .finally(() => setSubsLoading(false));
   }, [tab, influencer?.id]);
+
+  if (!influencer) return null;
+
+  const flash = (msg) => { setDone(msg); setTimeout(()=>setDone(''),2500); };
 
   const saveCommission = async () => {
     setSaving(true);
