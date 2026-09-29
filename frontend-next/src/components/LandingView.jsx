@@ -826,7 +826,10 @@ export default function LandingView({ initialSettings }) {
         </div>
       </section>
 
-      {testimonials.length > 0 && (
+      {testimonials.length > 0
+        && siteSettings?.testimonials_enabled !== 'false'
+        && (!siteSettings?.testimonials_launch_date || new Date(siteSettings.testimonials_launch_date) <= new Date())
+        && (
         <section id="testimonials" className="vr-section" style={{padding:'80px 48px',background:t.bgSecondary,borderTop:`1px solid ${t.border}`,borderBottom:`1px solid ${t.border}`}}>
           <div style={{maxWidth:1100,margin:'0 auto'}}>
             <div style={{textAlign:'center',marginBottom:48}}>

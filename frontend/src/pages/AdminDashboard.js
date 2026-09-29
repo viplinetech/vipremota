@@ -4508,6 +4508,9 @@ const SettingsSection = ({ t, isSuperAdmin, initialTab }) => {
   const [socialInstagram,   setSocialInstagram]   = useState('');
   const [socialFacebook,    setSocialFacebook]    = useState('');
   const [commissionMethod,  setCommissionMethod]  = useState('monthly');
+  // ── Testimonials section gating (Landing Page) ──
+  const [testimonialsEnabled,    setTestimonialsEnabled]    = useState(true);
+  const [testimonialsLaunchDate, setTestimonialsLaunchDate] = useState('');
 
   // Starts empty, never fabricated defaults: these are published as real
   // customer endorsements on the live site, so until the admin actually
@@ -4596,6 +4599,8 @@ const SettingsSection = ({ t, isSuperAdmin, initialTab }) => {
         if(s.social_linkedin)setSocialLinkedin(s.social_linkedin);
         if(s.social_instagram)setSocialInstagram(s.social_instagram);
         if(s.social_facebook)setSocialFacebook(s.social_facebook);
+        if(s.testimonials_enabled!==undefined)setTestimonialsEnabled(s.testimonials_enabled!=='false');
+        if(s.testimonials_launch_date)setTestimonialsLaunchDate(s.testimonials_launch_date);
         if(s.plans_json){try{
           const p=JSON.parse(s.plans_json);
           // Backfill cv_per_month/coverletter_per_month for plans saved
@@ -4644,7 +4649,7 @@ const SettingsSection = ({ t, isSuperAdmin, initialTab }) => {
     announcements:{announcement_text:announcementText,announcement_type:announcementType,announcement_active:String(announcementActive),dashboard_notice:dashboardNotice},
     ads:{ad_banners_json:JSON.stringify(adBanners)},
     commission:{default_commission:defaultCommission,commission_method:commissionMethod},
-    content:{testimonials_json:JSON.stringify(testimonials)},
+    content:{testimonials_json:JSON.stringify(testimonials),testimonials_enabled:String(testimonialsEnabled),testimonials_launch_date:testimonialsLaunchDate},
     templates:{message_templates_json:JSON.stringify(templates)},
     legal:{legal_pages_json:JSON.stringify(legalPages)},
   }[tab]||{});
@@ -5380,6 +5385,27 @@ const SettingsSection = ({ t, isSuperAdmin, initialTab }) => {
       case 'content': return (
         <div>
           <SectionHeader title="Testimonials" sub="Manage testimonials shown on Landing Page and Dashboard" t={t}/>
+          {card(<>
+            <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:6}}>
+              <div>
+                <div style={{fontSize:15,fontWeight:700,color:t.text}}>Show Testimonials Section on Landing Page</div>
+                <div style={{fontSize:12,color:t.textMuted,marginTop:2}}>Turns the whole "Real Results" section on or off, independent of individual testimonials below.</div>
+              </div>
+              <label style={{position:'relative',display:'inline-block',width:44,height:24,flexShrink:0,marginLeft:16}}>
+                <input type="checkbox" checked={testimonialsEnabled} onChange={e=>setTestimonialsEnabled(e.target.checked)} style={{opacity:0,width:0,height:0}}/>
+                <span style={{position:'absolute',cursor:'pointer',inset:0,background:testimonialsEnabled?t.accent:t.border,borderRadius:24,transition:'0.2s'}}>
+                  <span style={{position:'absolute',height:18,width:18,left:testimonialsEnabled?23:3,bottom:3,background:'#fff',borderRadius:'50%',transition:'0.2s'}}/>
+                </span>
+              </label>
+            </div>
+            {testimonialsEnabled && (
+              <div style={{marginTop:14,paddingTop:14,borderTop:`1px solid ${t.border}`}}>
+                <FL label="Don't show until (optional launch date)" t={t}/>
+                <input type="date" value={testimonialsLaunchDate} onChange={e=>setTestimonialsLaunchDate(e.target.value)} style={iStyle({maxWidth:220})}/>
+                <p style={{fontSize:11,color:t.textFaint,marginTop:6}}>Leave blank to show immediately. Useful if you want a few weeks of real activity before this section appears, set a future date and it stays hidden until then, even with the toggle on.</p>
+              </div>
+            )}
+          </>)}
           <PendingTestimonialsCard t={t} card={card} onApproved={(tm)=>setTestimonials(p=>[tm,...p])}/>
           {card(<>
             <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:16}}>
