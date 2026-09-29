@@ -98,7 +98,7 @@ const FAQS = [
   {q:'How does the AI CV builder work?',a:'Our AI reads the full job description, extracts ATS keywords, and rebuilds your CV around them in under 60 seconds.'},
   {q:'How often are jobs updated?',a:'Every night. Fresh verified matches arrive in your dashboard every morning.'},
   {q:'What payment methods do you accept?',a:'Bank transfer, secured via Flutterwave. You get a dedicated account number to pay into and your plan activates as soon as the transfer clears.'},
-  {q:'Can I cancel anytime?',a:'Yes. No contracts, no penalties. Cancel from your dashboard and access continues to end of billing period.'},
+  {q:'Can I cancel anytime?',a:'Yes. No contracts, no penalties. Cancel from your dashboard and access continues until the end of your billing period.'},
 ];
 
 const BADGES = [
@@ -1109,7 +1109,7 @@ export default function LandingView({ initialSettings }) {
                   <div style={{fontSize:48,marginBottom:16}}>🔔</div>
                   <h3 style={{fontSize:22,fontWeight:800,color:t.text,marginBottom:10,letterSpacing:'-0.5px'}}>You&apos;re registered!</h3>
                   <p style={{fontSize:14,color:t.textMuted,lineHeight:1.7,marginBottom:20}}>
-                    You&apos;re already on VipRemota. Email alerts are active on current plan.
+                    You&apos;re already on VipRemota. Email alerts are active on your current plan.
                     {alertCategory!=='All'&&<> Your <strong>{alertCategory}</strong> category is being tracked.</>}
                   </p>
                   <div style={{background:`${t.accent}08`,border:`1px solid ${t.accent}20`,borderRadius:12,padding:'14px 16px',marginBottom:20,textAlign:'left'}}>

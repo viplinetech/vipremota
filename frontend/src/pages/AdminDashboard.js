@@ -521,7 +521,7 @@ const ApproveModal = ({ application, onClose, onApprove, onReject, t, saving }) 
 
           <label style={{ display:'flex', alignItems:'center', gap:8, cursor:'pointer', marginBottom:10 }}>
             <input type="checkbox" checked={useCustomDiscount} onChange={e=>setUseCustomDiscount(e.target.checked)} style={{ cursor:'pointer', accentColor:t.accent }} />
-            <span style={{ fontSize:13, fontWeight:700, color:t.text }}>Give her a peculiar first-purchase discount %</span>
+            <span style={{ fontSize:13, fontWeight:700, color:t.text }}>Give her a custom first-purchase discount %</span>
           </label>
           {useCustomDiscount && (
             <div style={{ display:'flex', alignItems:'center', gap:12, marginBottom:8 }}>
@@ -1012,7 +1012,7 @@ const InfluencerViewModal = ({ influencer, onClose, onSaveCommission, onAddBonus
       {tab==='subscribers' && (
         <div>
           <p style={{ fontSize:12, color:t.textMuted, marginBottom:14, lineHeight:1.6 }}>
-            "Amount Paid" is what the customer was actually charged, after any first-time coupon discount — commission is {inf.commission_rate||0}% of that figure, not of the plan's full price.
+            "Amount Paid" is what the customer was actually charged, after any first-time coupon discount. Commission is {inf.commission_rate||0}% of that figure, not of the plan's full price.
           </p>
           {subsLoading ? (
             <div style={{ textAlign:'center', padding:30, color:t.textMuted, fontSize:13 }}>Loading…</div>
@@ -1072,7 +1072,7 @@ const InfluencerViewModal = ({ influencer, onClose, onSaveCommission, onAddBonus
                   <span style={{ fontSize:24, fontWeight:800, color:t.accent, minWidth:52 }}>{discPct}%</span>
                 </div>
                 <div style={{ fontSize:12, color:t.textMuted }}>
-                  Overrides the platform-wide discount for anyone using her coupon code or influencer link, peculiar to her only. Everyone else still gets the default set in Settings → Commission.
+                  Overrides the platform-wide discount for anyone using her coupon code or influencer link, unique to her only. Everyone else still gets the default set in Settings → Commission.
                 </div>
               </>
             ) : (
@@ -3856,7 +3856,7 @@ const ManualJobsSection = ({ t }) => {
                         <span style={{ fontSize:11, fontWeight:700, padding:'3px 10px', borderRadius:20, background:st.bg, color:st.color }}>{st.label}</span>
                       </td>
                       <td style={{ padding:'12px 16px', fontSize:12, color:t.textMuted, whiteSpace:'nowrap' }}>
-                        {j.posted_date ? new Date(j.posted_date).toLocaleDateString('en-NG',{day:'numeric',month:'short',year:'numeric'}) : '—'}
+                        {j.posted_date ? new Date(j.posted_date).toLocaleDateString('en-NG',{day:'numeric',month:'short',year:'numeric'}) : '-'}
                       </td>
                       <td style={{ padding:'12px 16px' }} onClick={e=>e.stopPropagation()}>
                         <div style={{ display:'flex', gap:6, flexWrap:'wrap' }}>
@@ -4095,7 +4095,7 @@ const MC_PLATFORM_INFO = {
 const MarketingContentSection = ({ t }) => {
   const [error,       setError]       = useState('');
 
-  // Copy-prompt + paste-back flow — no AI call happens on this page
+  // Copy-prompt + paste-back flow: no AI call happens on this page
   // anymore. The admin copies a prompt, runs it in Gemini's own free chat
   // app (which writes the posts AND generates the images natively, at
   // zero cost to VipRemota's billed API keys), then pastes the JSON block
@@ -4147,7 +4147,7 @@ const MarketingContentSection = ({ t }) => {
     setImporting(true); setError(''); setImportMsg('');
     try {
       // Admins may paste the whole Gemini reply, including the ```json
-      // fence and the image labels below it — pull out just the JSON block.
+      // fence and the image labels below it, pull out just the JSON block.
       const match = pasteText.match(/\{[\s\S]*\}/);
       if (!match) throw new Error('Could not find a JSON object in what you pasted. Copy the whole ```json block from Gemini\'s reply.');
       const parsed = JSON.parse(match[0]);

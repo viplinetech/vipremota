@@ -1324,7 +1324,7 @@ export default function InfluencerDashboard() {
                 <span style={{fontSize:'20px',flexShrink:0}}>⚠️</span>
                 <div>
                   <p style={{fontSize:'14px',fontWeight:700,color:t.text,marginBottom:'4px'}}>Manual Payout Policy</p>
-                  <p style={{fontSize:'13px',color:t.textMuted,lineHeight:1.7}}>Withdrawals are processed manually by VipRemota on the 1st of every month. Once submitted, your request will be reviewed and payment sent to your registered account. You'll receive a WhatsApp notification with your payment reference once done. Minimum withdrawal is ₦{minWithdrawal.toLocaleString('en-NG')}.</p>
+                  <p style={{fontSize:'13px',color:t.textMuted,lineHeight:1.7}}>Withdrawals are processed manually by VipRemota on the 1st of every month. Once submitted, your request will be reviewed and payment sent to your registered account. You'll receive a WhatsApp notification with your payment reference once it's done. Minimum withdrawal is ₦{minWithdrawal.toLocaleString('en-NG')}.</p>
                 </div>
               </div>
 
@@ -1540,7 +1540,7 @@ export default function InfluencerDashboard() {
                   </div>
                 )}
                 {couponMsg && <p style={{fontSize:'13px',color:couponMsg.startsWith('✅')?t.success:t.danger,fontWeight:600,marginTop:'8px'}}>{couponMsg}</p>}
-                {!couponCode && <p style={{fontSize:'12px',color:t.textFaint,marginTop:'4px'}}>Choose something memorable: your name or handle works great. Cannot be changed once set without contacting support.</p>}
+                {!couponCode && <p style={{fontSize:'12px',color:t.textFaint,marginTop:'4px'}}>Choose something memorable, your name or handle works great. Once set, it can only be changed by contacting support.</p>}
               </div>
 
               {/* ── INFLUENCER LINK (built from the coupon code) ── */}
@@ -1692,7 +1692,7 @@ export default function InfluencerDashboard() {
                 <div style={card}>
                   <span style={sLbl}>Social Media Profile</span>
                   <p style={{fontSize:'12px',color:t.textFaint,marginTop:'-8px',marginBottom:'16px',lineHeight:1.6}}>
-                    This is what you submitted and VipRemota approved you on. It's locked once approved, so your account, commission rate and coupon code always match what was actually reviewed - contact support if anything here needs to change.
+                    This is what you submitted and VipRemota approved. It's locked once approved, so your account, commission rate and coupon code always match what was actually reviewed. Contact support if anything here needs to change.
                   </p>
                   <div style={{display:'flex',flexDirection:'column',gap:'14px'}}>
                     <div>

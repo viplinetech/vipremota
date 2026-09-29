@@ -2492,7 +2492,7 @@ export default function UserDashboard() {
 
               {!testimonialStatus && (
                 <div style={{...card,padding:'14px 20px',marginBottom:'20px',display:'flex',justifyContent:'space-between',alignItems:'center',gap:'12px',flexWrap:'wrap'}}>
-                  <p style={{fontSize:'13px',color:t.textMuted}}>💬 Landed a job or had a great experience with VipRemota? Share your story, it could be featured to inspire other job seekers.</p>
+                  <p style={{fontSize:'13px',color:t.textMuted}}>💬 Landed a job or had a great experience with VipRemota? Share your story: it could be featured to inspire other job seekers.</p>
                   <button onClick={()=>setTestimonialModalOpen(true)} style={{padding:'8px 16px',borderRadius:'20px',border:`1px solid ${t.accent}40`,background:`${t.accent}12`,color:t.accent,cursor:'pointer',fontSize:'12px',fontWeight:700,fontFamily:'inherit',whiteSpace:'nowrap'}}>
                     ✍️ Share My Story
                   </button>
@@ -2500,7 +2500,7 @@ export default function UserDashboard() {
               )}
               {testimonialStatus==='pending' && (
                 <div style={{...card,padding:'12px 20px',marginBottom:'20px',border:`1px solid ${t.gold}30`}}>
-                  <p style={{fontSize:'13px',color:t.textMuted}}>🕓 Your testimonial is pending review, thank you for sharing your story!</p>
+                  <p style={{fontSize:'13px',color:t.textMuted}}>🕓 Your testimonial is pending review. Thank you for sharing your story!</p>
                 </div>
               )}
 
@@ -3855,7 +3855,7 @@ export default function UserDashboard() {
                 <div style={{background:`${t.success}08`,border:`1px solid ${t.success}30`,borderRadius:14,padding:'12px 18px',marginBottom:20,display:'flex',alignItems:'center',gap:10}}>
                   <span style={{fontSize:16}}>✅</span>
                   <span style={{fontSize:13,fontWeight:700,color:t.text}}>Profile 100% complete</span>
-                  <span style={{fontSize:12,color:t.textMuted}}>All fields are filled, review or update anything below anytime.</span>
+                  <span style={{fontSize:12,color:t.textMuted}}>All fields are filled. Review or update anything below anytime.</span>
                 </div>
               )}
 
@@ -3958,7 +3958,7 @@ export default function UserDashboard() {
                 <div style={{display:'flex',flexDirection:'column',gap:20}}>
                   <div style={card}>
                     <span style={sectionLabel}>Career & Job Preferences</span>
-                    <p style={{fontSize:12,color:t.textMuted,marginBottom:16,marginTop:-8}}>What kind of role, how you work, and what you're skilled at, powers your job matching and every AI-generated document.</p>
+                    <p style={{fontSize:12,color:t.textMuted,marginBottom:16,marginTop:-8}}>What kind of role you want, how you work, and what you're skilled at all power your job matching and every AI-generated document.</p>
                     <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(240px,1fr))',gap:'0 20px'}}>
 
                       <div style={{...fieldWrap,gridColumn:'1/-1'}}>
@@ -4107,7 +4107,7 @@ export default function UserDashboard() {
                 <div style={{display:'flex',flexDirection:'column',gap:20}}>
                   <div style={card}>
                     <span style={sectionLabel}>Work Experience</span>
-                    <p style={{fontSize:12,color:t.textMuted,marginBottom:16,marginTop:-8}}>Any real role counts, freelance, volunteer or full-time. Our AI picks the most relevant entry for each job you apply to. Never invent a company you didn't actually work for, it can get flagged as fraud and end your application.</p>
+                    <p style={{fontSize:12,color:t.textMuted,marginBottom:16,marginTop:-8}}>Any real role counts, freelance, volunteer or full-time. Our AI picks the most relevant entry for each job you apply to. Never invent a company you didn't actually work for: it can get flagged as fraud and end your application.</p>
                     <div style={{display:'flex',flexDirection:'column',gap:10}}>
                       {workExperienceDraft.map((row,i)=>(
                         <div key={i} style={{padding:'14px 16px',borderRadius:10,border:`1px solid ${t.border}`,background:t.bgSecondary}}>
@@ -4176,7 +4176,7 @@ export default function UserDashboard() {
                 <div style={{display:'flex',flexDirection:'column',gap:20}}>
                   <div style={card}>
                     <span style={sectionLabel}>Education</span>
-                    <p style={{fontSize:12,color:t.textMuted,marginBottom:16,marginTop:-8}}>Degrees, certifications, and courses, add anything that rounds out a complete, professional CV.</p>
+                    <p style={{fontSize:12,color:t.textMuted,marginBottom:16,marginTop:-8}}>Degrees, certifications, and courses: add anything that rounds out a complete, professional CV.</p>
                     <div style={{display:'flex',flexDirection:'column',gap:10}}>
                       {educationDraft.map((row,i)=>(
                         <div key={i} style={{padding:'14px 16px',borderRadius:10,border:`1px solid ${t.border}`,background:t.bgSecondary}}>
@@ -4330,7 +4330,7 @@ export default function UserDashboard() {
                           <p style={{fontSize:'12.5px',fontWeight:800,color:t.gold,letterSpacing:'0.2px'}}>Important: Name Matching for Payouts</p>
                         </div>
                         <p style={{fontSize:'12.5px',color:t.textMuted,lineHeight:1.7,marginBottom:'8px'}}>
-                          VipRemota AI's Verification System will require your bank account name to match the name on your profile before you can add it for payouts, this protects every influencer's earnings from fraud and account takeovers. Please make sure the <strong style={{color:t.text}}>full name on your VipRemota profile</strong> matches the <strong style={{color:t.text}}>full name on your bank account</strong> now, before you submit this request. You can update your name in <strong style={{color:t.text}}>Settings → Profile</strong> if it needs correcting.
+                          VipRemota AI's Verification System will require your bank account name to match the name on your profile before you can add it for payouts. This protects every influencer's earnings from fraud and account takeovers. Please make sure the <strong style={{color:t.text}}>full name on your VipRemota profile</strong> matches the <strong style={{color:t.text}}>full name on your bank account</strong> now, before you submit this request. You can update your name in <strong style={{color:t.text}}>Settings → Profile</strong> if it needs correcting.
                         </p>
                         <p style={{fontSize:'12.5px',color:t.danger,fontWeight:700,lineHeight:1.7}}>
                           ⚠️ Once you submit this application, your name is permanently locked and can never be edited again on VipRemota, whether your application is pending review or already approved. Please double-check it's correct before proceeding.
@@ -4718,7 +4718,7 @@ export default function UserDashboard() {
                   <div style={{fontSize:'56px',marginBottom:'16px'}}>🟢</div>
                   <h2 style={{fontSize:'20px',fontWeight:800,color:t.text,marginBottom:'10px'}}>Get Discovered on Upwork, Before the Bidding War</h2>
                   <p style={{fontSize:'15px',color:t.textMuted,marginBottom:'22px',maxWidth:'700px',width:'100%',boxSizing:'border-box',margin:'0 auto 22px',lineHeight:1.7}}>
-                    Most Upwork profiles lose before a proposal is ever sent, wrong niche, forgettable headline, an overview nobody reads past the first line. VipRemota's Upwork Optimizer runs a real market scan on your skills to find the niche where you'll actually win, then writes a scroll-stopping headline and a keyword-seeded overview built specifically for it. Subscribe to <strong style={{color:t.gold}}>Elite</strong> to unlock it.
+                    Most Upwork profiles lose before a proposal is ever sent: wrong niche, a forgettable headline, an overview nobody reads past the first line. VipRemota's Upwork Optimizer runs a real market scan on your skills to find the niche where you'll actually win, then writes a scroll-stopping headline and a keyword-seeded overview built specifically for it. Subscribe to <strong style={{color:t.gold}}>Elite</strong> to unlock it.
                   </p>
                   <button onClick={()=>setActiveNav('subscription')} style={{
                     background:`linear-gradient(135deg,${t.gold},#F97316)`,color:'#fff',
@@ -4936,7 +4936,7 @@ export default function UserDashboard() {
                     <div style={{padding:'8px 12px',background:`${t.success}10`,border:`1px solid ${t.success}30`,borderRadius:8,marginBottom:4,display:'flex',alignItems:'center',gap:8}}>
                       <span style={{fontSize:15}}>💰</span>
                       <p style={{fontSize:11,color:t.success,lineHeight:1.4}}>
-                        <strong>Your wallet credit covers the full amount.</strong> No payment needed, plan activates instantly.
+                        <strong>Your wallet credit covers the full amount.</strong> No payment needed. Your plan activates instantly.
                       </p>
                     </div>
                   ) : (
@@ -4945,7 +4945,7 @@ export default function UserDashboard() {
                       ⚠️ You'll get a <strong style={{color:t.text}}>bank transfer account</strong> to pay into, secured via Flutterwave. Plan activates immediately after payment.
                       {creditApplied > 0 && (
                         <span style={{display:'block',marginTop:4,color:t.success}}>
-                          ✓ ₦{Number(creditApplied).toLocaleString('en-NG')} wallet credit will be deducted, you only pay ₦{Number(charged).toLocaleString('en-NG')}.
+                          ✓ ₦{Number(creditApplied).toLocaleString('en-NG')} wallet credit will be deducted: you only pay ₦{Number(charged).toLocaleString('en-NG')}.
                         </span>
                       )}
                     </p>
@@ -5063,7 +5063,7 @@ export default function UserDashboard() {
                       )}
                     </div>
                     <p style={{fontSize:'11px',color:t.textFaint,marginBottom:'10px',lineHeight:1.5}}>
-                      ⚠️ Your bank app may show a slightly different beneficiary name, trust the <strong style={{color:t.textMuted}}>account number and bank</strong> above.
+                      ⚠️ Your bank app may show a slightly different beneficiary name: trust the <strong style={{color:t.textMuted}}>account number and bank</strong> above.
                     </p>
                     <div style={{display:'flex',gap:8,alignItems:'flex-start',marginBottom:'10px',padding:'9px 11px',background:`${t.danger}18`,border:`1.5px solid ${t.danger}`,borderRadius:'8px'}}>
                       <span style={{fontSize:14,flexShrink:0,lineHeight:1.3}}>🏦</span>
