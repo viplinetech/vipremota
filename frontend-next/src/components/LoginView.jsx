@@ -222,6 +222,12 @@ export default function LoginView({ initialSettings }) {
         .lg-fade{animation:fadeIn 0.35s ease;}
         @keyframes slideDown{from{opacity:0;transform:translateX(-50%) translateY(-10px);}to{opacity:1;transform:translateX(-50%) translateY(0);}}
         .lg-toast{animation:slideDown 0.3s ease forwards;}
+        .lg-tab-full{display:inline;}
+        .lg-tab-short{display:none;}
+        @media (max-width:420px){
+          .lg-tab-full{display:none;}
+          .lg-tab-short{display:inline;}
+        }
       `}</style>
 
       {loginSuccess && (
@@ -296,16 +302,16 @@ export default function LoginView({ initialSettings }) {
               borderRadius:'10px',padding:'4px',
               marginBottom:'24px',
             }}>
-              {[['email','📧 Email & Password'],['magic','✨ Magic Link']].map(([key,label])=>(
+              {[['email','📧','Email & Password','Password'],['magic','✨','Magic Link','Magic Link']].map(([key,icon,full,short])=>(
                 <button key={key} onClick={()=>{ setTab(key); setError(''); }} style={{
-                  flex:1,padding:'9px',border:'none',cursor:'pointer',
+                  flex:1,padding:'9px 4px',border:'none',cursor:'pointer',
                   borderRadius:'8px',fontSize:'13px',fontWeight:600,
-                  fontFamily:'inherit',
+                  fontFamily:'inherit',whiteSpace:'nowrap',
                   background:tab===key?t.bgCard:'transparent',
                   color:tab===key?t.text:t.textMuted,
                   boxShadow:tab===key?'0 1px 4px rgba(0,0,0,0.15)':'none',
                   transition:'all 0.2s',
-                }}>{label}</button>
+                }}>{icon} <span className="lg-tab-full">{full}</span><span className="lg-tab-short">{short}</span></button>
               ))}
             </div>
 
