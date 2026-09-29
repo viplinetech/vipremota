@@ -2427,6 +2427,28 @@ export default function UserDashboard() {
 
               {(()=>{
                 if (profileLoading) return null;
+                // Someone who clicked "Skip" on onboarding's Welcome screen
+                // before ever picking Job Seeker/Influencer/Both lands here
+                // with an essentially empty profile and no influencer
+                // application on file - nudge them to choose now instead of
+                // showing the job-seeker-specific "Complete your profile"
+                // checklist below, which presumes a path they never picked.
+                const hasChosenAPath = !!(
+                  profile?.job_categories?.length || profile?.skills?.length ||
+                  profile?.experience?.length || profile?.country ||
+                  profile?.inf_application_status || profile?.user_type==='influencer'
+                );
+                if (!hasChosenAPath) return (
+                  <div style={{...card,padding:'16px 18px',marginBottom:'20px',border:`1px solid ${t.accent}40`,background:resolved==='dark'?'rgba(59,130,246,0.06)':'rgba(37,99,235,0.04)'}}>
+                    <p style={{fontSize:'14px',fontWeight:800,color:t.text,marginBottom:'3px'}}>👋 Finish setting up your account</p>
+                    <p style={{fontSize:'12px',color:t.textMuted,marginBottom:'12px',lineHeight:1.5}}>You skipped this during signup. Choose how you'd like to use VipRemota, it only takes a minute.</p>
+                    <div style={{display:'flex',flexWrap:'wrap',gap:'8px'}}>
+                      <button onClick={()=>navigate('/onboarding?step=1&returnTo=/dashboard')} style={{fontSize:'12px',fontWeight:700,color:'#fff',background:t.accent,border:'none',borderRadius:'20px',padding:'8px 16px',cursor:'pointer',fontFamily:'inherit'}}>💼 Job Seeker</button>
+                      <button onClick={()=>{setSettingsTab('influencer');setActiveNav('settings');}} style={{fontSize:'12px',fontWeight:700,color:t.accent,background:`${t.accent}12`,border:`1px solid ${t.accent}30`,borderRadius:'20px',padding:'8px 16px',cursor:'pointer',fontFamily:'inherit'}}>👑 Influencer</button>
+                      <button onClick={()=>navigate('/onboarding?returnTo=/dashboard')} style={{fontSize:'12px',fontWeight:700,color:t.accent,background:`${t.accent}12`,border:`1px solid ${t.accent}30`,borderRadius:'20px',padding:'8px 16px',cursor:'pointer',fontFamily:'inherit'}}>🚀 Both</button>
+                    </div>
+                  </div>
+                );
                 const checklist = [
                   {label:'Full name',           done:!!profile?.name,                                  tab:'profile', step:null},
                   {label:'Email address',       done:!!profile?.email,                                 tab:'profile', step:null},
