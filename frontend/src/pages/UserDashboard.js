@@ -2216,7 +2216,14 @@ export default function UserDashboard() {
           destinations always visible, everything else one tap away behind
           "More". Desktop keeps the existing left sidebar untouched. */}
       {(() => {
-        const BOTTOM_NAV_PRIMARY = ['dashboard','jobs','applications','cv'];
+        // Dashboard -> Job Matches -> CV Builder -> Subscription: the core
+        // job-seeking loop plus upgrading kept one tap away at all times,
+        // which matters since most traffic is mobile. "My Applications" is
+        // check-back-later behavior, not a constant-tap action, so it lives
+        // in More instead (full name there; this bar only ever needed the
+        // shorter form and no longer even needs one, but the mechanism
+        // stays available - see how each item.label is used below).
+        const BOTTOM_NAV_PRIMARY = ['dashboard','jobs','cv','subscription'];
         // Full, correct short labels for the bottom nav - naively taking
         // the first word of the full label ("Job Matches" -> "Job", "My
         // Applications" -> "My", "CV Builder" -> "CV") read as broken/
