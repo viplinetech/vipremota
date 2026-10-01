@@ -21,6 +21,35 @@ const getAdminHeaders = () => ({
   Authorization: `Bearer ${localStorage.getItem('vr-admin-token')}`,
 });
 
+// Phone camera photos can be 3-8MB+ at full resolution, far more than a
+// screenshot needs to stay readable for OCR. Uploading several of those
+// together over a slow mobile connection can take long enough for the
+// connection to drop mid-upload before the server ever responds, surfacing
+// to the admin as a bare "Failed to fetch" with no real error to debug -
+// confirmed live (works fine from a laptop with small PNGs, fails from a
+// phone with full-res camera images). Downscaling in the browser first
+// keeps the text perfectly legible while cutting payload size drastically.
+const MAX_DIMENSION = 1600;
+const compressImage = (file) => new Promise((resolve) => {
+  const img = new Image();
+  const url = URL.createObjectURL(file);
+  img.onload = () => {
+    URL.revokeObjectURL(url);
+    const scale = Math.min(1, MAX_DIMENSION / Math.max(img.width, img.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(img.width * scale);
+    canvas.height = Math.round(img.height * scale);
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    canvas.toBlob((blob) => {
+      if (!blob) return resolve(file); // Fallback: upload original if canvas encoding fails
+      resolve(new File([blob], file.name, { type: 'image/jpeg' }));
+    }, 'image/jpeg', 0.82);
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); resolve(file); }; // Fallback: upload original if it's not a decodable image
+  img.src = url;
+});
+
 export default function BatchJobImporter() {
   // ── Upload state ────────────────────────────────────────────────────────────
   const [screenshots, setScreenshots]   = useState([]);
@@ -30,6 +59,7 @@ export default function BatchJobImporter() {
 
   // ── Processing state ────────────────────────────────────────────────────────
   const [processing, setProcessing]     = useState(false);
+  const [compressing, setCompressing]   = useState(false);
   const [progress, setProgress]         = useState({ done: 0, total: 0 });
   const [processResults, setProcessResults] = useState(null);
   const [expiryDays, setExpiryDays] = useState('');
@@ -148,8 +178,12 @@ export default function BatchJobImporter() {
     setProgress({ done: 0, total: screenshots.length });
 
     try {
+      setCompressing(true);
+      const compressed = await Promise.all(screenshots.map(compressImage));
+      setCompressing(false);
+
       const form = new FormData();
-      screenshots.forEach(f => form.append('files', f, f.name));
+      compressed.forEach(f => form.append('files', f, f.name));
       form.append('files', linksFile, linksFile.name);
       if (expiryDays) form.append('expiryDays', expiryDays);
 
@@ -524,7 +558,9 @@ export default function BatchJobImporter() {
               fontSize: 14,
             }}
           >
-            {processing
+            {compressing
+              ? `🗜️ Compressing ${screenshots.length} screenshots...`
+              : processing
               ? `⏳ Processing ${screenshots.length} screenshots...`
               : `🚀 Process ${screenshots.length > 0 ? screenshots.length : ''} Screenshots`}
           </button>
