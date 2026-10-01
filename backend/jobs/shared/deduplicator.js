@@ -238,19 +238,21 @@ const expireNoInterestJobs = async () => {
 // Runs at the end of every fetch cycle, right after all the expire* steps
 // above: any job that's now sitting at status:'expired' (however it got
 // there this run - source no longer lists it, past its duration, no
-// applications after 30 days, or a dead apply link) gets permanently
-// removed UNLESS a member has actually saved it or applied to it. Referenced
-// jobs stay in the table as 'expired' (already invisible to browsing, since
-// getJobs() only returns 'active') so a member's Saved Jobs / My
-// Applications history is never broken. batch_import is excluded - those
-// were personally chosen by an admin, so removal is a deliberate admin
-// action (see the separate purge-expired-jobs admin route), not automatic.
+// applications after 30 days, or a dead apply link, confirmed by the same
+// link-checker cron regardless of source) gets permanently removed UNLESS
+// a member has actually saved it or applied to it. Referenced jobs stay in
+// the table as 'expired' (already invisible to browsing, since getJobs()
+// only returns 'active') so a member's Saved Jobs / My Applications
+// history is never broken. Applies to every source uniformly, including
+// batch_import (screenshot-imported jobs) - a dead link is a dead link
+// regardless of who posted it, and the admin's own Post Jobs review queue
+// already filters these out of its active view, so there's no separate
+// admin-curated-content safety net needed here anymore.
 const deleteUnappliedExpiredJobs = async () => {
   const { data: candidates, error: findErr } = await supabase
     .from('jobs')
     .select('id')
-    .eq('status', 'expired')
-    .neq('source', 'batch_import');
+    .eq('status', 'expired');
   if (findErr) { console.error('⚠️  Delete unapplied expired jobs error:', findErr.message); return { deleted: 0, kept: 0 }; }
   if (!candidates?.length) return { deleted: 0, kept: 0 };
 
