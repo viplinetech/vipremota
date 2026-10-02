@@ -15,8 +15,8 @@ const getTelegramConfig = async () => {
     .in('key', ['telegram_bot_token', 'telegram_channel_username']);
   const map = Object.fromEntries((data || []).map(r => [r.key, r.value]));
   return {
-    botToken: map.telegram_bot_token || process.env.TELEGRAM_BOT_TOKEN || '',
-    channel: map.telegram_channel_username || process.env.TELEGRAM_CHANNEL_USERNAME || '',
+    botToken: (map.telegram_bot_token || process.env.TELEGRAM_BOT_TOKEN || '').trim(),
+    channel: (map.telegram_channel_username || process.env.TELEGRAM_CHANNEL_USERNAME || '').trim(),
   };
 };
 
@@ -27,6 +27,15 @@ const postToTelegramChannel = async (text) => {
   const { botToken, channel } = await getTelegramConfig();
   if (!botToken || !channel) {
     throw new Error('Telegram is not configured - add the bot token and channel username in Admin > Settings > Payment & API Keys.');
+  }
+  // A real BotFather token is always digits:35-alphanumeric-characters, e.g.
+  // "8833980025:AAE39Qyu94xoJ46QLgaHK7J9eLpFhj98LF0" - anything else (extra
+  // words pasted alongside it, spaces, etc.) means the saved field is wrong,
+  // and sending it to Telegram as-is just produces an opaque 404 rather than
+  // a clear error, so this catches that exact mistake before it ever reaches
+  // the API call.
+  if (!/^\d+:[A-Za-z0-9_-]+$/.test(botToken)) {
+    throw new Error('The saved Telegram Bot Token looks malformed (it should be just digits, a colon, then letters/numbers, nothing else). Re-check it in Admin > Settings > Payment & API Keys.');
   }
   const chatId = channel.startsWith('@') ? channel : `@${channel}`;
 
