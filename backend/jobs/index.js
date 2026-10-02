@@ -218,6 +218,8 @@ const runJobFetch = async () => {
                         j.source === 'workingnomads'      ? 'WorkingNomads'     :
                         j.source === 'himalayas'          ? 'Himalayas'         :
                         j.source === 'remotive'           ? 'Remotive'          :
+                        j.source === 'ashby'              ? 'Ashby'            :
+                        j.source === 'breezy'             ? 'Breezy'           :
                         j.source === 'scalearmy'          ? 'ScaleArmy'         :
                         j.source === 'talentsafari'       ? 'TalentSafari'      :
                         j.source === 'theglobaltalentco'  ? 'TheGlobalTalentCo' :
