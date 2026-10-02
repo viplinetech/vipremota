@@ -631,6 +631,64 @@ router.get('/jobs', adminProtect, requirePermission('jobs'), async (req, res) =>
   }
 });
 
+// POST /api/admin/jobs/:id/linkedin-post — AI-generated LinkedIn promo post
+// for one specific job listing. Reads the job's actual title+description and
+// extracts the genuinely attractive details (pay, remote setup, benefits,
+// what makes the role worth clicking), discarding boilerplate/filler, rather
+// than the old client-side version which just truncated the raw description
+// and used the full job title verbatim.
+router.post('/jobs/:id/linkedin-post', adminProtect, requirePermission('jobs'), async (req, res) => {
+  try {
+    const { data: job, error } = await supabase
+      .from('jobs')
+      .select('id, title, description, company, category, country')
+      .eq('id', req.params.id)
+      .single();
+    if (error || !job) return res.status(404).json({ message: 'Job not found' });
+
+    const { callGroqJSON } = require('../utils/groqJSON');
+    const plainDesc = String(job.description || '')
+      .replace(/<[^>]+>/g, ' ').replace(/\*\*([^*]+)\*\*/g, '$1')
+      .replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+
+    const prompt = `You are writing a LinkedIn post to promote ONE specific remote job listing on VipRemota, a platform helping Nigerians find legitimate remote jobs that pay in foreign currency (USD/GBP/EUR).
+
+JOB TITLE: ${job.title}
+COMPANY: ${job.company || 'Not specified'}
+CATEGORY: ${job.category || 'Not specified'}
+COUNTRY HIRING FROM: ${job.country || 'Not specified'}
+FULL JOB DESCRIPTION:
+${plainDesc.slice(0, 4000)}
+
+Read the full description carefully and identify ONLY the genuinely attractive, specific details that would make a Nigerian job seeker want to check this out (real pay/salary figures, remote flexibility, benefits, growth, what makes this role stand out). Ignore and discard generic filler: equal-opportunity boilerplate, generic company-culture statements, repeated requirements, legal disclaimers, anything that could apply to any job anywhere.
+
+Produce exactly these 4 pieces as JSON:
+
+1. "hook" - 3 to 4 short lines (separate with \\n), personal and hopeful in tone, speaking directly to a Nigerian reader who is tired of searching for real remote work. Create genuine urgency. End by pointing the reader toward the details below. No em dashes anywhere. No AI-sounding marketing cliches ("unlock", "elevate", "seamless", "game-changer", "in today's world"). Never use the word "Africa" anywhere. Read like a real person wrote it, not an ad.
+
+2. "title_line" - a short, punchy line that leads with an attention-grabbing phrase (vary this naturally, don't always use the same one - e.g. could be "Now Hiring:", "Fresh Opening:", "Worth Your Attention:", or your own natural variation) followed by a SHORTENED version of the job title using only its core keywords, not the full original title. Keep it under 12 words total.
+
+3. "summary" - 2 to 3 sentences pulling only the most compelling, specific real details you found in the description (actual pay if mentioned, actual benefits, actual remote setup, what genuinely makes this role good). No generic filler, no corporate boilerplate.
+
+4. "hashtags" - an array of 3 to 5 relevant, specific, searchable hashtags for this exact job and category (not always the same generic ones - make them specific to this role/category/field).
+
+Return ONLY valid JSON: {"hook": "...", "title_line": "...", "summary": "...", "hashtags": ["...", "..."]}`;
+
+    const result = await callGroqJSON(prompt, 1200, 'admin-job-linkedin-post');
+    if (!result?.hook || !result?.summary) throw new Error('AI did not return the expected fields');
+
+    res.json({
+      hook: result.hook,
+      title_line: result.title_line || job.title,
+      summary: result.summary,
+      hashtags: Array.isArray(result.hashtags) ? result.hashtags.slice(0, 5) : [],
+    });
+  } catch (err) {
+    console.error('[admin/jobs/:id/linkedin-post] error:', err.message);
+    res.status(500).json({ message: 'Could not generate LinkedIn post', error: err.message });
+  }
+});
+
 // PUT /api/admin/jobs/:id/verify  — verify (or unverify) a job listing.
 // Body: { verified: boolean } - was previously hardcoded to always set
 // true regardless of body, so clicking "unverify" on an already-verified

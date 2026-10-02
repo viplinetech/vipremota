@@ -3378,100 +3378,48 @@ const JobsSection = ({ t }) => {
   const [selected,setSelected]=useState(new Set());
   const [bulkBusy,setBulkBusy]=useState(null);
   const [copiedPostId,setCopiedPostId]=useState(null);
+  const [generatingPostId,setGeneratingPostId]=useState(null);
 
   // LinkedIn requires paid promotion for job posts from accounts it
   // classifies as staffing/recruiting (confirmed live - changing the Page's
   // declared Industry didn't remove the requirement, so this is a
   // behavioral detection, not just the label). A regular Company Page post
   // (not the Jobs tool) stays free and unrestricted, so this builds a
-  // ready-to-paste post instead: a personal, hopeful hook aimed straight at
-  // a Nigerian who is tired of searching, then a short summary of the real
-  // job description, then the public share link as the call to action.
-  // That link is the SAME /jobs/share/[id] teaser page already built for
-  // this - clicking it lets someone sign up or log in first, and either
-  // way lands them straight back on this exact job's full details ready to
-  // apply (see frontend-next/src/app/jobs/share/[id]/page.js and
-  // JobShareView.jsx's sessionStorage handoff). Never swap that link for
-  // anything else.
-  //
-  // Wording rules, per explicit request:
-  // - 3-4 lines max for the hook itself: personal and hopeful in tone,
-  //   speaks directly to the reader, creates real urgency, and ends by
-  //   pointing at the details below rather than trailing off.
-  // - No em dashes anywhere. No AI-sounding phrasing ("unlock", "elevate",
-  //   "seamless", "game-changer", etc). Reads like a real person typed it.
-  // - Never says "Africa" or "Africa-friendly" anywhere.
-  // - Several distinct hook variants (with/without a known employer
-  //   country) rather than one fixed script - picked by a stable hash of
-  //   the job's own id, so re-copying the SAME job always gives the same
-  //   hook, but different jobs land on different phrasings.
-  const HOOKS_WITH_COUNTRY = [
-    (title, country) => `If you have been searching for a way to work abroad without leaving Nigeria, this might be it.\nA company in ${country} is hiring a ${title}, and the role is fully remote.\nYou get to work with an international team while staying right where you are.\nFull details are below.`,
-    (title, country) => `Still job hunting and starting to feel worn out? This one deserves your attention.\nA ${title} role just opened with a company in ${country}, fully remote, no relocation needed.\nIt could be exactly what you have been waiting for.\nTake a look below.`,
-    (title, country) => `Roles like this do not stay open for long, so do not scroll past it.\nA company in ${country} needs a ${title}, fully remote and open to someone in Nigeria right now.\nIf you have been waiting for the right opportunity, this could be it.\nSee the details below before it closes.`,
-    (title, country) => `To every Nigerian who keeps applying and hearing nothing back, this one is for you.\nA ${title} position just opened with a company in ${country}. It is fully remote, so you work from home in Nigeria.\nOpportunities like this do not last forever.\nCheck the details below.`,
-    (title, country) => `You do not need to relocate to build an international career.\nA company in ${country} is looking for a ${title}, fully remote and open to Nigerians right now.\nIf you are tired of searching, this is worth your time today.\nDetails are below.`,
-  ];
-  const HOOKS_GENERIC = [
-    (title) => `If you have been searching for a way to work internationally without leaving Nigeria, this might be it.\nA ${title} role just opened, and it is fully remote.\nYou get to build your career while staying right where you are.\nFull details are below.`,
-    (title) => `Still job hunting and starting to feel worn out? This one deserves your attention.\nA ${title} role just opened, fully remote, with no relocation needed.\nIt could be exactly what you have been waiting for.\nTake a look below.`,
-    (title) => `Roles like this do not stay open for long, so do not scroll past it.\nA ${title} role is fully remote and open to someone in Nigeria right now.\nIf you have been waiting for the right opportunity, this could be it.\nSee the details below before it closes.`,
-    (title) => `To every Nigerian who keeps applying and hearing nothing back, this one is for you.\nA ${title} role just opened. It is fully remote, so you work from home in Nigeria.\nOpportunities like this do not last forever.\nCheck the details below.`,
-    (title) => `You do not need to relocate to build an international career.\nA ${title} role is open right now, fully remote and open to Nigerians.\nIf you are tired of searching, this is worth your time today.\nDetails are below.`,
-  ];
-  const hashString = (s) => {
-    let h = 0;
-    for (let i = 0; i < s.length; i++) { h = (h * 31 + s.charCodeAt(i)) | 0; }
-    return Math.abs(h);
-  };
+  // ready-to-paste post instead. The AI (backend POST /admin/jobs/:id/
+  // linkedin-post) reads the job's actual description and extracts the
+  // genuinely attractive details rather than just truncating the raw text,
+  // and shortens the title to its core keywords rather than using it in
+  // full. The share link below is the SAME /jobs/share/[id] teaser page
+  // already built for this - clicking it lets someone sign up or log in
+  // first, and either way lands them straight back on this exact job's
+  // full details ready to apply (see frontend-next/src/app/jobs/share/[id]/
+  // page.js and JobShareView.jsx's sessionStorage handoff). Never swap that
+  // link for anything else.
+  const copyLinkedInPost = async (job) => {
+    setGeneratingPostId(job.id);
+    try {
+      const res = await fetch(`${API}/admin/jobs/${job.id}/linkedin-post`, { method:'POST', headers:authHeaders() });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || 'Failed to generate post');
 
-  // Short, plain-text summary pulled straight from the job's own
-  // description - strips HTML/markdown, collapses whitespace, and trims to
-  // roughly one or two sentences so the post stays readable rather than
-  // dumping the full listing into LinkedIn.
-  const summarizeDescription = (desc = '') => {
-    const plain = String(desc)
-      .replace(/<[^>]+>/g, ' ')
-      .replace(/\*\*([^*]+)\*\*/g, '$1')
-      .replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ')
-      .replace(/\s+/g, ' ')
-      .trim();
-    if (!plain) return '';
-    if (plain.length <= 220) return plain;
-    const cut = plain.slice(0, 220);
-    const lastStop = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '));
-    return (lastStop > 80 ? cut.slice(0, lastStop + 1) : cut.trim() + '...');
-  };
+      const shareUrl = `${SITE_URL}/jobs/share/${job.id}`;
+      const text = [
+        data.hook,
+        data.title_line,
+        data.summary,
+        `Apply for free on VipRemota below. If you are not registered yet, you can sign up in under a minute, and it will bring you straight back to this job to apply.`,
+        shareUrl,
+        data.hashtags?.length ? data.hashtags.map(h => h.startsWith('#') ? h : '#'+h).join(' ') : '',
+      ].filter(Boolean).join('\n\n');
 
-  const buildLinkedInPost = (job) => {
-    const title = String(job.title || 'role').trim().replace(/\s+/g, ' ');
-    const country = job.country ? String(job.country).trim() : '';
-    const variants = country ? HOOKS_WITH_COUNTRY : HOOKS_GENERIC;
-    const pick = variants[hashString(String(job.id || title)) % variants.length];
-    const hook = country ? pick(title, country) : pick(title);
-    const summary = summarizeDescription(job.description);
-
-    // Same public teaser link used everywhere else - signing up or logging
-    // in from here takes the reader straight back to this job's full
-    // details, ready to apply. Never change this to a different link.
-    const shareUrl = `${SITE_URL}/jobs/share/${job.id}`;
-    const categoryTag = job.category ? '#' + job.category.replace(/[^a-zA-Z0-9]/g, '') : '';
-
-    return [
-      hook,
-      summary,
-      `Apply for free on VipRemota below. If you are not registered yet, you can sign up in under a minute, and it will bring you straight back to this job to apply.`,
-      shareUrl,
-      `#RemoteJobs #NigeriaJobs #WorkFromHome${categoryTag ? ' ' + categoryTag : ''}`,
-    ].filter(Boolean).join('\n\n');
-  };
-
-  const copyLinkedInPost = (job) => {
-    const text = buildLinkedInPost(job);
-    navigator.clipboard.writeText(text).then(() => {
+      await navigator.clipboard.writeText(text).catch(() => alert('Could not copy. Here is the post text:\n\n' + text));
       setCopiedPostId(job.id);
       setTimeout(() => setCopiedPostId(null), 2000);
-    }).catch(() => alert('Could not copy. Here is the post text:\n\n' + text));
+    } catch(e) {
+      alert(e.message || 'Could not generate the LinkedIn post. Please try again.');
+    } finally {
+      setGeneratingPostId(null);
+    }
   };
 
   const load=useCallback(async()=>{
@@ -3643,8 +3591,8 @@ const JobsSection = ({ t }) => {
                           classifies as staffing/recruiting (confirmed even
                           after changing the Page's Industry), so a regular
                           Company Page post using this text stays free. */}
-                      <button onClick={()=>copyLinkedInPost(j)} title="Copy a ready-to-paste LinkedIn post: hook + summary + share link" style={{ padding:'9px 13px', borderRadius:7, border:`1px solid ${t.border}`, cursor:'pointer', fontSize:11, fontWeight:700, background:copiedPostId===j.id?t.successBg:'transparent', color:copiedPostId===j.id?t.success:t.textMuted, whiteSpace:'nowrap' }}>
-                        {copiedPostId===j.id?'✓ Copied!':'📋 LinkedIn Post'}
+                      <button onClick={()=>copyLinkedInPost(j)} disabled={generatingPostId===j.id} title="Generate and copy an AI-written LinkedIn post: hook + title + summary + share link" style={{ padding:'9px 13px', borderRadius:7, border:`1px solid ${t.border}`, cursor:generatingPostId===j.id?'wait':'pointer', fontSize:11, fontWeight:700, background:copiedPostId===j.id?t.successBg:'transparent', color:copiedPostId===j.id?t.success:t.textMuted, whiteSpace:'nowrap', opacity:generatingPostId===j.id?0.7:1 }}>
+                        {generatingPostId===j.id?'✨ Writing...':copiedPostId===j.id?'✓ Copied!':'📋 LinkedIn Post'}
                       </button>
                       {/* Verify toggle */}
                       <button onClick={()=>handleVerify(j.id,j.is_verified||j.verified)} style={{ padding:'9px 13px', borderRadius:7, border:'none', cursor:'pointer', fontSize:11, fontWeight:700, background:(j.is_verified||j.verified)?t.successBg:t.dangerBg, color:(j.is_verified||j.verified)?t.success:t.danger, whiteSpace:'nowrap' }}>
