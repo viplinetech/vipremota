@@ -123,6 +123,10 @@ if (process.env.NODE_ENV === 'production' || process.env.ENABLE_CRON === 'true')
   const { startLinkCheckCron } = require('./jobs/linkCheckCron');
   startLinkCheckCron();
   console.log('✅ Job link-check cron started');
+
+  const { startTelegramScheduleCron } = require('./jobs/telegramScheduleCron');
+  startTelegramScheduleCron();
+  console.log('✅ Telegram scheduled-post cron started');
 } else {
   console.log('⏸️  Job cron disabled (set ENABLE_CRON=true to enable)');
 }

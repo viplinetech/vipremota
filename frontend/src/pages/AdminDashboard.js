@@ -3398,7 +3398,11 @@ const JobsSection = ({ t }) => {
   // full details ready to apply (see frontend-next/src/app/jobs/share/[id]/
   // page.js and JobShareView.jsx's sessionStorage handoff). Never swap that
   // link for anything else.
-  const copyPlatformPost = async (job, platform) => {
+  // `sourceKey` picks which AI-written variant's text to use (defaults to
+  // `platform`); WhatsApp/Facebook/Telegram all reuse the 'linkedin' variant
+  // since none of them have X's tight length limit, so there's no need to
+  // generate separate versions for them.
+  const copyPlatformPost = async (job, platform, sourceKey = platform) => {
     const key = `${job.id}:${platform}`;
     setGeneratingPostId(key);
     try {
@@ -3411,12 +3415,14 @@ const JobsSection = ({ t }) => {
         setSocialPostsCache(prev => ({ ...prev, [job.id]: data }));
       }
 
-      const v = posts[platform];
+      const v = posts[sourceKey];
       const shareUrl = `${SITE_URL}/jobs/share/${job.id}`;
       const ctaByPlatform = {
         linkedin: 'Apply for free on VipRemota below. If you are not registered yet, you can sign up in under a minute, and it will bring you straight back to this job to apply.',
         x: 'Apply free on VipRemota, sign up in seconds if you are not registered:',
         threads: 'Apply free on VipRemota below, sign up in seconds if you are not registered yet.',
+        whatsapp: 'Apply for free on VipRemota below. If you are not registered yet, you can sign up in under a minute, and it will bring you straight back to this job to apply.',
+        facebook: 'Apply for free on VipRemota below. If you are not registered yet, you can sign up in under a minute, and it will bring you straight back to this job to apply.',
       };
       const text = [
         v.hook,
@@ -3434,6 +3440,56 @@ const JobsSection = ({ t }) => {
       alert(e.message || 'Could not generate the post. Please try again.');
     } finally {
       setGeneratingPostId(null);
+    }
+  };
+
+  // ── Telegram auto-posting (VipRemota Jobs channel) ──
+  const [telegramBusyId,setTelegramBusyId]=useState(null);
+  const [telegramScheduleOpenId,setTelegramScheduleOpenId]=useState(null);
+  const [telegramScheduleValue,setTelegramScheduleValue]=useState('');
+
+  const postToTelegramNow = async (job) => {
+    setTelegramBusyId(job.id);
+    try {
+      const res = await fetch(`${API}/admin/jobs/${job.id}/telegram-post-now`, { method:'POST', headers:authHeaders() });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || 'Failed to post to Telegram');
+      setJobs(prev=>prev.map(j=>j.id===job.id?{...j,telegram_status:'posted',telegram_posted_at:new Date().toISOString()}:j));
+    } catch(e) {
+      alert(e.message || 'Could not post to Telegram.');
+      setJobs(prev=>prev.map(j=>j.id===job.id?{...j,telegram_status:'failed'}:j));
+    } finally {
+      setTelegramBusyId(null);
+    }
+  };
+
+  const scheduleTelegramPost = async (job) => {
+    if (!telegramScheduleValue) return;
+    setTelegramBusyId(job.id);
+    try {
+      const res = await fetch(`${API}/admin/jobs/${job.id}/telegram-schedule`, { method:'PUT', headers:authHeaders(), body:JSON.stringify({ scheduled_at: new Date(telegramScheduleValue).toISOString() }) });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || 'Failed to schedule');
+      setJobs(prev=>prev.map(j=>j.id===job.id?{...j,telegram_status:'scheduled',telegram_scheduled_at:new Date(telegramScheduleValue).toISOString()}:j));
+      setTelegramScheduleOpenId(null);
+      setTelegramScheduleValue('');
+    } catch(e) {
+      alert(e.message || 'Could not schedule this post.');
+    } finally {
+      setTelegramBusyId(null);
+    }
+  };
+
+  const cancelTelegramSchedule = async (job) => {
+    setTelegramBusyId(job.id);
+    try {
+      const res = await fetch(`${API}/admin/jobs/${job.id}/telegram-schedule`, { method:'DELETE', headers:authHeaders() });
+      if (!res.ok) throw new Error('Failed to cancel');
+      setJobs(prev=>prev.map(j=>j.id===job.id?{...j,telegram_status:'none',telegram_scheduled_at:null}:j));
+    } catch(e) {
+      alert(e.message || 'Could not cancel the schedule.');
+    } finally {
+      setTelegramBusyId(null);
     }
   };
 
@@ -3610,16 +3666,43 @@ const JobsSection = ({ t }) => {
                           per job (see copyPlatformPost/socialPostsCache) so
                           clicking more than one for the same job doesn't
                           cost a second generation. */}
-                      {[['linkedin','📋 LinkedIn'],['x','𝕏 X Post'],['threads','🧵 Threads']].map(([platform,label])=>{
+                      {[['linkedin','📋 LinkedIn','linkedin'],['x','𝕏 X Post','x'],['threads','🧵 Threads','threads'],['whatsapp','📱 WhatsApp','linkedin'],['facebook','📘 Facebook','linkedin']].map(([platform,label,sourceKey])=>{
                         const key = `${j.id}:${platform}`;
                         const busy = generatingPostId===key;
                         const done = copiedPostId===key;
                         return (
-                          <button key={platform} onClick={()=>copyPlatformPost(j,platform)} disabled={busy} title={`Generate and copy an AI-written ${label.replace(/^\S+\s/,'')} for this job`} style={{ padding:'9px 13px', borderRadius:7, border:`1px solid ${t.border}`, cursor:busy?'wait':'pointer', fontSize:11, fontWeight:700, background:done?t.successBg:'transparent', color:done?t.success:t.textMuted, whiteSpace:'nowrap', opacity:busy?0.7:1 }}>
+                          <button key={platform} onClick={()=>copyPlatformPost(j,platform,sourceKey)} disabled={busy} title={`Generate and copy an AI-written ${label.replace(/^\S+\s/,'')} for this job`} style={{ padding:'9px 13px', borderRadius:7, border:`1px solid ${t.border}`, cursor:busy?'wait':'pointer', fontSize:11, fontWeight:700, background:done?t.successBg:'transparent', color:done?t.success:t.textMuted, whiteSpace:'nowrap', opacity:busy?0.7:1 }}>
                             {busy?'✨ Writing...':done?'✓ Copied!':label}
                           </button>
                         );
                       })}
+                      {/* Telegram auto-posting - post immediately or schedule
+                          for later; a backend cron (telegramScheduleCron.js)
+                          checks every 5 minutes for anything due. */}
+                      {j.telegram_status==='posted' ? (
+                        <span title={j.telegram_posted_at?new Date(j.telegram_posted_at).toLocaleString():''} style={{ padding:'9px 13px', borderRadius:7, border:`1px solid ${t.success}40`, fontSize:11, fontWeight:700, background:t.successBg, color:t.success, whiteSpace:'nowrap' }}>✓ On Telegram</span>
+                      ) : j.telegram_status==='scheduled' ? (
+                        <button onClick={()=>cancelTelegramSchedule(j)} disabled={telegramBusyId===j.id} title={`Scheduled for ${j.telegram_scheduled_at?new Date(j.telegram_scheduled_at).toLocaleString():''} - click to cancel`} style={{ padding:'9px 13px', borderRadius:7, border:`1px solid ${t.accent}40`, cursor:'pointer', fontSize:11, fontWeight:700, background:t.accentBg, color:t.accent, whiteSpace:'nowrap' }}>
+                          ⏰ {j.telegram_scheduled_at?new Date(j.telegram_scheduled_at).toLocaleDateString('en-NG',{day:'numeric',month:'short'}):'Scheduled'} ✕
+                        </button>
+                      ) : (
+                        <>
+                          <button onClick={()=>postToTelegramNow(j)} disabled={telegramBusyId===j.id} title="Post to the VipRemota Jobs Telegram channel right now" style={{ padding:'9px 13px', borderRadius:7, border:`1px solid ${t.border}`, cursor:telegramBusyId===j.id?'wait':'pointer', fontSize:11, fontWeight:700, background:'transparent', color:t.textMuted, whiteSpace:'nowrap', opacity:telegramBusyId===j.id?0.7:1 }}>
+                            {telegramBusyId===j.id?'📨 Posting...':'📨 Telegram Now'}
+                          </button>
+                          <button onClick={()=>{setTelegramScheduleOpenId(telegramScheduleOpenId===j.id?null:j.id);setTelegramScheduleValue('');}} title="Schedule this job to post to Telegram later" style={{ padding:'9px 13px', borderRadius:7, border:`1px solid ${t.border}`, cursor:'pointer', fontSize:11, fontWeight:700, background:'transparent', color:t.textMuted, whiteSpace:'nowrap' }}>
+                            🕐 Schedule
+                          </button>
+                        </>
+                      )}
+                      {telegramScheduleOpenId===j.id && (
+                        <div onClick={e=>e.stopPropagation()} style={{ display:'flex', alignItems:'center', gap:6 }}>
+                          <input type="datetime-local" value={telegramScheduleValue} onChange={e=>setTelegramScheduleValue(e.target.value)} style={{ padding:'8px 10px', borderRadius:7, border:`1px solid ${t.border}`, background:t.bgCard, color:t.text, fontSize:11, fontFamily:'inherit' }}/>
+                          <button onClick={()=>scheduleTelegramPost(j)} disabled={!telegramScheduleValue||telegramBusyId===j.id} style={{ padding:'8px 12px', borderRadius:7, border:'none', cursor:telegramScheduleValue?'pointer':'not-allowed', fontSize:11, fontWeight:700, background:t.accent, color:'#fff', opacity:telegramScheduleValue?1:0.5 }}>
+                            Confirm
+                          </button>
+                        </div>
+                      )}
                       {/* Verify toggle */}
                       <button onClick={()=>handleVerify(j.id,j.is_verified||j.verified)} style={{ padding:'9px 13px', borderRadius:7, border:'none', cursor:'pointer', fontSize:11, fontWeight:700, background:(j.is_verified||j.verified)?t.successBg:t.dangerBg, color:(j.is_verified||j.verified)?t.success:t.danger, whiteSpace:'nowrap' }}>
                         {(j.is_verified||j.verified)?'✅ Verified':'○ Verify'}
@@ -4396,7 +4479,7 @@ const SettingsSection = ({ t, isSuperAdmin, initialTab }) => {
         if(s.ad_banners_json){try{setAdBanners(p=>({...p,...JSON.parse(s.ad_banners_json)}));}catch(e){}}
         if(s.message_templates_json){try{setTemplates(JSON.parse(s.message_templates_json));}catch(e){}}
         if(s.legal_pages_json){try{setLegalPages(JSON.parse(s.legal_pages_json));}catch(e){}}
-        if(isSuperAdmin){const keyFields=['flw_secret_key','flw_public_key','flw_encryption_key','paystack_secret_key','paystack_public_key','rapidapi_key','rapidapi_host','whatsapp_api_url','whatsapp_api_token','whatsapp_phone_number_id','payment_redirect_url','frontend_url','resend_api_key','resend_from_name','resend_from_email','resend_reply_to','aws_ses_access_key_id','aws_ses_secret_access_key','aws_ses_region','aws_ses_from_email'];const updates={};keyFields.forEach(k=>{if(s[k])updates[k]=s[k];});if(Object.keys(updates).length)setApiKeys(p=>({...p,...updates}));}
+        if(isSuperAdmin){const keyFields=['flw_secret_key','flw_public_key','flw_encryption_key','paystack_secret_key','paystack_public_key','rapidapi_key','rapidapi_host','whatsapp_api_url','whatsapp_api_token','whatsapp_phone_number_id','payment_redirect_url','frontend_url','resend_api_key','resend_from_name','resend_from_email','resend_reply_to','aws_ses_access_key_id','aws_ses_secret_access_key','aws_ses_region','aws_ses_from_email','telegram_bot_token','telegram_channel_username'];const updates={};keyFields.forEach(k=>{if(s[k])updates[k]=s[k];});if(Object.keys(updates).length)setApiKeys(p=>({...p,...updates}));}
       } catch(e){}
       finally{setLoading(false);}
     })();
@@ -4850,6 +4933,7 @@ const SettingsSection = ({ t, isSuperAdmin, initialTab }) => {
             {group:'Amazon SES (Email - automatic fallback)',live:true,provider:'ses',keys:[{id:'aws_ses_access_key_id',label:'Access Key ID',testable:true},{id:'aws_ses_secret_access_key',label:'Secret Access Key'},{id:'aws_ses_region',label:'Region (e.g. us-east-1)',isText:true},{id:'aws_ses_from_email',label:'From Address (leave blank to reuse Resend\'s From Address)',isText:true}]},
             {group:'Paystack (bank-resolve fallback for banks Flutterwave can\'t verify)',live:true,provider:'paystack',keys:[{id:'paystack_secret_key',label:'Secret Key'},{id:'paystack_public_key',label:'Public Key'}]},
             {group:'WhatsApp API',live:false,provider:'whatsapp',keys:[{id:'whatsapp_api_url',label:'API URL',isText:true},{id:'whatsapp_api_token',label:'Access Token'},{id:'whatsapp_phone_number_id',label:'Phone Number ID',isText:true}]},
+            {group:'Telegram (Jobs channel auto-posting)',live:true,provider:'telegram',keys:[{id:'telegram_bot_token',label:'Bot Token (from @BotFather)'},{id:'telegram_channel_username',label:'Channel Username (e.g. vipremotajobs, no @ needed)',isText:true}]},
           ].map(({group,keys,provider,live})=>(
             <div key={group} style={{background:t.bgCard,border:`1px solid ${t.border}`,borderRadius:16,padding:24,marginBottom:16}}>
               <div style={{display:'flex',alignItems:'center',gap:10,marginBottom:20,paddingBottom:12,borderBottom:`1px solid ${t.border}`}}>

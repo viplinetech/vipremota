@@ -648,51 +648,76 @@ router.post('/jobs/:id/social-posts', adminProtect, requirePermission('jobs'), a
       .single();
     if (error || !job) return res.status(404).json({ message: 'Job not found' });
 
-    const { callGroqJSON } = require('../utils/groqJSON');
-    const plainDesc = String(job.description || '')
-      .replace(/<[^>]+>/g, ' ').replace(/\*\*([^*]+)\*\*/g, '$1')
-      .replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
-
-    const prompt = `You are writing social media posts to promote ONE specific remote job listing on VipRemota, a platform helping Nigerians find legitimate remote jobs that pay in foreign currency (USD/GBP/EUR). You need THREE versions: LinkedIn (generous length, professional but warm), X/Twitter (must fit in 280 characters total INCLUDING the hashtags, so be ruthlessly concise), and Threads (must fit in roughly 450 characters total, punchier and more casual than LinkedIn).
-
-JOB TITLE: ${job.title}
-COMPANY: ${job.company || 'Not specified'}
-CATEGORY: ${job.category || 'Not specified'}
-COUNTRY HIRING FROM: ${job.country || 'Not specified'}
-FULL JOB DESCRIPTION:
-${plainDesc.slice(0, 4000)}
-
-Read the full description carefully and identify ONLY the genuinely attractive, specific details that would make a Nigerian job seeker want to check this out (real pay/salary figures, remote flexibility, benefits, growth, what makes this role stand out). Ignore and discard generic filler: equal-opportunity boilerplate, generic company-culture statements, repeated requirements, legal disclaimers, anything that could apply to any job anywhere.
-
-Shared rules for all three versions: no em dashes anywhere, no AI-sounding marketing cliches ("unlock", "elevate", "seamless", "game-changer", "in today's world"), never use the word "Africa" anywhere, read like a real person wrote it, not an ad. Each version's "hook" should be personal and hopeful, speak directly to a Nigerian reader tired of searching for real remote work, and create genuine urgency, LinkedIn's hook can be 3-4 lines, X and Threads need to be 1-2 lines only given the length limits. Each version's "title_line" leads with an attention-grabbing phrase (vary this naturally, don't always use the same one) followed by a SHORTENED version of the job title using only its core keywords, not the full original title. Each version's "summary" pulls only the most compelling, specific real details found in the description, LinkedIn gets 2-3 sentences, X and Threads get at most 1 short sentence given the length limits. Each version's "hashtags" is an array of hashtags specific to this exact job/category, not generic ones - LinkedIn gets 3-5, X gets at most 2 (since every character counts there), Threads gets 2-3.
-
-Return ONLY valid JSON in exactly this shape:
-{
-  "linkedin": {"hook": "...", "title_line": "...", "summary": "...", "hashtags": ["...", "..."]},
-  "x": {"hook": "...", "title_line": "...", "summary": "...", "hashtags": ["...", "..."]},
-  "threads": {"hook": "...", "title_line": "...", "summary": "...", "hashtags": ["...", "..."]}
-}`;
-
-    const result = await callGroqJSON(prompt, 2000, 'admin-job-social-posts');
-    if (!result?.linkedin?.hook || !result?.x?.hook || !result?.threads?.hook) {
-      throw new Error('AI did not return all three expected platform versions');
-    }
-
-    const clean = (v, maxHashtags) => ({
-      hook: v.hook,
-      title_line: v.title_line || job.title,
-      summary: v.summary,
-      hashtags: Array.isArray(v.hashtags) ? v.hashtags.slice(0, maxHashtags) : [],
-    });
-
-    res.json({
-      linkedin: clean(result.linkedin, 5),
-      x: clean(result.x, 2),
-      threads: clean(result.threads, 3),
-    });
+    const { generateSocialPosts } = require('../utils/jobSocialPost');
+    const posts = await generateSocialPosts(job);
+    res.json(posts);
   } catch (err) {
     console.error('[admin/jobs/:id/social-posts] error:', err.message);
     res.status(500).json({ message: 'Could not generate social posts', error: err.message });
+  }
+});
+
+// POST /api/admin/jobs/:id/telegram-post-now — generate (reusing the same
+// LinkedIn-style text, no length constraint so it fits Telegram fine) and
+// immediately post this job to the VipRemota Jobs Telegram channel.
+router.post('/jobs/:id/telegram-post-now', adminProtect, requirePermission('jobs'), async (req, res) => {
+  try {
+    const { data: job, error } = await supabase
+      .from('jobs')
+      .select('id, title, description, company, category, country')
+      .eq('id', req.params.id)
+      .single();
+    if (error || !job) return res.status(404).json({ message: 'Job not found' });
+
+    const { generateSocialPosts, assemblePostText } = require('../utils/jobSocialPost');
+    const { postToTelegramChannel } = require('../utils/telegram');
+    const posts = await generateSocialPosts(job);
+    const shareUrl = `${process.env.SITE_URL || 'https://vipremota.com'}/jobs/share/${job.id}`;
+    const text = assemblePostText(posts.linkedin, shareUrl, 'linkedin');
+
+    await postToTelegramChannel(text);
+
+    await supabase.from('jobs').update({
+      telegram_status: 'posted', telegram_posted_at: new Date().toISOString(), telegram_error: null,
+    }).eq('id', job.id);
+
+    res.json({ message: 'Posted to Telegram' });
+  } catch (err) {
+    console.error('[admin/jobs/:id/telegram-post-now] error:', err.message);
+    await supabase.from('jobs').update({ telegram_status: 'failed', telegram_error: err.message }).eq('id', req.params.id);
+    res.status(500).json({ message: err.message || 'Could not post to Telegram' });
+  }
+});
+
+// PUT /api/admin/jobs/:id/telegram-schedule — schedule (or reschedule) this
+// job to auto-post to Telegram at a future time. Body: { scheduled_at }
+// (ISO string). The actual posting happens via the telegramPostCron.
+router.put('/jobs/:id/telegram-schedule', adminProtect, requirePermission('jobs'), async (req, res) => {
+  try {
+    const { scheduled_at } = req.body;
+    if (!scheduled_at || isNaN(Date.parse(scheduled_at))) {
+      return res.status(400).json({ message: 'A valid scheduled_at date/time is required' });
+    }
+    const { error } = await supabase.from('jobs').update({
+      telegram_status: 'scheduled', telegram_scheduled_at: new Date(scheduled_at).toISOString(), telegram_error: null,
+    }).eq('id', req.params.id);
+    if (error) return res.status(500).json({ message: error.message });
+    res.json({ message: 'Scheduled' });
+  } catch (err) {
+    res.status(500).json({ message: 'Could not schedule Telegram post' });
+  }
+});
+
+// DELETE /api/admin/jobs/:id/telegram-schedule — cancel a pending schedule.
+router.delete('/jobs/:id/telegram-schedule', adminProtect, requirePermission('jobs'), async (req, res) => {
+  try {
+    const { error } = await supabase.from('jobs').update({
+      telegram_status: 'none', telegram_scheduled_at: null, telegram_error: null,
+    }).eq('id', req.params.id);
+    if (error) return res.status(500).json({ message: error.message });
+    res.json({ message: 'Schedule cancelled' });
+  } catch (err) {
+    res.status(500).json({ message: 'Could not cancel Telegram schedule' });
   }
 });
 
