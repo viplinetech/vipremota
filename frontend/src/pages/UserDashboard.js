@@ -395,7 +395,7 @@ const ActivitySection = ({ notifications, unreadCount, t, resolved, card, markAl
                           <span style={{fontSize:11,color:t.textFaint,whiteSpace:'nowrap',flexShrink:0}}>{n.time}</span>
                         </div>
                         <p style={{fontSize:13,fontWeight:n.unread?700:600,color:t.text,marginBottom:3,lineHeight:1.4}}>{n.title||cfg.label}</p>
-                        <p style={{fontSize:12,color:t.textMuted,lineHeight:1.6,marginBottom:actionBtn?8:0}}>{n.text}</p>
+                        <p style={{fontSize:12,color:t.textMuted,lineHeight:1.6,marginBottom:actionBtn?8:0,whiteSpace:'pre-wrap'}}>{n.text}</p>
                         {actionBtn&&(
                           <button onClick={e=>{e.stopPropagation();if(n.unread)markSingleRead(n.id);actionBtn.action();}}
                             style={{background:`${cfg.color}12`,border:`1px solid ${cfg.color}35`,color:cfg.color,borderRadius:7,padding:'5px 12px',fontSize:11,fontWeight:700,cursor:'pointer',fontFamily:'inherit'}}>
@@ -3184,7 +3184,7 @@ export default function UserDashboard() {
                               <p style={{fontSize:14,fontWeight:n.unread?700:600,color:t.text,lineHeight:1.4}}>{n.title||cfg.label}</p>
                               <span style={{fontSize:11,color:t.textFaint,whiteSpace:'nowrap',flexShrink:0}}>{n.time}</span>
                             </div>
-                            <p style={{fontSize:12,color:t.textMuted,lineHeight:1.5}}>{n.text}</p>
+                            <p style={{fontSize:12,color:t.textMuted,lineHeight:1.5,whiteSpace:'pre-wrap'}}>{n.text}</p>
                           </div>
                           {n.unread&&<span style={{fontSize:11,fontWeight:700,background:cfg.color,color:'#fff',padding:'2px 7px',borderRadius:8,flexShrink:0,alignSelf:'flex-start',marginTop:2,textTransform:'uppercase',letterSpacing:0.5}}>New</span>}
                         </div>

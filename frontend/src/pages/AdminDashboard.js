@@ -1269,7 +1269,7 @@ const BulkMessageModal = ({ onClose, t }) => {
                 <div style={{ width:36, height:36, borderRadius:'50%', background:t.accentBg, display:'flex', alignItems:'center', justifyContent:'center', fontSize:16, flexShrink:0 }}>📣</div>
                 <div>
                   <div style={{ fontSize:13, fontWeight:700, color:t.text, marginBottom:3 }}>{title}</div>
-                  <div style={{ fontSize:12, color:t.textMuted, lineHeight:1.6 }}>{message}</div>
+                  <div style={{ fontSize:12, color:t.textMuted, lineHeight:1.6, whiteSpace:'pre-wrap' }}>{message}</div>
                   <div style={{ fontSize:11, color:t.textFaint, marginTop:4 }}>From VipRemota Admin · just now</div>
                 </div>
               </div>
