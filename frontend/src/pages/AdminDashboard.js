@@ -3378,7 +3378,8 @@ const JobsSection = ({ t }) => {
   const [selected,setSelected]=useState(new Set());
   const [bulkBusy,setBulkBusy]=useState(null);
   const [copiedPostId,setCopiedPostId]=useState(null);
-  const [generatingPostId,setGeneratingPostId]=useState(null);
+  const [generatingPostId,setGeneratingPostId]=useState(null); // `${jobId}:${platform}` while that button's request is in flight
+  const [socialPostsCache,setSocialPostsCache]=useState({}); // jobId -> {linkedin, x, threads} - fetched once per job, reused by all 3 platform buttons
 
   // LinkedIn requires paid promotion for job posts from accounts it
   // classifies as staffing/recruiting (confirmed live - changing the Page's
@@ -3386,37 +3387,51 @@ const JobsSection = ({ t }) => {
   // behavioral detection, not just the label). A regular Company Page post
   // (not the Jobs tool) stays free and unrestricted, so this builds a
   // ready-to-paste post instead. The AI (backend POST /admin/jobs/:id/
-  // linkedin-post) reads the job's actual description and extracts the
+  // social-posts) reads the job's actual description and extracts the
   // genuinely attractive details rather than just truncating the raw text,
-  // and shortens the title to its core keywords rather than using it in
-  // full. The share link below is the SAME /jobs/share/[id] teaser page
+  // shortens the title to its core keywords rather than using it in full,
+  // and writes all 3 platform versions (LinkedIn/X/Threads) in ONE call so
+  // clicking all 3 buttons for the same job only costs one generation, not
+  // three. The share link below is the SAME /jobs/share/[id] teaser page
   // already built for this - clicking it lets someone sign up or log in
   // first, and either way lands them straight back on this exact job's
   // full details ready to apply (see frontend-next/src/app/jobs/share/[id]/
   // page.js and JobShareView.jsx's sessionStorage handoff). Never swap that
   // link for anything else.
-  const copyLinkedInPost = async (job) => {
-    setGeneratingPostId(job.id);
+  const copyPlatformPost = async (job, platform) => {
+    const key = `${job.id}:${platform}`;
+    setGeneratingPostId(key);
     try {
-      const res = await fetch(`${API}/admin/jobs/${job.id}/linkedin-post`, { method:'POST', headers:authHeaders() });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message || 'Failed to generate post');
+      let posts = socialPostsCache[job.id];
+      if (!posts) {
+        const res = await fetch(`${API}/admin/jobs/${job.id}/social-posts`, { method:'POST', headers:authHeaders() });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || 'Failed to generate posts');
+        posts = data;
+        setSocialPostsCache(prev => ({ ...prev, [job.id]: data }));
+      }
 
+      const v = posts[platform];
       const shareUrl = `${SITE_URL}/jobs/share/${job.id}`;
+      const ctaByPlatform = {
+        linkedin: 'Apply for free on VipRemota below. If you are not registered yet, you can sign up in under a minute, and it will bring you straight back to this job to apply.',
+        x: 'Apply free on VipRemota, sign up in seconds if you are not registered:',
+        threads: 'Apply free on VipRemota below, sign up in seconds if you are not registered yet.',
+      };
       const text = [
-        data.hook,
-        data.title_line,
-        data.summary,
-        `Apply for free on VipRemota below. If you are not registered yet, you can sign up in under a minute, and it will bring you straight back to this job to apply.`,
+        v.hook,
+        v.title_line,
+        v.summary,
+        ctaByPlatform[platform],
         shareUrl,
-        data.hashtags?.length ? data.hashtags.map(h => h.startsWith('#') ? h : '#'+h).join(' ') : '',
+        v.hashtags?.length ? v.hashtags.map(h => h.startsWith('#') ? h : '#'+h).join(' ') : '',
       ].filter(Boolean).join('\n\n');
 
       await navigator.clipboard.writeText(text).catch(() => alert('Could not copy. Here is the post text:\n\n' + text));
-      setCopiedPostId(job.id);
+      setCopiedPostId(key);
       setTimeout(() => setCopiedPostId(null), 2000);
     } catch(e) {
-      alert(e.message || 'Could not generate the LinkedIn post. Please try again.');
+      alert(e.message || 'Could not generate the post. Please try again.');
     } finally {
       setGeneratingPostId(null);
     }
@@ -3585,15 +3600,26 @@ const JobsSection = ({ t }) => {
                           🔗 View
                         </a>
                       )}
-                      {/* Copy a ready-to-paste LinkedIn post (hook + short
-                          summary + the share link above) - LinkedIn requires
-                          paid promotion for job posts from accounts it
-                          classifies as staffing/recruiting (confirmed even
-                          after changing the Page's Industry), so a regular
-                          Company Page post using this text stays free. */}
-                      <button onClick={()=>copyLinkedInPost(j)} disabled={generatingPostId===j.id} title="Generate and copy an AI-written LinkedIn post: hook + title + summary + share link" style={{ padding:'9px 13px', borderRadius:7, border:`1px solid ${t.border}`, cursor:generatingPostId===j.id?'wait':'pointer', fontSize:11, fontWeight:700, background:copiedPostId===j.id?t.successBg:'transparent', color:copiedPostId===j.id?t.success:t.textMuted, whiteSpace:'nowrap', opacity:generatingPostId===j.id?0.7:1 }}>
-                        {generatingPostId===j.id?'✨ Writing...':copiedPostId===j.id?'✓ Copied!':'📋 LinkedIn Post'}
-                      </button>
+                      {/* Copy a ready-to-paste AI-written post (hook + short
+                          title + summary + share link) for each platform -
+                          LinkedIn requires paid promotion for job posts from
+                          accounts it classifies as staffing/recruiting
+                          (confirmed even after changing the Page's Industry),
+                          so a regular Company Page post using this text
+                          stays free. All 3 buttons share one cached AI call
+                          per job (see copyPlatformPost/socialPostsCache) so
+                          clicking more than one for the same job doesn't
+                          cost a second generation. */}
+                      {[['linkedin','📋 LinkedIn'],['x','𝕏 X Post'],['threads','🧵 Threads']].map(([platform,label])=>{
+                        const key = `${j.id}:${platform}`;
+                        const busy = generatingPostId===key;
+                        const done = copiedPostId===key;
+                        return (
+                          <button key={platform} onClick={()=>copyPlatformPost(j,platform)} disabled={busy} title={`Generate and copy an AI-written ${label.replace(/^\S+\s/,'')} for this job`} style={{ padding:'9px 13px', borderRadius:7, border:`1px solid ${t.border}`, cursor:busy?'wait':'pointer', fontSize:11, fontWeight:700, background:done?t.successBg:'transparent', color:done?t.success:t.textMuted, whiteSpace:'nowrap', opacity:busy?0.7:1 }}>
+                            {busy?'✨ Writing...':done?'✓ Copied!':label}
+                          </button>
+                        );
+                      })}
                       {/* Verify toggle */}
                       <button onClick={()=>handleVerify(j.id,j.is_verified||j.verified)} style={{ padding:'9px 13px', borderRadius:7, border:'none', cursor:'pointer', fontSize:11, fontWeight:700, background:(j.is_verified||j.verified)?t.successBg:t.dangerBg, color:(j.is_verified||j.verified)?t.success:t.danger, whiteSpace:'nowrap' }}>
                         {(j.is_verified||j.verified)?'✅ Verified':'○ Verify'}
