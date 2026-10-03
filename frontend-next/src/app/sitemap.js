@@ -1,4 +1,4 @@
-import { getPublishedPosts, SITE_URL } from '@/lib/api';
+import { getPublishedPosts, getJobs, SITE_URL } from '@/lib/api';
 
 export const revalidate = 3600;
 
@@ -18,9 +18,18 @@ export default async function sitemap() {
     priority: 0.7,
   }));
 
-  // Individual jobs don't have their own URL yet - JobListingsPage opens
-  // job detail in a modal rather than a route. Add job routes here if that
-  // ever changes to a real /jobs/[id] page.
+  // Each active job gets its own crawlable URL via /jobs/share/[id] (the
+  // same teaser page used for LinkedIn's "External apply" link) - listing
+  // them here is what lets Google actually discover and index individual
+  // job postings, rather than relying on it stumbling onto a link from
+  // elsewhere. Capped at 1000 (the API's own max limit per request).
+  const jobs = await getJobs({ limit: 1000 });
+  const jobRoutes = jobs.map((j) => ({
+    url: `${SITE_URL}/jobs/share/${j.id}`,
+    lastModified: j.posted_date || j.created_at || new Date(),
+    changeFrequency: 'weekly',
+    priority: 0.6,
+  }));
 
-  return [...staticRoutes, ...postRoutes];
+  return [...staticRoutes, ...postRoutes, ...jobRoutes];
 }

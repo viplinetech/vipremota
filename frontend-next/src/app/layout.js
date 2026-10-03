@@ -22,14 +22,25 @@ export async function generateMetadata() {
 
   return {
     metadataBase: new URL(SITE_URL),
-    title: { default: 'VipRemota - Verified Remote Jobs for Nigerians', template: '%s' },
-    description: "Africa's verified remote job platform. Find dollar-paying remote jobs open to Nigerians, screened for scams.",
-    // TEMPORARY: site-wide noindex while the site isn't ready to go live.
-    // This is the real block (robots.txt disallow alone doesn't guarantee a
-    // linked URL stays out of search results) - remove this line, and revert
-    // robots.js, when it's time to let Google index the site.
-    robots: { index: false, follow: false },
-    openGraph: { siteName: 'VipRemota', type: 'website' },
+    title: {
+      default: 'VipRemota - Remote Jobs for Nigerians That Pay in Dollars (USD, GBP, EUR)',
+      template: '%s | VipRemota',
+    },
+    description: "Find real remote jobs in Nigeria that actually accept Nigerian applicants and pay in USD, GBP or EUR. Every listing on VipRemota is verified and screened for scams, no relocation, no local-only roles, just legitimate work from home jobs for Nigerians and across Africa.",
+    keywords: [
+      'remote jobs Nigeria', 'remote jobs for Nigerians', 'work from home jobs Nigeria',
+      'online jobs that pay in dollars', 'international remote jobs Nigeria',
+      'USD paying jobs Nigeria', 'legit remote jobs Africa', 'remote work Nigeria',
+      'virtual assistant jobs Nigeria', 'foreign remote jobs for Nigerians',
+      'remote jobs that accept Nigerians', 'work from home Nigeria no experience',
+      'dollar paying jobs Nigeria', 'remote customer service jobs Nigeria',
+      'freelance remote jobs Nigeria',
+    ],
+    robots: {
+      index: true, follow: true,
+      googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 },
+    },
+    openGraph: { siteName: 'VipRemota', type: 'website', locale: 'en_NG' },
     twitter: { card: 'summary_large_image' },
     icons: {
       icon: [{ url: faviconUrl }, { url: appIconUrl, sizes: '192x192', type: 'image/png' }],

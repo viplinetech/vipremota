@@ -53,7 +53,10 @@ export default function JobShareView({ job, siteSettings }) {
   // onboarding finishes, instead of dropping the user on a generic
   // dashboard with no memory of why they signed up.
   useEffect(() => {
-    if (job?.id) {
+    // Only hands off into the "apply this exact job" flow for a still-open
+    // role - an expired job has no apply link to land on anyway, so this
+    // would just walk a new signup into a dead end.
+    if (job?.id && job.status === 'active') {
       const pending = {
         id: job.id, title: job.title || '', company: job.company || '',
         category: job.category || '', description: job.description || '',
@@ -61,13 +64,14 @@ export default function JobShareView({ job, siteSettings }) {
       };
       sessionStorage.setItem('vr-pending-job', JSON.stringify(pending));
     }
-  }, [job?.id, job?.title, job?.company, job?.category, job?.description]);
+  }, [job?.id, job?.status, job?.title, job?.company, job?.category, job?.description]);
 
-  const redirectTarget = job?.id ? `/dashboard?applyJob=${job.id}` : '/dashboard';
+  const redirectTarget = (job?.id && job.status === 'active') ? `/dashboard?applyJob=${job.id}` : '/dashboard';
   const registerHref = `/register?redirect=${encodeURIComponent(redirectTarget)}&source=share`;
   const loginHref = `/login?redirect=${encodeURIComponent(redirectTarget)}`;
 
   const posted = fmtPosted(job.posted_date);
+  const isActive = job.status === 'active';
 
   return (
     <div style={{
@@ -100,12 +104,21 @@ export default function JobShareView({ job, siteSettings }) {
         width: '100%', maxWidth: 480, background: t.bgCard, border: `1px solid ${t.border}`,
         borderRadius: 20, padding: '36px 32px', boxShadow: '0 16px 48px rgba(0,0,0,0.18)', textAlign: 'center',
       }}>
-        <div style={{
-          display: 'inline-flex', alignItems: 'center', gap: 6, padding: '5px 12px', borderRadius: 20,
-          background: t.accentBg, color: t.accent, fontSize: 12, fontWeight: 700, marginBottom: 18,
-        }}>
-          💼 Remote Job
-        </div>
+        {isActive ? (
+          <div style={{
+            display: 'inline-flex', alignItems: 'center', gap: 6, padding: '5px 12px', borderRadius: 20,
+            background: t.accentBg, color: t.accent, fontSize: 12, fontWeight: 700, marginBottom: 18,
+          }}>
+            💼 Remote Job
+          </div>
+        ) : (
+          <div style={{
+            display: 'inline-flex', alignItems: 'center', gap: 6, padding: '5px 12px', borderRadius: 20,
+            background: `${t.textFaint}18`, color: t.textMuted, fontSize: 12, fontWeight: 700, marginBottom: 18,
+          }}>
+            ⏳ No Longer Accepting Applications
+          </div>
+        )}
 
         <h1 style={{ fontSize: 24, fontWeight: 900, lineHeight: 1.3, marginBottom: 14 }}>{job.title}</h1>
 
@@ -126,17 +139,23 @@ export default function JobShareView({ job, siteSettings }) {
           background: `${t.accent}08`, border: `1px solid ${t.accent}25`, borderRadius: 14,
           padding: '16px 18px', marginBottom: 24, textAlign: 'left',
         }}>
-          <p style={{ fontSize: 13.5, color: t.textMuted, lineHeight: 1.6, margin: 0 }}>
-            🔒 <strong style={{ color: t.text }}>The employer and full details unlock once you sign up.</strong> Every listing on VipRemota is screened for scams, and you&apos;re matched to roles that fit your profile, completely free.
-          </p>
+          {isActive ? (
+            <p style={{ fontSize: 13.5, color: t.textMuted, lineHeight: 1.6, margin: 0 }}>
+              🔒 <strong style={{ color: t.text }}>The employer and full details unlock once you sign up.</strong> Every listing on VipRemota is screened for scams, and you&apos;re matched to roles that fit your profile, completely free.
+            </p>
+          ) : (
+            <p style={{ fontSize: 13.5, color: t.textMuted, lineHeight: 1.6, margin: 0 }}>
+              This specific role has closed, but VipRemota adds new verified, dollar-paying remote jobs open to Nigerians daily. <strong style={{ color: t.text }}>Sign up free</strong> to get matched to current openings.
+            </p>
+          )}
         </div>
 
-        <Link href={registerHref} style={{
+        <Link href={isActive ? registerHref : '/register'} style={{
           display: 'block', width: '100%', padding: '14px', borderRadius: 12,
           background: t.accent, color: '#fff', fontSize: 15, fontWeight: 700,
           textDecoration: 'none', marginBottom: 12,
         }}>
-          Sign Up Free to View & Apply →
+          {isActive ? 'Sign Up Free to View & Apply →' : 'Browse Current Remote Jobs →'}
         </Link>
 
         <p style={{ fontSize: 13, color: t.textMuted, margin: 0 }}>
