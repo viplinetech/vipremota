@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import BrandLogo from './BrandLogo';
 import { useTheme } from '@/context/ThemeContext';
@@ -22,35 +22,6 @@ const THEMES = {
     accentBg:'#EAF1FF', goldBg:'#FDF3E2', successBg:'#E8F8EE',
   },
 };
-
-// Scroll-reveal: fades + lifts each registered section in once it enters the
-// viewport. One shared observer rather than one per section, and bails out
-// entirely under prefers-reduced-motion (sections just render visible).
-function useReveal(count) {
-  const refs = useRef([]);
-  const [visible, setVisible] = useState(() => new Array(count).fill(false));
-
-  useEffect(() => {
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduceMotion) { setVisible(new Array(count).fill(true)); return; }
-
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          const idx = Number(entry.target.dataset.revealIdx);
-          setVisible((prev) => { if (prev[idx]) return prev; const next = [...prev]; next[idx] = true; return next; });
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
-
-    refs.current.forEach((el) => el && observer.observe(el));
-    return () => observer.disconnect();
-  }, [count]);
-
-  const setRef = useCallback((idx) => (el) => { refs.current[idx] = el; }, []);
-  return { setRef, visible };
-}
 
 const PLAN_FALLBACK = {
   trial:  { name:'Free Trial', price:0, cv:2, cl:1, features:['Full platform access','Unlimited job matches','Unlimited job saves','Email job alerts','LinkedIn Optimizer','No card required'] },
@@ -84,13 +55,12 @@ export default function PartnersView({ siteSettings }) {
     } catch (e) { /* keep fallback */ }
   }
 
-  const SECTIONS = 5;
-  const { setRef, visible } = useReveal(SECTIONS);
-  const revealStyle = (idx) => ({
-    opacity: visible[idx] ? 1 : 0,
-    transform: visible[idx] ? 'translateY(0)' : 'translateY(28px)',
-    transition: 'opacity 0.7s cubic-bezier(.2,.7,.3,1), transform 0.7s cubic-bezier(.2,.7,.3,1)',
-  });
+  // CSS-only fade-in-on-load (not scroll-triggered): every section is
+  // visible immediately, so the page is never caught mid-animation by a
+  // screenshot tool, a slow scroller, or a browser where an observer
+  // doesn't fire. The animation is a bonus layer on top of content that's
+  // already fully there in the DOM, not a gate content waits behind.
+  const fadeIn = (idx) => ({ animation: `vrFadeUp 0.6s cubic-bezier(.2,.7,.3,1) ${idx * 0.08}s both` });
 
   const handleApply = () => {
     if (isLoggedIn) goCra('/dashboard');
@@ -110,8 +80,12 @@ export default function PartnersView({ siteSettings }) {
         .vr-partner-term{ transition: transform 0.25s ease; }
         .vr-blob{ animation: vrFloat 7s ease-in-out infinite; }
         .vr-dot{ animation: vrPulse 2s ease-in-out infinite; }
+        @keyframes vrFadeUp { from{ opacity:0; transform:translateY(22px); } to{ opacity:1; transform:translateY(0); } }
         @media(max-width:760px){ .vr-partner-plans{ grid-template-columns:1fr 1fr !important; } }
         @media(max-width:480px){ .vr-partner-plans{ grid-template-columns:1fr !important; } .vr-partner-nav-home{ display:none !important; } }
+        @media (prefers-reduced-motion: reduce){
+          .vr-blob, .vr-dot, [style*="vrFadeUp"]{ animation:none !important; opacity:1 !important; transform:none !important; }
+        }
       `}</style>
 
       {/* NAV */}
@@ -149,7 +123,7 @@ export default function PartnersView({ siteSettings }) {
       </div>
 
       {/* PROBLEM */}
-      <section ref={setRef(0)} style={{ ...revealStyle(0), maxWidth:920, margin:'0 auto', padding:'48px 24px', borderTop:`1px solid ${t.border}` }}>
+      <section style={{ ...fadeIn(0), maxWidth:920, margin:'0 auto', padding:'48px 24px', borderTop:`1px solid ${t.border}` }}>
         <div style={{ fontSize:11.5, fontWeight:700, letterSpacing:1.5, textTransform:'uppercase', color:t.textFaint, marginBottom:10 }}>The Problem</div>
         <h2 style={{ fontFamily:"'Lexend',sans-serif", fontSize:'clamp(22px,3.2vw,30px)', fontWeight:800, letterSpacing:-0.5, margin:'0 0 16px', maxWidth:'20ch' }}>Most &quot;Remote Jobs&quot; Aren&apos;t Actually Open to Nigerians</h2>
         <p style={{ fontSize:15, color:t.textMuted, lineHeight:1.7, maxWidth:'62ch', marginBottom:28 }}>Your audience has felt this: hours spent applying to listings that say &quot;remote,&quot; only to find out at the final stage that it&apos;s US-residents-only, or the whole thing was never a real job at all.</p>
@@ -169,7 +143,7 @@ export default function PartnersView({ siteSettings }) {
       </section>
 
       {/* WHY IT ISN'T FREE */}
-      <section ref={setRef(1)} style={{ ...revealStyle(1), maxWidth:920, margin:'0 auto', padding:'48px 24px', borderTop:`1px solid ${t.border}` }}>
+      <section style={{ ...fadeIn(1), maxWidth:920, margin:'0 auto', padding:'48px 24px', borderTop:`1px solid ${t.border}` }}>
         <div style={{ fontSize:11.5, fontWeight:700, letterSpacing:1.5, textTransform:'uppercase', color:t.textFaint, marginBottom:10 }}>Why It Isn&apos;t Free</div>
         <h2 style={{ fontFamily:"'Lexend',sans-serif", fontSize:'clamp(22px,3.2vw,30px)', fontWeight:800, letterSpacing:-0.5, margin:'0 0 16px', maxWidth:'22ch' }}>Real AI Infrastructure Runs Behind Every Part of VipRemota</h2>
         <p style={{ fontSize:15, color:t.textMuted, lineHeight:1.7, maxWidth:'62ch', marginBottom:28 }}>This is worth explaining clearly, because it&apos;s exactly what makes the subscription worth promoting: VipRemota isn&apos;t a static list someone updates by hand. It&apos;s a system that actively works for every subscriber, every single day.</p>
@@ -200,7 +174,7 @@ export default function PartnersView({ siteSettings }) {
       </section>
 
       {/* PRICING */}
-      <section ref={setRef(2)} style={{ ...revealStyle(2), maxWidth:980, margin:'0 auto', padding:'48px 24px', borderTop:`1px solid ${t.border}` }}>
+      <section style={{ ...fadeIn(2), maxWidth:980, margin:'0 auto', padding:'48px 24px', borderTop:`1px solid ${t.border}` }}>
         <div style={{ fontSize:11.5, fontWeight:700, letterSpacing:1.5, textTransform:'uppercase', color:t.textFaint, marginBottom:10 }}>Subscription Plans</div>
         <h2 style={{ fontFamily:"'Lexend',sans-serif", fontSize:'clamp(22px,3.2vw,30px)', fontWeight:800, letterSpacing:-0.5, margin:'0 0 8px' }}>What Your Audience Actually Gets</h2>
         <p style={{ fontSize:15, color:t.textMuted, marginBottom:28 }}>Every new account starts with a free, no-card-required trial before any payment is ever asked for.</p>
@@ -224,7 +198,7 @@ export default function PartnersView({ siteSettings }) {
       </section>
 
       {/* PARTNER TERMS */}
-      <section ref={setRef(3)} style={{ ...revealStyle(3), maxWidth:920, margin:'0 auto', padding:'48px 24px', borderTop:`1px solid ${t.border}` }}>
+      <section style={{ ...fadeIn(3), maxWidth:920, margin:'0 auto', padding:'48px 24px', borderTop:`1px solid ${t.border}` }}>
         <div style={{ fontSize:11.5, fontWeight:700, letterSpacing:1.5, textTransform:'uppercase', color:t.textFaint, marginBottom:10 }}>What&apos;s In It for You</div>
         <h2 style={{ fontFamily:"'Lexend',sans-serif", fontSize:'clamp(22px,3.2vw,30px)', fontWeight:800, letterSpacing:-0.5, margin:'0 0 16px' }}>Transparent Terms, Nothing Hidden</h2>
         <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(240px,1fr))', gap:16 }}>
@@ -248,7 +222,7 @@ export default function PartnersView({ siteSettings }) {
       </section>
 
       {/* CLOSE */}
-      <section ref={setRef(4)} style={{ ...revealStyle(4), padding:'64px 24px 80px', textAlign:'center', borderTop:`1px solid ${t.border}` }}>
+      <section style={{ ...fadeIn(4), padding:'64px 24px 80px', textAlign:'center', borderTop:`1px solid ${t.border}` }}>
         <h2 style={{ fontFamily:"'Lexend',sans-serif", fontSize:'clamp(24px,3.6vw,32px)', fontWeight:800, letterSpacing:-0.5, margin:'0 0 14px' }}>Ready to Partner?</h2>
         <p style={{ fontSize:15, color:t.textMuted, maxWidth:'52ch', margin:'0 auto 28px' }}>Get your own coupon code, free Elite access to use the platform yourself, and a live dashboard tracking every referral from day one.</p>
         <button onClick={handleApply} style={{ background:t.accent, color:'#fff', border:'none', borderRadius:14, padding:'16px 36px', fontSize:16, fontWeight:700, cursor:'pointer', fontFamily:'inherit', boxShadow:`0 10px 30px ${t.accent}45` }}>
