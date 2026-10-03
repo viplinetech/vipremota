@@ -3,7 +3,7 @@ import { getPublishedPosts, getJobs, SITE_URL } from '@/lib/api';
 export const revalidate = 3600;
 
 export default async function sitemap() {
-  const staticRoutes = ['', '/blog', '/jobs', '/pricing', '/faq', '/login', '/register'].map((path) => ({
+  const staticRoutes = ['', '/blog', '/jobs', '/pricing', '/partners', '/faq', '/login', '/register'].map((path) => ({
     url: `${SITE_URL}${path}`,
     lastModified: new Date(),
     changeFrequency: path === '' || path === '/blog' || path === '/jobs' ? 'daily' : 'weekly',
