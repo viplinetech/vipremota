@@ -1767,11 +1767,22 @@ router.post('/send-bulk-message', adminProtect, requirePermission('messaging'), 
     }
     if (userIds.length === 0) return res.json({ message: 'No users in segment', recipients_count: 0 });
     const now = new Date();
+
+    // Fetch names up front so BOTH the in-app notification and the email
+    // can open with "Hi {FirstName}," automatically - the admin pastes just
+    // the message body, no greeting needed, per explicit request. First
+    // name only (not the full name) since that's what actually reads as
+    // personal in a greeting.
+    const { data: recipients } = await supabase.from('users').select('id, email, name, notif_email_alerts').in('id', userIds);
+    const nameById = Object.fromEntries((recipients || []).map(u => [u.id, u.name]));
+    const getFirstName = (fullName) => (fullName || '').trim().split(/\s+/)[0] || 'there';
+    const personalize = (userId) => `Hi ${getFirstName(nameById[userId])},\n\n${message}`;
+
     const batchSize = 100;
     let total = 0;
     for (let i = 0; i < userIds.length; i += batchSize) {
       const batch = userIds.slice(i, i + batchSize).map(userId => ({
-        user_id: userId, type: 'admin_broadcast', title, message, is_read: false,
+        user_id: userId, type: 'admin_broadcast', title, message: personalize(userId), is_read: false,
         metadata: JSON.stringify({ segment, sent_at: now }), created_at: now,
       }));
       const { error } = await supabase.from('notifications').insert(batch);
@@ -1782,7 +1793,6 @@ router.post('/send-bulk-message', adminProtect, requirePermission('messaging'), 
     // don't hammer the Resend API on a large segment. Failures here don't
     // block the response, the in-app notification is already the source of truth.
     let emailsSent = 0;
-    const { data: recipients } = await supabase.from('users').select('id, email, name, notif_email_alerts').in('id', userIds);
     const emailChunkSize = 20;
     const recipientList = (recipients || []).filter(u => u.email && u.notif_email_alerts !== false);
     const bulkLogoUrl = await getEmailLogoUrl();
@@ -1793,7 +1803,7 @@ router.post('/send-bulk-message', adminProtect, requirePermission('messaging'), 
         subject: title,
         html: wrapEmail({
           heading: title,
-          body: `<p>Hi ${u.name || 'there'},</p><p>${message.replace(/\n/g, '<br/>')}</p>`,
+          body: `<p>Hi ${getFirstName(u.name)},</p><p>${message.replace(/\n/g, '<br/>')}</p>`,
           ctaText: 'Open VipRemota',
           ctaUrl: process.env.FRONTEND_URL || 'https://vipremota.com/dashboard',
           logoUrl: bulkLogoUrl,
