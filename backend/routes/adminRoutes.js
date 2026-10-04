@@ -325,6 +325,12 @@ router.put('/influencer-applications/:userId/approve', adminProtect, requirePerm
       user_type: 'both'
     }).eq('id', userId);
 
+    notifyUser(userId, {
+      type: 'account',
+      title: 'Your Influencer Account is Approved!',
+      message: `Congratulations! Your VipRemota Influencer account has been approved. You now earn ${rate}% commission on every subscriber who signs up through your referral link or coupon code. Head to your Influencer Dashboard to get your link and start sharing.`,
+    }).catch(e => console.error('[influencer approve] notifyUser error:', e.message));
+
     res.json({ message: 'Influencer application approved' });
   } catch (err) {
     console.error('POST /influencer-applications/approve error:', err.message);
@@ -337,6 +343,13 @@ router.put('/influencer-applications/:userId/reject', adminProtect, requirePermi
   try {
     const { userId } = req.params;
     await supabase.from('users').update({ inf_application_status: 'rejected' }).eq('id', userId);
+
+    notifyUser(userId, {
+      type: 'account',
+      title: 'Your Influencer Application',
+      message: `Thanks for applying to become a VipRemota Influencer. We're unable to approve your application at this time. You're welcome to reapply later once your audience or content niche is a stronger fit.`,
+    }).catch(e => console.error('[influencer reject] notifyUser error:', e.message));
+
     res.json({ message: 'Influencer application rejected' });
   } catch (err) {
     res.status(500).json({ message: 'Server error rejecting application' });
@@ -599,6 +612,14 @@ router.put('/withdrawals/:id/mark-paid', adminProtect, requirePermission('withdr
         p_amount: withdrawal.amount
       });
     } catch (e) { console.error('decrement_pending_withdrawal error:', e.message); }
+
+    if (withdrawal?.influencer_id) {
+      notifyUser(withdrawal.influencer_id, {
+        type: 'bonus',
+        title: 'Your Withdrawal Has Been Paid',
+        message: `Your withdrawal of ₦${Number(withdrawal.amount).toLocaleString('en-NG')} has been paid out. Reference: ${ref}. Thanks for being a VipRemota Influencer!`,
+      }).catch(e => console.error('[withdrawal mark-paid] notifyUser error:', e.message));
+    }
 
     res.json({ message: 'Withdrawal marked as paid', reference: ref });
   } catch (err) {
