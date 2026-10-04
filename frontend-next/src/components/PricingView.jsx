@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import BrandLogo from './BrandLogo';
+import SiteFooter from './SiteFooter';
 import { COMPARE } from '@/lib/planComparison';
 import { useTheme } from '@/context/ThemeContext';
 import { API_URL } from '@/lib/api';
@@ -531,14 +532,12 @@ export default function PricingView({ initialSettings }) {
         <button style={{ background: t.accent, color: '#fff', border: 'none', borderRadius: 10, padding: '14px 32px', fontSize: 15, fontWeight: 700, cursor: 'pointer' }} onClick={() => router.push('/register')}>Start Free, No Card Required</button>
       </div>
 
-      <div style={S.footerStrip}>
-        <p style={S.footerText}>
-          {siteSettings?.footer_copyright || ('© ' + new Date().getFullYear() + ' ' + (siteSettings?.company_name || 'Vipline Technologies Limited') + '. All rights reserved.')}
-          {' · '}
-          <button style={S.footerLink} onClick={() => router.push('/terms')}>Terms & Privacy</button>
-          {footerSettings.support_email && (<>{' · '}<a href={'mailto:' + footerSettings.support_email} style={{ color: 'inherit' }}>{footerSettings.support_email}</a></>)}
-        </p>
-      </div>
+      <SiteFooter
+        siteSettings={siteSettings}
+        t={t}
+        resolved={themeMode}
+        contactInfo={{ whatsapp: siteSettings?.support_whatsapp || '', email: siteSettings?.support_email || footerSettings.support_email || '' }}
+      />
     </div>
   );
 }

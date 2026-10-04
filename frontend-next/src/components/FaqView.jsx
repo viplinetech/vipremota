@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import BrandLogo from './BrandLogo';
+import SiteFooter from './SiteFooter';
 import { useTheme } from '@/context/ThemeContext';
 import { API_URL } from '@/lib/api';
 
@@ -161,6 +162,13 @@ export default function FaqView({ initialManualFaqs, initialCategories, initialS
           FAQs are being put together. Ask a question above and we&apos;ll get right back to you.
         </div>
       )}
+
+      <SiteFooter
+        siteSettings={siteSettings}
+        t={t}
+        resolved={themeMode}
+        contactInfo={{ whatsapp: siteSettings?.support_whatsapp || '', email: siteSettings?.support_email || '' }}
+      />
     </div>
   );
 }
