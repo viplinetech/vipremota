@@ -65,19 +65,9 @@ export default function PartnersView({ siteSettings }) {
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Lexend:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap');
         *,*::before,*::after{box-sizing:border-box;}
-        @keyframes vrFloat { 0%,100%{ transform:translateY(0px); } 50%{ transform:translateY(-14px); } }
-        @keyframes vrPulse { 0%,100%{ opacity:0.5; } 50%{ opacity:1; } }
-        .vr-partner-plan{ transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease; }
-        .vr-partner-plan:hover{ transform: translateY(-6px); border-color: ${t.accent} !important; box-shadow: 0 16px 40px ${themeMode==='dark'?'rgba(0,0,0,0.4)':'rgba(30,64,175,0.12)'}; }
-        .vr-partner-term:hover{ transform: translateY(-4px); }
-        .vr-partner-term{ transition: transform 0.25s ease; }
-        .vr-blob{ animation: vrFloat 7s ease-in-out infinite; }
-        .vr-dot{ animation: vrPulse 2s ease-in-out infinite; }
+        .vr-partner-plan:hover{ border-color: ${t.accent} !important; }
         @media(max-width:760px){ .vr-partner-plans{ grid-template-columns:1fr 1fr !important; } }
         @media(max-width:480px){ .vr-partner-plans{ grid-template-columns:1fr !important; } .vr-partner-nav-home{ display:none !important; } }
-        @media (prefers-reduced-motion: reduce){
-          .vr-blob, .vr-dot{ animation:none !important; }
-        }
       `}</style>
 
       {/* NAV */}
