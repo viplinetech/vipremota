@@ -1145,7 +1145,7 @@ export default function LandingView({ initialSettings }) {
               </div>
               <p style={{fontSize:13,color:t.textMuted,lineHeight:1.75,maxWidth:240}}>{siteSettings?.footer_description || "Africa's verified remote job platform. Helping Nigerians find legitimate remote work that pays in foreign currency."}</p>
             </div>
-            {[{title:'Platform',links:[{l:'Features',h:'#features'},{l:'How It Works',h:'#how-it-works'},{l:'Pricing',h:'#pricing'},{l:'Browse Jobs',h:'/jobs'},{l:'Blog',h:'/blog'}]},
+            {[{title:'Platform',links:[{l:'Features',h:'#features'},{l:'How It Works',h:'#how-it-works'},{l:'Pricing',h:'#pricing'},{l:'Browse Jobs',h:'/jobs'},{l:'Become a Partner',h:'/partners'},{l:'Blog',h:'/blog'}]},
               {title:'Legal',links:[{l:'Terms of Service',h:'/terms'},{l:'Privacy Policy',h:'/privacy'},{l:'Refund Policy',h:'/refund'}]},
               {title:'Support',links:[
                 {l:'WhatsApp Support',h:contactInfo.whatsapp?`https://wa.me/${contactInfo.whatsapp.replace(/[^0-9]/g,'')}`:'/jobs',external:!!contactInfo.whatsapp},

@@ -19,6 +19,7 @@ const SiteFooter = ({ siteSettings, t, resolved, contactInfo = { whatsapp: '', e
       { l: 'How It Works', h: '/#how-it-works' },
       { l: 'Pricing', h: '/pricing' },
       { l: 'Browse Jobs', h: '/jobs' },
+      { l: 'Become a Partner', h: '/partners' },
       { l: 'Blog', h: '/blog' },
     ]},
     { title: 'Legal', links: [
