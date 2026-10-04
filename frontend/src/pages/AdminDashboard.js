@@ -4359,6 +4359,10 @@ const SettingsSection = ({ t, isSuperAdmin, initialTab }) => {
   // ── Testimonials section gating (Landing Page) ──
   const [testimonialsEnabled,    setTestimonialsEnabled]    = useState(true);
   const [testimonialsLaunchDate, setTestimonialsLaunchDate] = useState('');
+  // Default theme shown to a brand-new visitor with no saved preference yet
+  // (a returning visitor's own cookie always overrides this) - see
+  // frontend-next/src/app/layout.js and both ThemeContext files.
+  const [defaultTheme, setDefaultTheme] = useState('light');
 
   // Starts empty, never fabricated defaults: these are published as real
   // customer endorsements on the live site, so until the admin actually
@@ -4449,6 +4453,7 @@ const SettingsSection = ({ t, isSuperAdmin, initialTab }) => {
         if(s.social_facebook)setSocialFacebook(s.social_facebook);
         if(s.testimonials_enabled!==undefined)setTestimonialsEnabled(s.testimonials_enabled!=='false');
         if(s.testimonials_launch_date)setTestimonialsLaunchDate(s.testimonials_launch_date);
+        if(s.default_theme)setDefaultTheme(s.default_theme);
         if(s.plans_json){try{
           const p=JSON.parse(s.plans_json);
           // Backfill cv_per_month/coverletter_per_month for plans saved
@@ -4489,7 +4494,7 @@ const SettingsSection = ({ t, isSuperAdmin, initialTab }) => {
   const showSaved=(msg='Changes saved successfully!')=>{setSavedMsg(msg);setSaving(false);setTimeout(()=>setSavedMsg(''),3000);};
 
   const buildPayload=(tab)=>({
-    site:{site_name:siteName,site_tagline:siteTagline,support_whatsapp:supportWhatsapp,whatsapp_widget_enabled:String(whatsappWidgetOn),whatsapp_widget_message:whatsappWidgetMsg,support_email:supportEmail,trial_days:trialDays,referral_credit:referralCredit,min_withdrawal:minWithdrawal,payout_day:payoutDay,whatsapp_otp_enabled:String(whatsappOtp),maintenance_mode:String(maintenanceMode),maintenance_message:maintenanceMsg,coupon_discount_pct:couponDiscountPct,coupon_commission_pct:couponCommissionPct,company_name:companyName,company_tagline:companyTagline,footer_description:footerDescription,footer_copyright:footerCopyright,social_twitter:socialTwitter,social_linkedin:socialLinkedin,social_instagram:socialInstagram,social_facebook:socialFacebook},
+    site:{site_name:siteName,site_tagline:siteTagline,support_whatsapp:supportWhatsapp,whatsapp_widget_enabled:String(whatsappWidgetOn),whatsapp_widget_message:whatsappWidgetMsg,support_email:supportEmail,trial_days:trialDays,referral_credit:referralCredit,min_withdrawal:minWithdrawal,payout_day:payoutDay,whatsapp_otp_enabled:String(whatsappOtp),maintenance_mode:String(maintenanceMode),maintenance_message:maintenanceMsg,coupon_discount_pct:couponDiscountPct,coupon_commission_pct:couponCommissionPct,company_name:companyName,company_tagline:companyTagline,footer_description:footerDescription,footer_copyright:footerCopyright,social_twitter:socialTwitter,social_linkedin:socialLinkedin,social_instagram:socialInstagram,social_facebook:socialFacebook,default_theme:defaultTheme},
     brand:{logo_light_url:logoLightUrl,logo_dark_url:logoDarkUrl,favicon_url:faviconUrl,pwa_icon_url:pwaIconUrl,og_image_url:ogImageUrl,email_logo_url:emailLogoUrl,app_icon_url:appIconUrl},
     pricing:{plans_json:JSON.stringify(Object.fromEntries(Object.entries(plans).map(([k,p])=>[k,{...p,features:p.features.map(f=>f.trim()).filter(Boolean)}]))),quarterly_discount_pct:quarterlyDiscPct,annual_discount_pct:annualDiscPct},
     apikeys:apiKeys,
@@ -4801,6 +4806,16 @@ const SettingsSection = ({ t, isSuperAdmin, initialTab }) => {
           </>)}
           {card(<>
             <div style={{fontSize:15,fontWeight:700,color:t.text,marginBottom:4}}>System Toggles</div>
+            <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'14px 0',borderBottom:`1px solid ${t.border}`,flexWrap:'wrap',gap:10}}>
+              <div>
+                <div style={{fontSize:14,fontWeight:600,color:t.text}}>Default Theme for New Visitors</div>
+                <div style={{fontSize:12,color:t.textMuted,marginTop:2}}>Shown to a brand-new visitor with no saved preference yet. Anyone who already picked a theme keeps seeing their own choice regardless of this setting.</div>
+              </div>
+              <select value={defaultTheme} onChange={e=>setDefaultTheme(e.target.value)} style={{...iStyle({width:'auto',minWidth:120}),cursor:'pointer'}}>
+                <option value="light">☀️ Light</option>
+                <option value="dark">🌙 Dark</option>
+              </select>
+            </div>
             <Toggle label="WhatsApp OTP Verification" sublabel="Require OTP on registration" value={whatsappOtp} onChange={()=>setWhatsappOtp(p=>!p)} t={t}/>
             <Toggle label="Maintenance Mode" sublabel="Show maintenance page to all visitors" value={maintenanceMode} onChange={()=>setMaintenanceMode(p=>!p)} t={t}/>
             {maintenanceMode&&<div style={{marginTop:14}}><FL label="Maintenance Message" t={t}/><textarea value={maintenanceMsg} onChange={e=>setMaintenanceMsg(e.target.value)} rows={3} style={{...iStyle(),resize:'vertical'}}/></div>}

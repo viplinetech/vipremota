@@ -23,7 +23,7 @@ const setThemeCookie = (value) => {
 // client's first render matches exactly, so there's no post-hydration
 // flash and no hydration mismatch.
 export const ThemeProvider = ({ children, initialTheme }) => {
-  const startMode = initialTheme || 'dark';
+  const startMode = initialTheme || 'light';
   const [mode, setMode] = useState(startMode);
   const [resolved, setResolved] = useState(startMode === 'auto' ? 'dark' : startMode);
   const [mounted, setMounted] = useState(false);
@@ -32,7 +32,7 @@ export const ThemeProvider = ({ children, initialTheme }) => {
   // isn't available server-side) - do that once after mount. Also covers
   // the case where no cookie/localStorage exists yet at all.
   useEffect(() => {
-    const saved = initialTheme || localStorage.getItem('vr-theme') || 'dark';
+    const saved = initialTheme || localStorage.getItem('vr-theme') || 'light';
     setMode(saved);
     setResolved(saved === 'auto' ? getSystemTheme() : saved);
     setMounted(true);

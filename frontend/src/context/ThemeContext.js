@@ -25,10 +25,16 @@ const setThemeCookie = (value) => {
 };
 
 export const ThemeProvider = ({ children }) => {
-  const [mode, setMode] = useState(() => getThemeCookie() || localStorage.getItem('vr-theme') || 'dark');
+  // Falls back to 'light' (not 'dark') when no cookie/localStorage value
+  // exists yet - matches the public Next.js site's own default (see
+  // frontend-next/src/context/ThemeContext.jsx), so a user who never
+  // explicitly chose dark doesn't land on a different theme just because
+  // they reached a dashboard page before ever visiting the public site.
+  const [mode, setMode] = useState(() => getThemeCookie() || localStorage.getItem('vr-theme') || 'light');
   const [resolved, setResolved] = useState(() => {
     const saved = getThemeCookie() || localStorage.getItem('vr-theme');
-    if (!saved || saved === 'auto') return getSystemTheme();
+    if (saved === 'auto') return getSystemTheme(); // explicit "follow system" choice still genuinely follows it
+    if (!saved) return 'light'; // no choice made yet - site default, not OS preference
     return saved;
   });
 

@@ -70,7 +70,18 @@ export const viewport = {
 // otherwise use for speed no longer applies to the initial HTML shell.
 export default async function RootLayout({ children }) {
   const cookieStore = await cookies();
-  const initialTheme = cookieStore.get('vr-theme')?.value || null;
+  const cookieTheme = cookieStore.get('vr-theme')?.value || null;
+  // A returning visitor's own saved choice (the cookie) always wins. A
+  // brand-new visitor with no cookie yet gets whatever the admin has set
+  // as the site's default (site_settings.default_theme), falling back to
+  // 'light' if that's never been configured - see ThemeContext.jsx for why
+  // light is the sane fallback (most job-board-adjacent sites default
+  // light, and it reads outdoors on mobile far better than dark does).
+  let initialTheme = cookieTheme;
+  if (!initialTheme) {
+    const data = await getSiteSettings().catch(() => null);
+    initialTheme = data?.settings?.default_theme || 'light';
+  }
 
   return (
     <html lang="en">
