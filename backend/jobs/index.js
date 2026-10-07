@@ -89,6 +89,13 @@ const { fetchAshby } = require('./fetchers/ashby');
 // flag on each posting - same trust level as Greenhouse/Ashby, so this
 // auto-publishes directly. See fetchers/breezy.js.
 const { fetchBreezy } = require('./fetchers/breezy');
+// Tier 1 - BruntWork is the real employer-of-record itself (remote staffing
+// agency), its own /apply form IS the real application, same trust level as
+// Breezy. No geo/nationality restriction found on any listing (verified live
+// against 5+ postings) - only a per-job client-timezone schedule, which is
+// why this fetcher injects a bolded Nigeria-time conversion note into the
+// description instead of filtering anything out. See fetchers/bruntwork.js.
+const { fetchBruntwork } = require('./fetchers/bruntwork');
 
 // ── FETCHER REGISTRY ──────────────────────────────────────────────────────────
 // Each entry: { name, fn, tier }
@@ -106,6 +113,7 @@ const FETCHERS = [
   { name: 'RealWorkFromAnywhereLeads', fn: fetchRealWorkFromAnywhere, tier: 3 }, // leads-only, see realWorkFromAnywhere.js
   { name: 'RemoteIoLeads',       fn: fetchRemoteIo,           tier: 3 }, // leads-only (headless-browser), see remoteIo.js
   { name: 'EuRemoteJobs',        fn: fetchEuRemoteJobs,       tier: 1 }, // auto-publish (headless-browser for nonce only), see euRemoteJobs.js
+  { name: 'BruntWork',           fn: fetchBruntwork,          tier: 1 }, // auto-publish (headless-browser, own ATS), see bruntwork.js
   // { name: 'Remotive',      fn: fetchRemotive,      tier: 3 },
   // { name: 'RemoteOK',      fn: fetchRemoteOK,      tier: 3 },
   // { name: 'Jobicy',        fn: fetchJobicy,        tier: 3 },

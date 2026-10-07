@@ -73,6 +73,35 @@ const ASHBY_URL_RE = /^https?:\/\/jobs\.ashbyhq\.com\/([^/]+)\/([0-9a-f-]{36})/i
 
 const ashbyBoardCache = new Map(); // boardName -> Promise<jobs[] | null>
 
+// ── BruntWork-hosted jobs: same reasoning as Ashby above, different cause.
+// /jobs/{id}/apply is a client-rendered React page that renders an apply
+// form without validating the id against anything - a closed job's apply
+// page keeps loading fine (likely 200, no "not found" text), so the generic
+// classify() check below would never catch it. The real signal is simpler
+// and already built: a closed job's id just stops appearing in /search's
+// own listing (see fetchers/bruntwork.js scanListing, the exact same source
+// of truth the fetcher itself uses to discover jobs). One /search scrape is
+// cached and reused for every BruntWork job checked within a single
+// checkJobLinks() run.
+const BRUNTWORK_URL_RE = /bruntworkcareers\.co\/jobs\/(\d+)\/apply/i;
+let bruntworkOpenIdsPromise = null;
+
+const getBruntworkOpenIds = () => {
+  if (!bruntworkOpenIdsPromise) {
+    const { scanListing } = require('../fetchers/bruntwork');
+    bruntworkOpenIdsPromise = scanListing()
+      .then(cards => new Set(cards.map(c => c.id)))
+      .catch(() => null); // null = couldn't reach /search this run
+  }
+  return bruntworkOpenIdsPromise;
+};
+
+const checkBruntworkJob = async (jobId) => {
+  const openIds = await getBruntworkOpenIds();
+  if (openIds === null) return 'inconclusive'; // couldn't reach /search this run
+  return openIds.has(jobId) ? 'ok' : 'dead';
+};
+
 const getAshbyBoard = (boardName) => {
   if (!ashbyBoardCache.has(boardName)) {
     const apiUrl = `https://api.ashbyhq.com/posting-api/job-board/${encodeURIComponent(boardName)}?includeCompensation=true`;
@@ -101,6 +130,11 @@ const checkOne = async (job) => {
   const ashbyMatch = url.match(ASHBY_URL_RE);
   if (ashbyMatch) {
     return { id: job.id, result: await checkAshbyJob(ashbyMatch[1], ashbyMatch[2]) };
+  }
+
+  const bruntworkMatch = url.match(BRUNTWORK_URL_RE);
+  if (bruntworkMatch) {
+    return { id: job.id, result: await checkBruntworkJob(bruntworkMatch[1]) };
   }
 
   try {
@@ -134,6 +168,7 @@ const runPool = async (items, worker, concurrency) => {
 
 const checkJobLinks = async () => {
   ashbyBoardCache.clear(); // fresh board data every run, never reuse a stale cache across runs
+  bruntworkOpenIdsPromise = null; // fresh /search scrape every run, same reasoning
 
   const { data: jobs, error } = await supabase
     .from('jobs')
