@@ -47,13 +47,9 @@ export async function generateMetadata() {
       description: 'Free ATS CV Builder and verified international remote jobs that pay in USD. No scams, no local-only roles.',
       images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'VipRemota - Remote Jobs That Actually Hire Nigerians' }],
     },
-    // twitter:site intentionally omitted — no verified @handle is actually
-    // configured for VipRemota on X yet (checked site_settings and every
-    // social-link field in the footer, none exist). Claiming a guessed
-    // handle risks attributing the card to an account that isn't ours, or
-    // doesn't exist, once this is added for real this is a one-line add.
     twitter: {
       card: 'summary_large_image',
+      site: '@vipremota',
       title: 'VipRemota - Dollar-Paying Remote Jobs for Nigerians',
       description: 'Free ATS CV Builder and verified international remote jobs that pay in USD.',
       images: ['/og-image.png'],
