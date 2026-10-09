@@ -40,8 +40,24 @@ export async function generateMetadata() {
       index: true, follow: true,
       googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 },
     },
-    openGraph: { siteName: 'VipRemota', type: 'website', locale: 'en_NG' },
-    twitter: { card: 'summary_large_image' },
+    openGraph: {
+      siteName: 'VipRemota', type: 'website', locale: 'en_NG',
+      url: SITE_URL,
+      title: 'VipRemota - Dollar-Paying Remote Jobs for Nigerians',
+      description: 'Free ATS CV Builder and verified international remote jobs that pay in USD. No scams, no local-only roles.',
+      images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'VipRemota - Remote Jobs That Actually Hire Nigerians' }],
+    },
+    // twitter:site intentionally omitted — no verified @handle is actually
+    // configured for VipRemota on X yet (checked site_settings and every
+    // social-link field in the footer, none exist). Claiming a guessed
+    // handle risks attributing the card to an account that isn't ours, or
+    // doesn't exist, once this is added for real this is a one-line add.
+    twitter: {
+      card: 'summary_large_image',
+      title: 'VipRemota - Dollar-Paying Remote Jobs for Nigerians',
+      description: 'Free ATS CV Builder and verified international remote jobs that pay in USD.',
+      images: ['/og-image.png'],
+    },
     icons: {
       icon: [{ url: faviconUrl }, { url: appIconUrl, sizes: '192x192', type: 'image/png' }],
       apple: [{ url: appIconUrl, sizes: '192x192', type: 'image/png' }],
