@@ -19,6 +19,11 @@ export async function generateMetadata() {
   const settings = data?.settings || {};
   const faviconUrl = settings.favicon_url || '/favicon.ico';
   const appIconUrl = settings.app_icon_url || '/logo192.png';
+  // social_twitter is saved as a full profile URL (e.g. https://x.com/vipremota)
+  // — twitter:site wants the bare @handle, so this pulls it back out rather
+  // than hardcoding the handle a second time in two different formats.
+  const twitterHandleMatch = (settings.social_twitter || '').match(/(?:x|twitter)\.com\/([^/?#]+)/i);
+  const twitterSite = twitterHandleMatch ? `@${twitterHandleMatch[1]}` : undefined;
 
   return {
     metadataBase: new URL(SITE_URL),
@@ -49,7 +54,7 @@ export async function generateMetadata() {
     },
     twitter: {
       card: 'summary_large_image',
-      site: '@vipremota',
+      site: twitterSite,
       title: 'VipRemota - Dollar-Paying Remote Jobs for Nigerians',
       description: 'Free ATS CV Builder and verified international remote jobs that pay in USD.',
       images: ['/og-image.png'],
