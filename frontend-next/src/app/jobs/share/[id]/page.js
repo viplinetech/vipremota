@@ -1,4 +1,4 @@
-import { getJobById, getSiteSettings, SITE_URL } from '@/lib/api';
+import { getJobById, getSiteSettings, SITE_URL, DEFAULT_OG_IMAGE } from '@/lib/api';
 import JobShareView from '@/components/JobShareView';
 import { notFound } from 'next/navigation';
 
@@ -29,8 +29,9 @@ export async function generateMetadata({ params }) {
       description,
       url: `${SITE_URL}/jobs/share/${id}`,
       type: 'website',
+      images: [DEFAULT_OG_IMAGE],
     },
-    twitter: { card: 'summary', title, description },
+    twitter: { card: 'summary_large_image', title, description, images: [DEFAULT_OG_IMAGE.url] },
     // Indexed while active (the single biggest lever for ranking on
     // long-tail searches like "remote customer support job Nigeria") -
     // noindexed the moment it's no longer active, since Google treats

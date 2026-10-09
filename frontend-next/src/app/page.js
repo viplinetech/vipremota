@@ -1,5 +1,5 @@
 import LandingView from '@/components/LandingView';
-import { getSiteSettings, SITE_URL } from '@/lib/api';
+import { getSiteSettings, SITE_URL, DEFAULT_OG_IMAGE } from '@/lib/api';
 
 export const revalidate = 300;
 
@@ -12,6 +12,13 @@ export const metadata = {
     description: "Africa's verified remote job platform. Find dollar-paying remote jobs open to Nigerians, screened for scams.",
     url: SITE_URL,
     type: 'website',
+    images: [DEFAULT_OG_IMAGE],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'VipRemota - Dollar-Paying Remote Jobs for Nigerians',
+    description: "Africa's verified remote job platform. Find dollar-paying remote jobs open to Nigerians, screened for scams.",
+    images: [DEFAULT_OG_IMAGE.url],
   },
 };
 

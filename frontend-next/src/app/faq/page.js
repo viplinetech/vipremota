@@ -1,4 +1,4 @@
-import { getSiteSettings, getGeneratedFaqCategories, getPlanLimits, SITE_URL } from '@/lib/api';
+import { getSiteSettings, getGeneratedFaqCategories, getPlanLimits, SITE_URL, DEFAULT_OG_IMAGE } from '@/lib/api';
 import FaqView from '@/components/FaqView';
 
 export const revalidate = 600;
@@ -12,7 +12,9 @@ export const metadata = {
     description: 'Answers to common questions about VipRemota.',
     url: `${SITE_URL}/faq`,
     type: 'website',
+    images: [DEFAULT_OG_IMAGE],
   },
+  twitter: { card: 'summary_large_image', title: 'FAQ & Support · VipRemota', description: 'Answers to common questions about VipRemota.', images: [DEFAULT_OG_IMAGE.url] },
 };
 
 // Resolves the same {trialDays}/{basicCv}/{proCl}/etc. placeholders admins

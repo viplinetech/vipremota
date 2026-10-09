@@ -1,5 +1,5 @@
 import PartnersView from '@/components/PartnersView';
-import { getSiteSettings, SITE_URL } from '@/lib/api';
+import { getSiteSettings, SITE_URL, DEFAULT_OG_IMAGE } from '@/lib/api';
 
 export const revalidate = 300;
 
@@ -12,7 +12,9 @@ export const metadata = {
     description: 'Earn real commission helping Nigerians find verified remote jobs that pay in foreign currency.',
     url: `${SITE_URL}/partners`,
     type: 'website',
+    images: [DEFAULT_OG_IMAGE],
   },
+  twitter: { card: 'summary_large_image', title: 'Become a VipRemota Partner', description: 'Earn real commission helping Nigerians find verified remote jobs that pay in foreign currency.', images: [DEFAULT_OG_IMAGE.url] },
 };
 
 export default async function PartnersPage() {

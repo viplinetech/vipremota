@@ -5,6 +5,14 @@
 export const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.vipremota.com';
 
+// Shared default share-card image. Next.js does NOT deep-merge `openGraph`/
+// `twitter` objects across the layout -> page tree - a page that defines its
+// own `openGraph` block replaces the root layout's entirely, images included
+// (confirmed live: every page below had its own openGraph override, so none
+// of them were actually inheriting the root layout's image). So every page
+// that sets its own openGraph/twitter block must spread this in explicitly.
+export const DEFAULT_OG_IMAGE = { url: '/og-image.png', width: 1200, height: 630, alt: 'VipRemota - Remote Jobs That Actually Hire Nigerians' };
+
 // revalidate: seconds until Next.js will refetch this in the background
 // (ISR). null falls back to Next's default (no caching directive sent).
 async function fetchJson(path, { revalidate } = {}) {
