@@ -3400,9 +3400,12 @@ const JobsSection = ({ t }) => {
   // page.js and JobShareView.jsx's sessionStorage handoff). Never swap that
   // link for anything else.
   // `sourceKey` picks which AI-written variant's text to use (defaults to
-  // `platform`); WhatsApp/Facebook/Telegram all reuse the 'linkedin' variant
-  // since none of them have X's tight length limit, so there's no need to
-  // generate separate versions for them.
+  // `platform`) - each of x/linkedin/threads/telegram/whatsapp now comes
+  // back from the backend as a complete, ready-to-post string (hook, body,
+  // CTA, link and hashtags already in place per that platform's own
+  // structure), so this just copies it as-is. Facebook has no dedicated
+  // platform in the prompt (no length constraint, same as LinkedIn), so it
+  // reuses the 'linkedin' variant.
   const copyPlatformPost = async (job, platform, sourceKey = platform) => {
     const key = `${job.id}:${platform}`;
     setGeneratingPostId(key);
@@ -3416,24 +3419,7 @@ const JobsSection = ({ t }) => {
         setSocialPostsCache(prev => ({ ...prev, [job.id]: data }));
       }
 
-      const v = posts[sourceKey];
-      const shareUrl = `${SITE_URL}/jobs/share/${job.id}`;
-      const ctaByPlatform = {
-        linkedin: 'Apply for free on VipRemota below. If you are not registered yet, you can sign up in under a minute, and it will bring you straight back to this job to apply.',
-        x: 'Apply free on VipRemota, sign up in seconds if you are not registered:',
-        threads: 'Apply free on VipRemota below, sign up in seconds if you are not registered yet.',
-        whatsapp: 'Apply for free on VipRemota below. If you are not registered yet, you can sign up in under a minute, and it will bring you straight back to this job to apply.',
-        facebook: 'Apply for free on VipRemota below. If you are not registered yet, you can sign up in under a minute, and it will bring you straight back to this job to apply.',
-      };
-      const text = [
-        v.hook,
-        v.title_line,
-        v.summary,
-        ctaByPlatform[platform],
-        shareUrl,
-        v.hashtags?.length ? v.hashtags.map(h => h.startsWith('#') ? h : '#'+h).join(' ') : '',
-      ].filter(Boolean).join('\n\n');
-
+      const text = posts[sourceKey];
       await navigator.clipboard.writeText(text).catch(() => alert('Could not copy. Here is the post text:\n\n' + text));
       setCopiedPostId(key);
       setTimeout(() => setCopiedPostId(null), 2000);
@@ -3658,16 +3644,16 @@ const JobsSection = ({ t }) => {
                         </a>
                       )}
                       {/* Copy a ready-to-paste AI-written post (hook + short
-                          title + summary + share link) for each platform -
+                          fully-formed per platform) for each platform -
                           LinkedIn requires paid promotion for job posts from
                           accounts it classifies as staffing/recruiting
                           (confirmed even after changing the Page's Industry),
                           so a regular Company Page post using this text
-                          stays free. All 3 buttons share one cached AI call
+                          stays free. All buttons share one cached AI call
                           per job (see copyPlatformPost/socialPostsCache) so
                           clicking more than one for the same job doesn't
                           cost a second generation. */}
-                      {[['linkedin','📋 LinkedIn','linkedin'],['x','𝕏 X Post','x'],['threads','🧵 Threads','threads'],['whatsapp','📱 WhatsApp','linkedin'],['facebook','📘 Facebook','linkedin']].map(([platform,label,sourceKey])=>{
+                      {[['linkedin','📋 LinkedIn','linkedin'],['x','𝕏 X Post','x'],['threads','🧵 Threads','threads'],['telegram_copy','✈️ Telegram','telegram'],['whatsapp','📱 WhatsApp','whatsapp'],['facebook','📘 Facebook','linkedin']].map(([platform,label,sourceKey])=>{
                         const key = `${j.id}:${platform}`;
                         const busy = generatingPostId===key;
                         const done = copiedPostId===key;

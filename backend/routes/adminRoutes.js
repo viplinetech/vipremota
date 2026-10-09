@@ -653,24 +653,23 @@ router.get('/jobs', adminProtect, requirePermission('jobs'), async (req, res) =>
 });
 
 // POST /api/admin/jobs/:id/social-posts — AI-generated promo post for ONE
-// specific job listing, written for three platforms (LinkedIn, X, Threads)
-// in a single Groq call rather than three separate calls - one request, one
-// token cost, instead of tripling both. Reads the job's actual
-// title+description and extracts the genuinely attractive details (pay,
-// remote setup, benefits, what makes the role worth clicking), discarding
-// boilerplate/filler, rather than the old client-side version which just
-// truncated the raw description and used the full job title verbatim.
+// specific job listing, written for five platforms (X, LinkedIn, Threads,
+// Telegram, WhatsApp) in a single Groq call rather than five separate calls
+// - one request, one token cost. Each platform's text comes back fully
+// formed (hook, body, CTA, link and hashtags already in place per that
+// platform's own structure/length rules) - see utils/jobSocialPost.js.
 router.post('/jobs/:id/social-posts', adminProtect, requirePermission('jobs'), async (req, res) => {
   try {
     const { data: job, error } = await supabase
       .from('jobs')
-      .select('id, title, description, company, category, country')
+      .select('id, title, description, company, category, country, employment_type, salary_currency')
       .eq('id', req.params.id)
       .single();
     if (error || !job) return res.status(404).json({ message: 'Job not found' });
 
     const { generateSocialPosts } = require('../utils/jobSocialPost');
-    const posts = await generateSocialPosts(job);
+    const shareUrl = `${process.env.SITE_URL || 'https://vipremota.com'}/jobs/share/${job.id}`;
+    const posts = await generateSocialPosts(job, shareUrl);
     res.json(posts);
   } catch (err) {
     console.error('[admin/jobs/:id/social-posts] error:', err.message);
@@ -678,25 +677,24 @@ router.post('/jobs/:id/social-posts', adminProtect, requirePermission('jobs'), a
   }
 });
 
-// POST /api/admin/jobs/:id/telegram-post-now — generate (reusing the same
-// LinkedIn-style text, no length constraint so it fits Telegram fine) and
-// immediately post this job to the VipRemota Jobs Telegram channel.
+// POST /api/admin/jobs/:id/telegram-post-now — generate (using the
+// dedicated Telegram-formatted version) and immediately post this job to
+// the VipRemota Jobs Telegram channel.
 router.post('/jobs/:id/telegram-post-now', adminProtect, requirePermission('jobs'), async (req, res) => {
   try {
     const { data: job, error } = await supabase
       .from('jobs')
-      .select('id, title, description, company, category, country')
+      .select('id, title, description, company, category, country, employment_type, salary_currency')
       .eq('id', req.params.id)
       .single();
     if (error || !job) return res.status(404).json({ message: 'Job not found' });
 
-    const { generateSocialPosts, assemblePostText } = require('../utils/jobSocialPost');
+    const { generateSocialPosts } = require('../utils/jobSocialPost');
     const { postToTelegramChannel } = require('../utils/telegram');
-    const posts = await generateSocialPosts(job);
     const shareUrl = `${process.env.SITE_URL || 'https://vipremota.com'}/jobs/share/${job.id}`;
-    const text = assemblePostText(posts.linkedin, shareUrl, 'linkedin');
+    const posts = await generateSocialPosts(job, shareUrl);
 
-    await postToTelegramChannel(text);
+    await postToTelegramChannel(posts.telegram);
 
     await supabase.from('jobs').update({
       telegram_status: 'posted', telegram_posted_at: new Date().toISOString(), telegram_error: null,

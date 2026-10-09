@@ -6,13 +6,13 @@
 // close enough to what the admin picked without hammering the DB.
 
 const supabase = require('../config/db');
-const { generateSocialPosts, assemblePostText } = require('../utils/jobSocialPost');
+const { generateSocialPosts } = require('../utils/jobSocialPost');
 const { postToTelegramChannel } = require('../utils/telegram');
 
 const runTelegramPostCron = async () => {
   const { data: due, error } = await supabase
     .from('jobs')
-    .select('id, title, description, company, category, country')
+    .select('id, title, description, company, category, country, employment_type, salary_currency')
     .eq('telegram_status', 'scheduled')
     .lte('telegram_scheduled_at', new Date().toISOString());
 
@@ -24,10 +24,9 @@ const runTelegramPostCron = async () => {
 
   for (const job of due) {
     try {
-      const posts = await generateSocialPosts(job);
       const shareUrl = `${process.env.SITE_URL || 'https://vipremota.com'}/jobs/share/${job.id}`;
-      const text = assemblePostText(posts.linkedin, shareUrl, 'linkedin');
-      await postToTelegramChannel(text);
+      const posts = await generateSocialPosts(job, shareUrl);
+      await postToTelegramChannel(posts.telegram);
       await supabase.from('jobs').update({
         telegram_status: 'posted', telegram_posted_at: new Date().toISOString(), telegram_error: null,
       }).eq('id', job.id);
