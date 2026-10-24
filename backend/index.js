@@ -62,6 +62,14 @@ app.use('/api/track',         require('./routes/trackingRoutes'));
 app.use('/api/faq',           require('./routes/faqRoutes'));
 app.use('/api/blog',          require('./routes/blogRoutes'));
 
+// Public, no-auth job feed for external automation (e.g. Make.com) - NOT
+// mounted at /api/jobs, which already exists and powers the live site's own
+// job browser. See routes/publicFeedRoutes.js for why application_url is
+// VipRemota's own share link rather than the real external apply link.
+const { publicJobsRouter, feedRouter } = require('./routes/publicFeedRoutes');
+app.use('/api/public',        publicJobsRouter);
+app.use('/feed',              feedRouter);
+
 // ── Admin: Manual job fetch trigger ──────────────────────────────────────────
 // This used to import the old, pre-refactor jobFetcher.js (a completely
 // separate, stale pipeline that never got any of the sources added since -
